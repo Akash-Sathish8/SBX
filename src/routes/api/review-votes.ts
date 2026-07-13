@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { getUserFromRequest, getVoterFromRequest } from '../../server/auth'
-import { dbVoteReview } from '../../server/db'
+import { getUserFromRequest, getVoterFromRequest } from '@/lib/auth.functions'
+import { dbVoteReview } from '../../server/queries'
 
 const noStore = { 'Cache-Control': 'no-store' }
 

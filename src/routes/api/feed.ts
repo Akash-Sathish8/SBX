@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { getUserFromRequest } from '../../server/auth'
-import { dbGetFollowingFeed } from '../../server/db'
+import { getUserFromRequest } from '@/lib/auth.functions'
+import { dbGetFollowingFeed } from '../../server/queries'
 
 const noStore = { 'Cache-Control': 'no-store' }
 
