@@ -63,7 +63,7 @@ const ts = new Date().toISOString()
 const b64 = readFileSync(path.join(ROOT, 'data', 'jack-avatar.jpg')).toString('base64')
 const avatar = 'data:image/jpeg;base64,' + b64
 
-const lines = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;']
+const lines = ['PRAGMA defer_foreign_keys = true;']
 
 // Author-only account (never signs in) — Better Auth columns, no password.
 // display_name is the shown name; username is the normalized URL handle and
@@ -85,6 +85,6 @@ lines.push(
     `${q(reviewId(REVIEW.body))},${q(SCOPE)},${q(VENUE_ID)},NULL,${q(JACK.id)},${q(JACK.author)},${REVIEW.rating === null ? 'NULL' : REVIEW.rating},${q(REVIEW.body)},${q(ts)});`,
 )
 
-lines.push('COMMIT;', '')
+lines.push('')
 writeFileSync(OUT, lines.join('\n'))
 console.log(`Wrote ${path.relative(ROOT, OUT)} — ${TIPS.length} tips + 1 review for venue ${VENUE_ID}, avatar ${(avatar.length / 1024).toFixed(1)}KB.`)

@@ -46,7 +46,7 @@ const tipId = (section, body) => createHash('sha256').update(`akash8|tip|${VENUE
 const ts = new Date().toISOString()
 const USER_SUBQUERY = `(SELECT id FROM users WHERE username = ${q(USERNAME)} COLLATE NOCASE)`
 
-const lines = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;']
+const lines = ['PRAGMA defer_foreign_keys = true;']
 
 // Repoint the existing akash8 account's email (does not touch its password/login otherwise).
 lines.push(`UPDATE users SET email = ${q(EMAIL)} WHERE username = ${q(USERNAME)} COLLATE NOCASE;`)
@@ -58,6 +58,6 @@ for (const [section, body] of TIPS) {
   )
 }
 
-lines.push('COMMIT;', '')
+lines.push('')
 writeFileSync(OUT, lines.join('\n'))
 console.log(`Wrote ${path.relative(ROOT, OUT)} — ${TIPS.length} tips for venue ${VENUE_ID} under ${USERNAME} (email -> ${EMAIL}).`)
