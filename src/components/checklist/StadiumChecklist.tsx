@@ -42,6 +42,18 @@ export function StadiumChecklist({ league, onLeague, byLeague, nextGames, visits
     () => [...venues].sort((a, b) => (a.city || '').localeCompare(b.city || '') || a.name.localeCompare(b.name)),
     [venues],
   )
+  // Buildings appearing on 2+ league lists (MSG hosts the Knicks AND Rangers)
+  // get a "counts for both" badge. Per-league venue rows only carry that
+  // league's teams, so this is derived from all four lists together.
+  const crossLabels = useMemo(() => {
+    const m = new Map<string, string[]>()
+    if (byLeague) {
+      for (const l of LEAGUES) {
+        for (const v of byLeague[l] ?? []) m.set(v.id, [...(m.get(v.id) ?? []), SPORTS[l].label])
+      }
+    }
+    return m
+  }, [byLeague])
   const done = visitedInLeague(venues, visits.visited)
   const total = venues.length
   const pct = total ? Math.round((done / total) * 100) : 0
@@ -103,6 +115,7 @@ export function StadiumChecklist({ league, onLeague, byLeague, nextGames, visits
                   locked={visits.diary.has(v.id)}
                   rated={visits.diary.has(v.id)}
                   nextGame={nextGames[v.id]}
+                  cross={crossLabels.get(v.id) ?? []}
                   onToggle={() => visits.toggle(v.id)}
                 />
               ))}

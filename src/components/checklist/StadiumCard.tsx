@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { cardImg } from '../../lib/img'
-import { SPORTS, LEAGUES } from '../../lib/sports'
 import type { Venue } from '../../lib/espn'
 
 // A venue's next scheduled game — mirrors /api/next-games rows (kept as a UI
@@ -17,23 +16,24 @@ const fmtShort = (iso: string) => {
 }
 
 const uniqTeams = (v: Venue) => [...new Map(v.teams.map((t) => [t.id, t])).values()]
-// Pro leagues this building hosts — 2+ means one visit counts on both lists
-// (11 NBA/NHL arenas share a venue id: MSG, United Center, crypto.com, …).
-const proLeagues = (v: Venue) => [...new Set(v.teams.map((t) => t.league))].filter((l) => LEAGUES.includes(l))
 
 // One stadium on the checklist. The whole card is the toggle (a stretched
 // button under the content); the inner "Plan this trip" / "Rate it" links sit
 // above it on z-2 so they navigate instead of toggling.
-export function StadiumCard({ v, visited, locked, rated, nextGame, onToggle }: {
+export function StadiumCard({ v, visited, locked, rated, nextGame, cross = [], onToggle }: {
   v: Venue
   visited: boolean
   locked: boolean // diary-derived — un-check by editing the game log, not here
   rated: boolean // has a logged game here (diary) — hides the Rate-it nudge
   nextGame?: NextGame
+  // League labels this building hosts (2+ = one visit counts on both lists —
+  // 11 NBA/NHL arenas share a venue id: MSG, United Center, crypto.com, …).
+  // Computed by the caller from all league lists; a single-league venue fetch
+  // only carries that league's teams, so the card can't derive this itself.
+  cross?: string[]
   onToggle: () => void
 }) {
   const teams = uniqTeams(v)
-  const cross = proLeagues(v)
   const img = cardImg(v.image)
   return (
     <div
@@ -83,7 +83,7 @@ export function StadiumCard({ v, visited, locked, rated, nextGame, onToggle }: {
         ) : null}
         {cross.length > 1 ? (
           <Badge variant="ghost" className="absolute bottom-[10px] left-[10px] z-[2] rounded-[3px] border-0 bg-ink-soft/90 px-[7px] py-[3px] text-[9.5px] font-bold tracking-[.5px] text-white uppercase" title="One building — a visit counts on both lists">
-            {cross.map((l) => SPORTS[l].label).join(' + ')}
+            {cross.join(' + ')}
           </Badge>
         ) : null}
       </div>
