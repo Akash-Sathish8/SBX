@@ -9,7 +9,12 @@ import { LEAGUES, isLeague, type League } from '../lib/sports'
 import type { Venue } from '../lib/espn'
 import { useVisits } from '../components/checklist/useVisits'
 import { StadiumChecklist } from '../components/checklist/StadiumChecklist'
+import { BucketListWizard } from '../components/checklist/BucketListWizard'
 import type { NextGame } from '../components/checklist/StadiumCard'
+
+// First-visit funnel flag: once the wizard is finished (signup, skip, or
+// browse), signed-out visitors land straight on the checklist afterwards.
+const WIZARD_KEY = 'sbx:stadium-wizard-done'
 
 // The stadium checklist — Phase 4's gamification centerpiece. Works signed out
 // (marks live in localStorage and merge into the account on signup — that's the
@@ -27,10 +32,19 @@ export const Route = createFileRoute('/stadiums')({
 })
 
 function StadiumsPage() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const navigate = Route.useNavigate()
   const { league = 'nfl' } = Route.useSearch()
   const visits = useVisits()
+  // null = not read yet (SSR-safe) — keeps the wizard/checklist choice stable.
+  const [wizardDone, setWizardDone] = useState<boolean | null>(null)
+  useEffect(() => {
+    try { setWizardDone(window.localStorage.getItem(WIZARD_KEY) === '1') } catch { setWizardDone(true) }
+  }, [])
+  const finishWizard = () => {
+    try { window.localStorage.setItem(WIZARD_KEY, '1') } catch { /* private mode */ }
+    setWizardDone(true)
+  }
   const [byLeague, setByLeague] = useState<Record<string, Venue[]> | null>(null)
   const [err, setErr] = useState<string | null>(null)
   // Next games arrive per league as tabs are visited; keyed so switching tabs
@@ -85,6 +99,18 @@ function StadiumsPage() {
       <SiteNav active="stadiums" />
       {err ? (
         <div className={container}><div className="px-[4px] py-[46px] text-[17px] font-semibold text-muted">{err}</div></div>
+      ) : loading || (!user && wizardDone === null) ? (
+        // Session/flag still resolving — hold a neutral dark shell so neither
+        // the wizard nor the checklist flashes at the wrong audience.
+        <section className="min-h-[50vh] bg-ink-soft" aria-busy="true" />
+      ) : !user && !wizardDone ? (
+        <BucketListWizard
+          league={league}
+          onLeague={(l) => navigate({ search: (s) => ({ ...s, league: l }), replace: true })}
+          byLeague={byLeague}
+          visits={visits}
+          onDone={finishWizard}
+        />
       ) : (
         <StadiumChecklist
           league={league}
