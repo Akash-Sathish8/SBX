@@ -50,6 +50,7 @@ export function SiteNav(_props: { active?: string } = {}) {
         <Link to="/" activeOptions={{ exact: true }} className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>Explore</Link>
         <Link to="/rank" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>Log a game</Link>
         <Link to="/rankings" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>Top rated</Link>
+        <Link to="/stadiums" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>Stadiums</Link>
         {user ? <Link to="/feed" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>Following</Link> : null}
         <Link to="/profile" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>You</Link>
         <span className="mx-[8px] my-[6px] h-[2px] border-0 bg-[#353535]" />

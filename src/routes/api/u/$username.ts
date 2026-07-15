@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getUserFromRequest } from '@/lib/auth.functions'
-import { dbGetPublicProfile, dbIsFollowing, OFFICIAL_USER_ID, type Review } from '../../../server/queries'
+import { dbGetPublicProfile, dbIsFollowing, dbVisitedCounts, OFFICIAL_USER_ID, type Review } from '../../../server/queries'
 
 const noStore = { 'Cache-Control': 'no-store' }
 
@@ -29,7 +29,10 @@ export const Route = createFileRoute('/api/u/$username')({
 
         const viewer = await getUserFromRequest(request)
         const mine = !!viewer && viewer.id === profile.userId
-        const isFollowing = viewer && !mine ? await dbIsFollowing(viewer.id, profile.userId) : false
+        const [isFollowing, stadiums] = await Promise.all([
+          viewer && !mine ? dbIsFollowing(viewer.id, profile.userId) : Promise.resolve(false),
+          dbVisitedCounts(profile.userId),
+        ])
 
         return Response.json(
           {
@@ -45,6 +48,7 @@ export const Route = createFileRoute('/api/u/$username')({
               reviews: profile.reviews.map((r) => publicReview(r, viewer?.id)),
               followers: profile.followers,
               following: profile.following,
+              stadiums, // per-league checklist counts (visited/total)
               isFollowing,
               mine,
             },

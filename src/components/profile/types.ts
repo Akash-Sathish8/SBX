@@ -28,6 +28,8 @@ export interface ProfileData {
   followers?: number
   following?: number
   isFollowing?: boolean
+  // Per-league stadium-checklist counts (visited/total), pro leagues only.
+  stadiums?: Record<string, { visited: number; total: number }>
 }
 
 const MON3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']

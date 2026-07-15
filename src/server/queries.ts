@@ -400,6 +400,36 @@ export async function dbDiaryVenueIds(userId: string): Promise<string[]> {
   return rows.flatMap((r) => (r.vid ? [String(r.vid)] : []))
 }
 
+// Per-league checklist counts for profile chips: |(manual ∪ diary) ∩ league
+// venues| against the league's venue total. Pro leagues only (the checklist's
+// scope) — college's 500+ venues are deliberately not a checklist.
+const PRO_LEAGUES: League[] = ['mlb', 'nfl', 'nba', 'nhl']
+export type StadiumCounts = Record<string, { visited: number; total: number }>
+
+export async function dbVisitedCounts(userId: string): Promise<StadiumCounts> {
+  const [links, manual, diary] = await Promise.all([
+    db()
+      .selectDistinct({ league: venueTeams.league, venueId: venueTeams.venueId })
+      .from(venueTeams)
+      .where(inArray(venueTeams.league, PRO_LEAGUES)),
+    dbGetVisits(userId),
+    dbDiaryVenueIds(userId),
+  ])
+  const visited = new Set<string>([...manual.map((v) => v.venueId), ...diary])
+  const out: StadiumCounts = Object.fromEntries(PRO_LEAGUES.map((l) => [l, { visited: 0, total: 0 }]))
+  const seen = new Set<string>() // league|venue — selectDistinct already dedupes, belt+braces
+  for (const r of links) {
+    const key = `${r.league}|${r.venueId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const e = out[r.league]
+    if (!e) continue
+    e.total++
+    if (visited.has(String(r.venueId))) e.visited++
+  }
+  return out
+}
+
 // Next upcoming game per venue for a league — the "Plan this trip" hook on
 // unvisited checklist cards. SQLite bare-column semantics: alongside min(date),
 // short_name is taken from that same earliest row.

@@ -14,6 +14,7 @@ import type { Venue } from '../lib/espn'
 import { expImage, type Experience } from '../lib/experiences'
 import { matchVenueForExperience } from '../lib/experienceMatch'
 import { FanScorePill, useFanScores } from '../components/FanScore'
+import { ChecklistBand } from '../components/checklist/ChecklistBand'
 import { COLLECTIONS } from '../lib/collections'
 
 // The explore home, TICKET STUB edition — discovery starts at pixel one. A
@@ -237,6 +238,10 @@ function Home() {
           </div>
         ) : <div className={container}><div className={hload}>Loading rankings…</div></div>}
       </section>
+
+      {/* Stadium checklist door — bucket-list pitch for visitors (the account
+          funnel), compact progress strip for members. */}
+      <ChecklistBand />
 
       {/* stat bar (all numbers computed from real data; omitted while loading) */}
       <div className="border-t-[3px] border-ink bg-[#ecebe6] py-[17px]">

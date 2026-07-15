@@ -22,7 +22,7 @@ export const Route = createFileRoute('/profile')({
   component: ProfilePage,
 })
 
-interface SelfFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; followers?: number; following?: number }
+interface SelfFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; followers?: number; following?: number; stadiums?: ProfileData['stadiums'] }
 const EMPTY: SelfFields = { displayName: null, bio: null, avatar: null, favorites: [], createdAt: null }
 
 function ProfilePage() {
@@ -48,7 +48,7 @@ function ProfilePage() {
     let alive = true
     fetch('/api/rankings').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setRankings(j.data) }).catch(() => {})
     fetch('/api/profile').then((r) => r.json()).then((j) => {
-      if (alive && j?.ok && j.profile) setFields({ displayName: j.profile.displayName ?? null, bio: j.profile.bio ?? null, avatar: j.profile.avatar ?? null, favorites: j.profile.favorites ?? [], createdAt: j.profile.createdAt ?? null, followers: j.profile.followers, following: j.profile.following })
+      if (alive && j?.ok && j.profile) setFields({ displayName: j.profile.displayName ?? null, bio: j.profile.bio ?? null, avatar: j.profile.avatar ?? null, favorites: j.profile.favorites ?? [], createdAt: j.profile.createdAt ?? null, followers: j.profile.followers, following: j.profile.following, stadiums: j.profile.stadiums })
     }).catch(() => {})
     fetch('/api/reviews?by=mine').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setReviews(j.data) }).catch(() => {})
     return () => { alive = false }
@@ -63,6 +63,7 @@ function ProfilePage() {
     createdAt: fields.createdAt,
     followers: fields.followers,
     following: fields.following,
+    stadiums: fields.stadiums,
     rankings,
     reviews,
   }

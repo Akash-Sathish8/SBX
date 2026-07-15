@@ -1,5 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
+import { SPORTS, LEAGUES } from '../../lib/sports'
 import { Avatar } from './Avatar'
 import { FavoritesRow } from './FavoritesRow'
 import { Diary } from './Diary'
@@ -52,6 +54,34 @@ export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
                 </>
               ) : null}
             </div>
+            {/* Stadium-checklist chips — one per pro league the fan has visited
+                stadiums in; the owner with none gets the start nudge instead. */}
+            {data.stadiums ? (
+              <div className="mt-[12px] flex flex-wrap gap-[8px]">
+                {LEAGUES.filter((l) => (data.stadiums?.[l]?.visited ?? 0) > 0).map((l) => {
+                  const s = data.stadiums![l]!
+                  return (
+                    <Link
+                      key={l}
+                      to="/stadiums"
+                      search={{ league: l }}
+                      className="inline-flex items-center gap-[6px] rounded-[4px] border-2 border-black bg-brand px-[9px] py-[4px] text-[11px] font-extrabold tracking-[.5px] !text-[#111] uppercase no-underline shadow-[3px_3px_0_#000] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000]"
+                      title={`${s.visited} of ${s.total} ${SPORTS[l].label} venues visited`}
+                    >
+                      🏟 {SPORTS[l].label} {s.visited}/{s.total}
+                    </Link>
+                  )
+                })}
+                {mine && !LEAGUES.some((l) => (data.stadiums?.[l]?.visited ?? 0) > 0) ? (
+                  <Link
+                    to="/stadiums"
+                    className="inline-flex items-center gap-[6px] rounded-[4px] border-2 border-[#4a4a4a] bg-transparent px-[9px] py-[4px] text-[11px] font-extrabold tracking-[.5px] !text-[#d9d9d2] uppercase no-underline duration-100 hover:border-brand hover:!text-brand"
+                  >
+                    🏟 Start your stadium checklist →
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
             {sinceYear ? <div className="mt-[9px] text-[12px] font-bold uppercase tracking-[.6px] text-[#8f8f8f]">Member since {sinceYear}</div> : null}
           </div>
           <div className="flex flex-wrap items-center gap-[10px] max-[760px]:ml-0 max-[760px]:w-full ml-auto">
