@@ -15,6 +15,7 @@ import { Route as VenuePlanRouteImport } from './routes/venue-plan'
 import { Route as VenueRouteImport } from './routes/venue'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as StadiumsRouteImport } from './routes/stadiums'
 import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RankRouteImport } from './routes/rank'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -77,6 +78,11 @@ const TeamsRoute = TeamsRouteImport.update({
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StadiumsRoute = StadiumsRouteImport.update({
+  id: '/stadiums',
+  path: '/stadiums',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RankingsRoute = RankingsRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/rank': typeof RankRoute
   '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
   '/team': typeof TeamRoute
   '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/rank': typeof RankRoute
   '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
   '/team': typeof TeamRoute
   '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/rank': typeof RankRoute
   '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
   '/team': typeof TeamRoute
   '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/rank'
     | '/rankings'
+    | '/stadiums'
     | '/team'
     | '/teams'
     | '/venue'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/rank'
     | '/rankings'
+    | '/stadiums'
     | '/team'
     | '/teams'
     | '/venue'
@@ -464,6 +475,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/rank'
     | '/rankings'
+    | '/stadiums'
     | '/team'
     | '/teams'
     | '/venue'
@@ -506,6 +518,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   RankRoute: typeof RankRoute
   RankingsRoute: typeof RankingsRoute
+  StadiumsRoute: typeof StadiumsRoute
   TeamRoute: typeof TeamRoute
   TeamsRoute: typeof TeamsRoute
   VenueRoute: typeof VenueRoute
@@ -579,6 +592,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stadiums': {
+      id: '/stadiums'
+      path: '/stadiums'
+      fullPath: '/stadiums'
+      preLoaderRoute: typeof StadiumsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rankings': {
@@ -826,6 +846,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   RankRoute: RankRoute,
   RankingsRoute: RankingsRoute,
+  StadiumsRoute: StadiumsRoute,
   TeamRoute: TeamRoute,
   TeamsRoute: TeamsRoute,
   VenueRoute: VenueRoute,
