@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
@@ -37,7 +37,7 @@ export function BucketListWizard({ league, onLeague, byLeague, visits, onDone }:
   visits: VisitsState
   onDone: () => void // mark the wizard finished (signup, skip, or browse)
 }) {
-  const { user, openAuth } = useAuth()
+  const { openAuth } = useAuth()
   const [step, setStep] = useState<'tap' | 'reveal'>('tap')
   const venues = byLeague?.[league] ?? []
   const sorted = useMemo(
@@ -47,10 +47,8 @@ export function BucketListWizard({ league, onLeague, byLeague, visits, onDone }:
   const done = visitedInLeague(venues, visits.visited)
   const total = venues.length
   const noun = LEAGUE_NOUN[league] ?? 'stadiums'
-
-  // Signup succeeded mid-wizard → the checklist takes over (useVisits merges
-  // the taps into the new account in the background).
-  useEffect(() => { if (user) onDone() }, [user, onDone])
+  // Signup completion is handled by the /stadiums route (which stays mounted
+  // when `user` flips and this wizard unmounts).
 
   return (
     <section className="relative min-h-[calc(100vh-68px)] bg-ink-soft pb-[110px] text-white after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:bg-[image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] after:bg-[size:32px_32px]">
