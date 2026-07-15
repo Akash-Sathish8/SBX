@@ -24,7 +24,9 @@ export const Route = createFileRoute('/api/profile')({
         let body: any
         try { body = await request.json() } catch { return Response.json({ ok: false, error: 'Invalid request.' }, { status: 400, headers: noStore }) }
 
-        const patch: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[] } = {}
+        const patch: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[]; alertsOptIn?: boolean } = {}
+
+        if ('alertsOptIn' in body) patch.alertsOptIn = !!body.alertsOptIn
 
         if ('displayName' in body) {
           const dn = String(body.displayName ?? '').trim()

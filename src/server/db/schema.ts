@@ -149,6 +149,9 @@ export const user = sqliteTable('users', {
   // App-only profile columns (Better Auth never touches these).
   bio: text('bio'),
   favorites: text('favorites'), // JSON array of up to 4 favorite venue ids
+  // Stadium-checklist alert opt-in: "email me when there's a game at a stadium
+  // I'm missing". Consent only — no sender is wired yet (future ping loop).
+  alertsOptIn: integer('alerts_opt_in', { mode: 'boolean' }).notNull().default(false),
 }, (t) => ({
   emailUniq: uniqueIndex('idx_users_email').on(t.email),
   // Case-insensitive uniqueness backstop ("CoolGuy" vs "coolguy"). NULLs stay
@@ -297,6 +300,21 @@ export const assistantUsage = sqliteTable('assistant_usage', {
   count: integer('count').notNull().default(0),
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.bucket] }),
+}))
+
+// Stadium checklist — MANUAL "I've been here" marks only. Diary-derived visits
+// (stadiums the user logged games at) are computed at read time from
+// user_rankings and never duplicated here, so un-logging a game un-checks its
+// stadium automatically. Visits are league-agnostic by design: checking MSG
+// marks it for both the NBA and NHL lists.
+export const venueVisits = sqliteTable('venue_visits', {
+  userId: text('user_id').notNull().references(() => user.id),
+  venueId: text('venue_id').notNull(),
+  ts: integer('ts').notNull(), // ms — merge tie-break, mirrors user_rankings.ts
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.venueId] }),
+  byUser: index('idx_venue_visits_user').on(t.userId),
 }))
 
 export const follows = sqliteTable('follows', {

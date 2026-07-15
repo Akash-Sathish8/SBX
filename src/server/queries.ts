@@ -3,11 +3,11 @@
 // All queries go through Drizzle (drizzle-orm/d1); the shared client + unified
 // schema live in ./db/. Public function names/signatures are unchanged so the
 // /api/* routes that import them keep working.
-import { and, asc, avg, count, desc, eq, gte, inArray, lt, lte, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql, type SQL } from 'drizzle-orm'
 import { db } from './db/client'
 import {
   games, teams, venues, venueTeams, conferences, conferenceTeams,
-  user, userRankings, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
+  user, userRankings, venueVisits, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
 } from './db/schema'
 import type { Game, GameTeam, Venue, TeamInfo } from '../lib/espn'
 import type { League } from '../lib/sports'
@@ -356,10 +356,78 @@ export async function dbDeleteUserRanking(userId: string, gameId: string): Promi
   await db().delete(userRankings).where(and(eq(userRankings.userId, userId), eq(userRankings.gameId, gameId)))
 }
 
+// ---- Stadium checklist. venue_visits holds MANUAL "I've been here" marks; the
+// diary side of "visited" (stadiums from logged games) is computed from
+// user_rankings at read time so the two never drift. ----
+export interface VenueVisit { venueId: string; ts: number }
+
+export async function dbGetVisits(userId: string): Promise<VenueVisit[]> {
+  const rows = await db()
+    .select({ venueId: venueVisits.venueId, ts: venueVisits.ts })
+    .from(venueVisits)
+    .where(eq(venueVisits.userId, userId))
+  return rows.map((r) => ({ venueId: String(r.venueId), ts: Number(r.ts) }))
+}
+
+// Upsert-all: serves both the post-login bulk merge (whole local list) and
+// incremental single-stadium toggles. Newer ts wins on conflict (cross-device).
+export async function dbUpsertVisits(userId: string, visits: VenueVisit[]): Promise<void> {
+  if (!visits.length) return
+  const now = new Date().toISOString()
+  const stmts = visits.map((v) =>
+    db()
+      .insert(venueVisits)
+      .values({ userId, venueId: v.venueId, ts: v.ts, createdAt: now })
+      .onConflictDoUpdate({ target: [venueVisits.userId, venueVisits.venueId], set: { ts: v.ts } }),
+  )
+  await db().batch(stmts as [(typeof stmts)[number], ...(typeof stmts)[number][]])
+}
+
+export async function dbDeleteVisit(userId: string, venueId: string): Promise<void> {
+  await db().delete(venueVisits).where(and(eq(venueVisits.userId, userId), eq(venueVisits.venueId, venueId)))
+}
+
+// Venue ids the user has logged games at — the locked, diary-derived checks on
+// the checklist. New rankings carry venue_id; legacy rows only the venue name,
+// so fold those onto their id via the same name join dbAllVenueFanStats uses.
+export async function dbDiaryVenueIds(userId: string): Promise<string[]> {
+  const vidExpr = sql<string | null>`coalesce(${userRankings.venueId}, ${venues.id})`
+  const rows = await db()
+    .selectDistinct({ vid: sql<string | null>`${vidExpr}`.as('vid') })
+    .from(userRankings)
+    .leftJoin(venues, eq(venues.name, userRankings.venue))
+    .where(eq(userRankings.userId, userId))
+  return rows.flatMap((r) => (r.vid ? [String(r.vid)] : []))
+}
+
+// Next upcoming game per venue for a league — the "Plan this trip" hook on
+// unvisited checklist cards. SQLite bare-column semantics: alongside min(date),
+// short_name is taken from that same earliest row.
+export interface NextGame { date: string; shortName: string }
+
+export async function dbNextHomeGames(league: League): Promise<Record<string, NextGame>> {
+  const nowIso = new Date().toISOString()
+  const rows = await db()
+    .select({
+      venueId: games.venueId,
+      date: sql<string>`min(${games.date})`.as('date'),
+      shortName: games.shortName,
+    })
+    .from(games)
+    .where(and(eq(games.league, league), eq(games.state, 'pre'), gte(games.date, nowIso), isNotNull(games.venueId)))
+    .groupBy(games.venueId)
+  const out: Record<string, NextGame> = {}
+  for (const r of rows) {
+    if (!r.venueId) continue
+    out[String(r.venueId)] = { date: r.date, shortName: r.shortName ?? '' }
+  }
+  return out
+}
+
 // ---- editable profile fields on the users row (bio + avatar + favorite venue
 // ids). avatar is a small data: URL (128px webp), a 'preset:N' key, or NULL.
 // favorites is a JSON array of up to 4 venue ids the user pinned. ----
-export interface ProfileFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null }
+export interface ProfileFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; alertsOptIn: boolean }
 
 function parseFavorites(raw: string | null | undefined): string[] {
   if (!raw) return []
@@ -371,7 +439,7 @@ function parseFavorites(raw: string | null | undefined): string[] {
 
 export async function dbGetProfileFields(userId: string): Promise<ProfileFields> {
   const rows = await db()
-    .select({ displayName: user.name, bio: user.bio, avatar: user.image, favorites: user.favorites, createdAt: user.createdAt })
+    .select({ displayName: user.name, bio: user.bio, avatar: user.image, favorites: user.favorites, createdAt: user.createdAt, alertsOptIn: user.alertsOptIn })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1)
@@ -382,17 +450,19 @@ export async function dbGetProfileFields(userId: string): Promise<ProfileFields>
     avatar: row?.avatar ?? null,
     favorites: parseFavorites(row?.favorites),
     createdAt: row?.createdAt ? row.createdAt.toISOString() : null,
+    alertsOptIn: !!row?.alertsOptIn,
   }
 }
 
 // Dynamic partial update — only the keys present in `f` are written. favorites is
 // serialized to JSON (capped at 4). Caller validates sizes/shape before this.
-export async function dbUpdateProfile(userId: string, f: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[] }): Promise<void> {
+export async function dbUpdateProfile(userId: string, f: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[]; alertsOptIn?: boolean }): Promise<void> {
   const set: Partial<typeof user.$inferInsert> = {}
   if ('displayName' in f) set.name = f.displayName ?? null // display_name column
   if ('bio' in f) set.bio = f.bio ?? null
   if ('avatar' in f) set.image = f.avatar ?? null // avatar column
   if ('favorites' in f) set.favorites = JSON.stringify((f.favorites ?? []).slice(0, 4))
+  if ('alertsOptIn' in f) set.alertsOptIn = !!f.alertsOptIn
   if (!Object.keys(set).length) return
   await db().update(user).set(set).where(eq(user.id, userId))
 }

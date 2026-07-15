@@ -26,6 +26,7 @@ import { Route as ConferencesRouteImport } from './routes/conferences'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u/$username'
+import { Route as ApiVisitsRouteImport } from './routes/api/visits'
 import { Route as ApiVenuesRouteImport } from './routes/api/venues'
 import { Route as ApiVenueStatsRouteImport } from './routes/api/venue-stats'
 import { Route as ApiTipsRouteImport } from './routes/api/tips'
@@ -36,6 +37,7 @@ import { Route as ApiReviewsRouteImport } from './routes/api/reviews'
 import { Route as ApiReviewVotesRouteImport } from './routes/api/review-votes'
 import { Route as ApiRankingsRouteImport } from './routes/api/rankings'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiNextGamesRouteImport } from './routes/api/next-games'
 import { Route as ApiMatchScoreRouteImport } from './routes/api/match-score'
 import { Route as ApiGamesRouteImport } from './routes/api/games'
 import { Route as ApiFollowRouteImport } from './routes/api/follow'
@@ -132,6 +134,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVisitsRoute = ApiVisitsRouteImport.update({
+  id: '/api/visits',
+  path: '/api/visits',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVenuesRoute = ApiVenuesRouteImport.update({
   id: '/api/venues',
   path: '/api/venues',
@@ -180,6 +187,11 @@ const ApiRankingsRoute = ApiRankingsRouteImport.update({
 const ApiProfileRoute = ApiProfileRouteImport.update({
   id: '/api/profile',
   path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNextGamesRoute = ApiNextGamesRouteImport.update({
+  id: '/api/next-games',
+  path: '/api/next-games',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMatchScoreRoute = ApiMatchScoreRouteImport.update({
@@ -258,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
   '/api/match-score': typeof ApiMatchScoreRoute
+  '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/rankings': typeof ApiRankingsRoute
   '/api/review-votes': typeof ApiReviewVotesRoute
@@ -268,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/u/$username': typeof ApiUUsernameRoute
@@ -297,6 +311,7 @@ export interface FileRoutesByTo {
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
   '/api/match-score': typeof ApiMatchScoreRoute
+  '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/rankings': typeof ApiRankingsRoute
   '/api/review-votes': typeof ApiReviewVotesRoute
@@ -307,6 +322,7 @@ export interface FileRoutesByTo {
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/u/$username': typeof ApiUUsernameRoute
@@ -337,6 +353,7 @@ export interface FileRoutesById {
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
   '/api/match-score': typeof ApiMatchScoreRoute
+  '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/rankings': typeof ApiRankingsRoute
   '/api/review-votes': typeof ApiReviewVotesRoute
@@ -347,6 +364,7 @@ export interface FileRoutesById {
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/u/$username': typeof ApiUUsernameRoute
@@ -378,6 +396,7 @@ export interface FileRouteTypes {
     | '/api/follow'
     | '/api/games'
     | '/api/match-score'
+    | '/api/next-games'
     | '/api/profile'
     | '/api/rankings'
     | '/api/review-votes'
@@ -388,6 +407,7 @@ export interface FileRouteTypes {
     | '/api/tips'
     | '/api/venue-stats'
     | '/api/venues'
+    | '/api/visits'
     | '/u/$username'
     | '/api/auth/$'
     | '/api/u/$username'
@@ -417,6 +437,7 @@ export interface FileRouteTypes {
     | '/api/follow'
     | '/api/games'
     | '/api/match-score'
+    | '/api/next-games'
     | '/api/profile'
     | '/api/rankings'
     | '/api/review-votes'
@@ -427,6 +448,7 @@ export interface FileRouteTypes {
     | '/api/tips'
     | '/api/venue-stats'
     | '/api/venues'
+    | '/api/visits'
     | '/u/$username'
     | '/api/auth/$'
     | '/api/u/$username'
@@ -456,6 +478,7 @@ export interface FileRouteTypes {
     | '/api/follow'
     | '/api/games'
     | '/api/match-score'
+    | '/api/next-games'
     | '/api/profile'
     | '/api/rankings'
     | '/api/review-votes'
@@ -466,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/tips'
     | '/api/venue-stats'
     | '/api/venues'
+    | '/api/visits'
     | '/u/$username'
     | '/api/auth/$'
     | '/api/u/$username'
@@ -496,6 +520,7 @@ export interface RootRouteChildren {
   ApiFollowRoute: typeof ApiFollowRoute
   ApiGamesRoute: typeof ApiGamesRoute
   ApiMatchScoreRoute: typeof ApiMatchScoreRoute
+  ApiNextGamesRoute: typeof ApiNextGamesRoute
   ApiProfileRoute: typeof ApiProfileRoute
   ApiRankingsRoute: typeof ApiRankingsRoute
   ApiReviewVotesRoute: typeof ApiReviewVotesRoute
@@ -506,6 +531,7 @@ export interface RootRouteChildren {
   ApiTipsRoute: typeof ApiTipsRoute
   ApiVenueStatsRoute: typeof ApiVenueStatsRoute
   ApiVenuesRoute: typeof ApiVenuesRoute
+  ApiVisitsRoute: typeof ApiVisitsRoute
   UUsernameRoute: typeof UUsernameRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiUUsernameRoute: typeof ApiUUsernameRoute
@@ -632,6 +658,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/visits': {
+      id: '/api/visits'
+      path: '/api/visits'
+      fullPath: '/api/visits'
+      preLoaderRoute: typeof ApiVisitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/venues': {
       id: '/api/venues'
       path: '/api/venues'
@@ -700,6 +733,13 @@ declare module '@tanstack/react-router' {
       path: '/api/profile'
       fullPath: '/api/profile'
       preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/next-games': {
+      id: '/api/next-games'
+      path: '/api/next-games'
+      fullPath: '/api/next-games'
+      preLoaderRoute: typeof ApiNextGamesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/match-score': {
@@ -800,6 +840,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFollowRoute: ApiFollowRoute,
   ApiGamesRoute: ApiGamesRoute,
   ApiMatchScoreRoute: ApiMatchScoreRoute,
+  ApiNextGamesRoute: ApiNextGamesRoute,
   ApiProfileRoute: ApiProfileRoute,
   ApiRankingsRoute: ApiRankingsRoute,
   ApiReviewVotesRoute: ApiReviewVotesRoute,
@@ -810,6 +851,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTipsRoute: ApiTipsRoute,
   ApiVenueStatsRoute: ApiVenueStatsRoute,
   ApiVenuesRoute: ApiVenuesRoute,
+  ApiVisitsRoute: ApiVisitsRoute,
   UUsernameRoute: UUsernameRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiUUsernameRoute: ApiUUsernameRoute,
