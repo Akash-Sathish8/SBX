@@ -10,6 +10,7 @@ import { getJSON, getJSONFresh, warmImage } from '../lib/dataCache'
 import { SPORTS } from '../lib/sports'
 import type { Venue, Game } from '../lib/espn'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
+import { VenueMap } from '../components/VenueMap'
 import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
@@ -187,18 +188,24 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
                 </Button>
               </div>
             </div>
-            <div className="flex flex-wrap gap-[12px]">
-              {snap ? (
-                <div className={cn(vscoreCls, 'border-2 border-brand shadow-[0_8px_22px_rgba(247,223,2,.34)]')}>
-                  <div className={cn(vscoreLabCls, 'text-[#16160f]')}><img className="h-[18px] w-[18px] flex-none rounded-[4px]" src="/img/logo.png" alt="" width={18} height={18} /> Snapback Score</div>
-                  <div className={vscoreValCls}>{snap.final.toFixed(1)}</div>
-                  <div className={vscoreSubCls}>Expert-rated · #{snap.rank}</div>
+            {/* Location header (map) stacked above the score cards — Phase 5.
+                VenueMap renders null while loading / when a venue has no
+                coordinates, so the column collapses to just the cards. */}
+            <div className="flex w-full flex-col gap-[14px] min-[900px]:w-[420px]">
+              <VenueMap venueId={v.id} name={v.name} city={v.city} state={v.state} />
+              <div className="flex flex-wrap gap-[12px]">
+                {snap ? (
+                  <div className={cn(vscoreCls, 'border-2 border-brand shadow-[0_8px_22px_rgba(247,223,2,.34)]')}>
+                    <div className={cn(vscoreLabCls, 'text-[#16160f]')}><img className="h-[18px] w-[18px] flex-none rounded-[4px]" src="/img/logo.png" alt="" width={18} height={18} /> Snapback Score</div>
+                    <div className={vscoreValCls}>{snap.final.toFixed(1)}</div>
+                    <div className={vscoreSubCls}>Expert-rated · #{snap.rank}</div>
+                  </div>
+                ) : null}
+                <div className={cn(vscoreCls, 'border border-[#e6e6e0] shadow-[0_8px_22px_rgba(0,0,0,.32)]')}>
+                  <div className={cn(vscoreLabCls, 'text-[#8a8a82]')}>Fan Score</div>
+                  <div className={vscoreValCls}>{hasFan ? fan!.score.toFixed(1) : '–'}</div>
+                  <div className={vscoreSubCls}>{hasFan ? `${fan!.count} fan ${fan!.count === 1 ? 'rating' : 'ratings'}` : 'Be the first to rank it'}</div>
                 </div>
-              ) : null}
-              <div className={cn(vscoreCls, 'border border-[#e6e6e0] shadow-[0_8px_22px_rgba(0,0,0,.32)]')}>
-                <div className={cn(vscoreLabCls, 'text-[#8a8a82]')}>Fan Score</div>
-                <div className={vscoreValCls}>{hasFan ? fan!.score.toFixed(1) : '–'}</div>
-                <div className={vscoreSubCls}>{hasFan ? `${fan!.count} fan ${fan!.count === 1 ? 'rating' : 'ratings'}` : 'Be the first to rank it'}</div>
               </div>
             </div>
           </div>

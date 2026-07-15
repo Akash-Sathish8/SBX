@@ -47,5 +47,17 @@
       "database_id": "02ff973c-14b4-4e4f-83f1-6b8c154e18ac",
       "migrations_dir": "drizzle"
     }
+  ],
+  // Protomaps vector basemap for the venue-page map, served with HTTP ranges by
+  // /api/basemap. Local dev uses wrangler's R2 simulator:
+  //   npm run maps:extract && npm run maps:upload:local
+  // REMOTE DEPLOY GATE: R2 must first be enabled on the Cloudflare account
+  // (dashboard toggle — currently disabled, API error 10042), then
+  //   wrangler r2 bucket create sbx-tiles && npm run maps:upload:remote
+  "r2_buckets": [
+    {
+      "binding": "TILES",
+      "bucket_name": "sbx-tiles"
+    }
   ]
 }

@@ -46,6 +46,7 @@ import { Route as ApiFeedRouteImport } from './routes/api/feed'
 import { Route as ApiFanScoresRouteImport } from './routes/api/fan-scores'
 import { Route as ApiExpertNotesRouteImport } from './routes/api/expert-notes'
 import { Route as ApiConferencesRouteImport } from './routes/api/conferences'
+import { Route as ApiBasemapRouteImport } from './routes/api/basemap'
 import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
 import { Route as ApiUUsernameRouteImport } from './routes/api/u/$username'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -235,6 +236,11 @@ const ApiConferencesRoute = ApiConferencesRouteImport.update({
   path: '/api/conferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBasemapRoute = ApiBasemapRouteImport.update({
+  id: '/api/basemap',
+  path: '/api/basemap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAssistantRoute = ApiAssistantRouteImport.update({
   id: '/api/assistant',
   path: '/api/assistant',
@@ -270,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/venues': typeof VenuesRoute
   '/weekend': typeof WeekendRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/basemap': typeof ApiBasemapRoute
   '/api/conferences': typeof ApiConferencesRoute
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
@@ -312,6 +319,7 @@ export interface FileRoutesByTo {
   '/venues': typeof VenuesRoute
   '/weekend': typeof WeekendRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/basemap': typeof ApiBasemapRoute
   '/api/conferences': typeof ApiConferencesRoute
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/venues': typeof VenuesRoute
   '/weekend': typeof WeekendRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/basemap': typeof ApiBasemapRoute
   '/api/conferences': typeof ApiConferencesRoute
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
@@ -399,6 +408,7 @@ export interface FileRouteTypes {
     | '/venues'
     | '/weekend'
     | '/api/assistant'
+    | '/api/basemap'
     | '/api/conferences'
     | '/api/expert-notes'
     | '/api/fan-scores'
@@ -441,6 +451,7 @@ export interface FileRouteTypes {
     | '/venues'
     | '/weekend'
     | '/api/assistant'
+    | '/api/basemap'
     | '/api/conferences'
     | '/api/expert-notes'
     | '/api/fan-scores'
@@ -483,6 +494,7 @@ export interface FileRouteTypes {
     | '/venues'
     | '/weekend'
     | '/api/assistant'
+    | '/api/basemap'
     | '/api/conferences'
     | '/api/expert-notes'
     | '/api/fan-scores'
@@ -526,6 +538,7 @@ export interface RootRouteChildren {
   VenuesRoute: typeof VenuesRoute
   WeekendRoute: typeof WeekendRoute
   ApiAssistantRoute: typeof ApiAssistantRoute
+  ApiBasemapRoute: typeof ApiBasemapRoute
   ApiConferencesRoute: typeof ApiConferencesRoute
   ApiExpertNotesRoute: typeof ApiExpertNotesRoute
   ApiFanScoresRoute: typeof ApiFanScoresRoute
@@ -811,6 +824,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/basemap': {
+      id: '/api/basemap'
+      path: '/api/basemap'
+      fullPath: '/api/basemap'
+      preLoaderRoute: typeof ApiBasemapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/assistant': {
       id: '/api/assistant'
       path: '/api/assistant'
@@ -854,6 +874,7 @@ const rootRouteChildren: RootRouteChildren = {
   VenuesRoute: VenuesRoute,
   WeekendRoute: WeekendRoute,
   ApiAssistantRoute: ApiAssistantRoute,
+  ApiBasemapRoute: ApiBasemapRoute,
   ApiConferencesRoute: ApiConferencesRoute,
   ApiExpertNotesRoute: ApiExpertNotesRoute,
   ApiFanScoresRoute: ApiFanScoresRoute,

@@ -17,3 +17,5 @@ __unconfig*
 todos.json
 .gstack/
 worker-configuration.d.ts
+# Local map tooling: pmtiles CLI binary + basemap extracts (big; R2-hosted in prod)
+.cache/
