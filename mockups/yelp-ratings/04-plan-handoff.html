@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · Plan Handoff — rated objects become the game plan</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .split{display:grid;grid-template-columns:1fr 420px;gap:26px;padding:26px 0 60px;align-items:start}
+  @media(max-width:940px){.split{grid-template-columns:1fr}}
+  .lib .item{display:flex;gap:12px;align-items:center;background:var(--cream);border:2px solid var(--ink);border-radius:11px;box-shadow:var(--punch);padding:10px 12px;margin-bottom:12px}
+  .lib .item .photo{width:86px;height:62px;flex:none;border-radius:8px}
+  .lib .item h4{margin:0 0 2px;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:15.5px;letter-spacing:.3px}
+  .lib .item .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .lib .item .stars{font-size:12px}
+  .lib .item .addplan{margin-left:auto;padding:6px 10px;font-size:10.5px;flex:none}
+  /* the plan ticket */
+  .ticket{position:sticky;top:20px;background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 rgba(0,0,0,.45);overflow:hidden}
+  .ticket .head{background:var(--brand);border-bottom:3px solid var(--ink);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+  .ticket .head .t{font-family:var(--display);font-size:20px;letter-spacing:1px;text-transform:uppercase}
+  .ticket .head .d{font-size:11px;font-weight:800;text-transform:uppercase;color:#5d5308}
+  .perf{position:relative;border-bottom:3px dashed var(--ink);height:0}
+  .perf:before,.perf:after{content:'';position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+  .perf:before{left:-11px}.perf:after{right:-11px}
+  .slot{display:flex;gap:11px;align-items:center;padding:12px 16px;border-bottom:1.5px solid #f0efe6}
+  .slot .k{width:86px;flex:none;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted-2)}
+  .slot .photo{width:56px;height:42px;flex:none;border-radius:6px}
+  .slot h5{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:14px;letter-spacing:.3px}
+  .slot .sub{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+  .slot .stars{font-size:11px}
+  .slot.empty{color:var(--muted-2);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .slot.empty .k{color:#c9c7b8}
+  .slot.empty .hole{flex:1;border:2px dashed #d5d3c4;border-radius:8px;padding:10px;text-align:center}
+  .ticket .foot{padding:14px 16px;display:flex;gap:10px}
+  .ticket .foot .pill-brand{flex:1;justify-content:center;box-shadow:var(--punch)}
+  .ticket .foot .pill-dark{justify-content:center}
+</style>
+</head><body>
+
+<div class="mockhero"><div class="wrap">
+  <span class="eyebrow" style="color:#cfcfc6"><span class="dot"></span> Concept 04 · plan-builder bridge</span>
+  <h1>Plans assemble from <em>things</em>, not paragraphs</h1>
+  <p>Jack’s plan-builder rule: users add the THING — the 7 train, Walk-On’s @ 109 — not narrative text. Left: the venue’s rated objects. Right: the game-day ticket they snap into. Every slot is a rating object from concepts 01–03; the “why” rides along for the drill-in.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="split">
+
+    <div class="lib">
+      <div class="eyebrow" style="margin-bottom:12px"><span class="dot"></span> Rated at Citi Field · tap + to slot it</div>
+      <div class="item">
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r33.jpg" alt=""></span>
+        <div><h4>7 Train → Willets Point</h4><div class="meta"><span class="cat transit">Getting there</span><span class="stars">★★★★★</span><b style="font-size:12px">4.8</b></div></div>
+        <span class="addplan added">✓</span>
+      </div>
+      <div class="item">
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r14.jpg" alt=""></span>
+        <div><h4>Section 139 · apple line</h4><div class="meta"><span class="cat seats">Seats</span><span class="stars">★★★★<span class="off">★</span></span><b style="font-size:12px">4.2</b></div></div>
+        <span class="addplan added">✓</span>
+      </div>
+      <div class="item">
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r02.jpg" alt=""></span>
+        <div><h4>Walk-On’s Bistreaux</h4><div class="meta"><span class="cat food">Food</span><span class="sec" style="font-size:10.5px;padding:2px 6px">@ SEC 109</span><span class="stars">★★★★★</span><b style="font-size:12px">5.0</b></div></div>
+        <span class="addplan added">✓</span>
+      </div>
+      <div class="item">
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r45.jpg" alt=""></span>
+        <div><h4>Home Run Apple photo op</h4><div class="meta"><span class="cat extra">Extra</span><span class="stars">★★★★<span class="off">★</span></span><b style="font-size:12px">4.5</b></div></div>
+        <span class="addplan">+</span>
+      </div>
+      <div class="item">
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r19.jpg" alt=""></span>
+        <div><h4>Upper prom sunset view</h4><div class="meta"><span class="cat seats">Seats</span><span class="stars">★★★★★</span><b style="font-size:12px">5.0</b></div></div>
+        <span class="addplan">+</span>
+      </div>
+    </div>
+
+    <div class="ticket">
+      <div class="head"><span class="t">My Citi Field Plan</span><span class="d">Fri Jul 24 · Mets vs SF</span></div>
+      <div class="perf"></div>
+      <div class="slot">
+        <span class="k">Getting there</span>
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r33.jpg" alt=""></span>
+        <div><h5>7 Train → Willets Point</h5><div class="sub"><span class="stars">★★★★★</span> 4.8 · front car, first up the ramp</div></div>
+      </div>
+      <div class="slot">
+        <span class="k">Seats</span>
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r14.jpg" alt=""></span>
+        <div><h5>Section 139</h5><div class="sub"><span class="stars">★★★★<span class="off">★</span></span> 4.2 · apple dead ahead, shade by 3rd</div></div>
+      </div>
+      <div class="slot">
+        <span class="k">Eat</span>
+        <span class="photo"><img src="../../public/img/reports/citi/robby/r02.jpg" alt=""></span>
+        <div><h5>Walk-On’s @ Sec 109</h5><div class="sub"><span class="stars">★★★★★</span> 5.0 · go mid-inning, line dies</div></div>
+      </div>
+      <div class="slot empty">
+        <span class="k">Extra</span>
+        <span class="hole">+ drop a rated extra here</span>
+      </div>
+      <div class="perf"></div>
+      <div class="foot">
+        <span class="pill-brand">Share my plan →</span>
+        <span class="pill-dark">Save</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="concept-note" style="margin:-30px 0 56px"><b>What to decide:</b> fixed slots (getting there / seats / eat / extra) vs freeform list; and whether a plan is per-GAME (date on the ticket) or per-VENUE (reusable). Slots mirror the venue-plan sections that already exist.</div>
+</div>
+
+</body></html>

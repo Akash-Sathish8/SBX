@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Rated Places — Yelp-style cards</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+  .f{cursor:pointer;border:3px solid var(--ink-soft);background:#fff;border-radius:6px;padding:8px 14px;
+    font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;box-shadow:4px 4px 0 #222}
+  .f.on{background:var(--brand)}
+  .f b{font-family:var(--display);font-weight:400;font-size:16px;margin-right:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:22px;padding:24px 0 60px}
+  .place{background:var(--cream);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--punch-lg);overflow:hidden}
+  .place .photo{border:0;border-bottom:2px solid var(--ink);border-radius:0;aspect-ratio:16/9}
+  .place .body{padding:14px 16px 16px}
+  .place h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.5px;font-size:21px;margin:8px 0 2px;line-height:1.02}
+  .metaline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .teaser{font-size:13.5px;line-height:1.45;color:#4a4a44;margin:9px 0 0}
+  .teaser q{quotes:'“' '”'}
+  .actions{display:flex;align-items:center;gap:10px;margin-top:13px}
+</style>
+</head><body>
+
+<div class="mockhero"><div class="wrap">
+  <span class="eyebrow" style="color:#cfcfc6"><span class="dot"></span> Concept 01 · Citi Field</span>
+  <h1>The <em>rated</em> map of gameday</h1>
+  <p>Every rate-able thing is a PLACE CARD: photo leads, stars + section pin identify it, text is the “why” behind a drill-in. Yelp mechanics, Snapback skin. Each card is one rating object — place + section + score + photo — so “+ Plan” can lift it straight into a game plan.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="filters">
+    <span class="f on"><b>24</b> All rated</span>
+    <span class="f"><b>9</b> Seats & views</span>
+    <span class="f"><b>8</b> Food & drink</span>
+    <span class="f"><b>4</b> Getting there</span>
+    <span class="f"><b>3</b> Extras</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="place">
+      <div class="photo"><img src="../../public/img/reports/citi/robby/r02.jpg" alt=""><span class="tag">Food</span></div>
+      <div class="body">
+        <div class="metaline"><span class="cat food">Food & drink</span><span class="sec">@ SEC 109</span></div>
+        <h3>Walk-On’s Sports Bistreaux</h3>
+        <div class="starscore"><span class="stars">★★★★★</span><span class="n">5.0</span><span class="ct">12 fans</span></div>
+        <p class="teaser"><q>Worth leaving your seat for. Cajun chicken sandwich beats anything at the carts.</q></p>
+        <details class="why" open>
+          <summary>Why 5.0 · read the receipts</summary>
+          <div class="whyrow"><span class="stars">★★★★★</span><span><span class="who">robby <span class="vf">✓</span></span> — Cajun sandwich + fries for $19. Line moves fast if you go mid-inning.</span></div>
+          <div class="whyrow"><span class="stars">★★★★★</span><span><span class="who">meg_t</span> — Only spot in the park with a real bar setup. Watch an inning from the rail.</span></div>
+        </details>
+        <div class="actions"><span class="addplan">+ Plan</span><span class="whybtn">📸 4 photos</span></div>
+      </div>
+    </div>
+
+    <div class="place">
+      <div class="photo"><img src="../../public/img/reports/citi/robby/r14.jpg" alt=""><span class="tag">Views · 100 level</span></div>
+      <div class="body">
+        <div class="metaline"><span class="cat seats">Seats & views</span><span class="sec">SEC 139</span></div>
+        <h3>Section 139 — Home Run Apple line</h3>
+        <div class="starscore"><span class="stars">★★★★<span class="off">★</span></span><span class="n">4.2</span><span class="ct">8 fans</span></div>
+        <p class="teaser"><q>Foul-ball territory, apple dead ahead. Sun hits first pitch to third inning.</q></p>
+        <details class="why">
+          <summary>Why 4.2 · read the receipts</summary>
+          <div class="whyrow"><span class="stars">★★★★<span class="off">★</span></span><span><span class="who">robby <span class="vf">✓</span></span> — Everything in the corridor 135–141 plays. Skip row 1 — rail blocks the corner.</span></div>
+        </details>
+        <div class="actions"><span class="addplan">+ Plan</span><span class="whybtn">📸 6 photos</span></div>
+      </div>
+    </div>
+
+    <div class="place">
+      <div class="photo"><img src="../../public/img/reports/citi/robby/r33.jpg" alt=""><span class="tag">Getting there</span></div>
+      <div class="body">
+        <div class="metaline"><span class="cat transit">Getting there</span><span class="sec">7 TRAIN</span></div>
+        <h3>7 Train → Mets–Willets Point</h3>
+        <div class="starscore"><span class="stars">★★★★★</span><span class="n">4.8</span><span class="ct">21 fans</span></div>
+        <p class="teaser"><q>Drops you at the gate. Express after the final out is the move.</q></p>
+        <details class="why">
+          <summary>Why 4.8 · read the receipts</summary>
+          <div class="whyrow"><span class="stars">★★★★★</span><span><span class="who">jack <span class="vf">✓</span></span> — $2.90 beats $45 parking. Stand in the front car, first up the ramp.</span></div>
+          <div class="whyrow"><span class="stars">★★★★<span class="off">★</span></span><span><span class="who">sara.g</span> — Packed going home on fireworks nights — wait one train, get a seat.</span></div>
+        </details>
+        <div class="actions"><span class="addplan added">✓ In plan</span><span class="whybtn">📸 2 photos</span></div>
+      </div>
+    </div>
+
+    <div class="place">
+      <div class="photo"><img src="../../public/img/reports/citi/robby/r19.jpg" alt=""><span class="tag">Views · 300 level</span></div>
+      <div class="body">
+        <div class="metaline"><span class="cat seats">Seats & views</span><span class="sec">300 LEVEL</span></div>
+        <h3>Upper prom — best value in the park</h3>
+        <div class="starscore"><span class="stars">★★★★★</span><span class="n">5.0</span><span class="ct">5 fans</span></div>
+        <p class="teaser"><q>$14 tickets, full-field view, skyline behind the scoreboard. This is the secret.</q></p>
+        <details class="why">
+          <summary>Why 5.0 · read the receipts</summary>
+          <div class="whyrow"><span class="stars">★★★★★</span><span><span class="who">robby <span class="vf">✓</span></span> — Row 3 up top beats row 25 downstairs at a fifth of the price.</span></div>
+        </details>
+        <div class="actions"><span class="addplan">+ Plan</span><span class="whybtn">📸 3 photos</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="concept-note" style="margin-bottom:56px"><b>What to decide:</b> is a flat card list the right container (filter by category, sort by stars), or should seats/sections get their own structure (see concept 02)? Text lives ONLY behind “Why · read the receipts.”</div>
+</div>
+
+</body></html>

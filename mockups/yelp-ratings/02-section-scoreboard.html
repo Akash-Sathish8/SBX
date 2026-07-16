@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Section Scoreboard — levels rated like a box score</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .board{display:flex;flex-direction:column;gap:18px;padding:26px 0 8px}
+  .lvl{background:var(--cream);border:2px solid var(--ink);border-radius:14px;box-shadow:var(--punch-lg);overflow:hidden}
+  .lvl-head{display:flex;align-items:center;gap:18px;padding:16px 20px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+  .lvl-head .num{font-family:var(--display);font-size:clamp(34px,4.5vw,52px);letter-spacing:1px;line-height:1;color:var(--ink)}
+  .lvl-head .num i{font-style:normal;font-size:.45em;color:var(--muted-2);letter-spacing:2px}
+  .lvl-head .starscore .n{font-size:30px}
+  .lvl-head .best{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+  .lvl-body{display:grid;grid-template-columns:1fr 300px;gap:0}
+  @media(max-width:820px){.lvl-body{grid-template-columns:1fr}}
+  .lvl-why{padding:14px 20px}
+  .lvl-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border-left:2px dashed var(--line);align-content:start}
+  @media(max-width:820px){.lvl-photos{border-left:0;border-top:2px dashed var(--line);grid-template-columns:repeat(4,1fr)}}
+  .lvl-photos .photo{aspect-ratio:4/3}
+  .pin{display:flex;align-items:center;gap:10px;padding:10px 20px;border-top:1.5px dashed var(--line);font-size:13.5px;font-weight:600;color:#3a3a34;flex-wrap:wrap}
+  .pin .stars{font-size:14px}
+  .pin .addplan{margin-left:auto;padding:6px 11px;font-size:11px}
+  .bar{height:12px;border:2px solid var(--ink);border-radius:4px;background:#eceadf;overflow:hidden;flex:1;min-width:120px;max-width:280px}
+  .bar i{display:block;height:100%;background:var(--brand);border-right:2px solid var(--ink)}
+</style>
+</head><body>
+
+<div class="mockhero"><div class="wrap">
+  <span class="eyebrow" style="color:#cfcfc6"><span class="dot"></span> Concept 02 · Citi Field</span>
+  <h1>Levels rated like a <em>box score</em></h1>
+  <p>Jack’s literal pitch: “100-section = 4.2★, 200 = 3.7★, 300 = 5★; Walk-On’s = 5★ @ section 109.” The seating tier IS the unit — a giant scoreboard row per level with its star average, its photos, and the food/extras PINNED to the sections inside it.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="board">
+
+    <div class="lvl">
+      <div class="lvl-head">
+        <span class="num">100 <i>LEVEL</i></span>
+        <span class="starscore"><span class="stars">★★★★<span class="off">★</span></span><span class="n">4.2</span><span class="ct">14 ratings</span></span>
+        <span class="bar"><i style="width:84%"></i></span>
+        <span class="best"><span class="cat seats">foul-ball zone</span><span class="cat extra">first-timers</span></span>
+      </div>
+      <div class="lvl-body">
+        <div class="lvl-why">
+          <div class="whyrow"><span class="stars">★★★★<span class="off">★</span></span><span><span class="who">robby <span class="vf">✓</span></span> — Corridor 135–141 is the play: apple view, foul balls, shade by the 3rd.</span></div>
+          <div class="whyrow"><span class="stars">★★★<span class="off">★★</span></span><span><span class="who">dean</span> — Behind the plate is premium-priced for a TV view. Save it.</span></div>
+        </div>
+        <div class="lvl-photos">
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r14.jpg" alt=""><span class="tag">Sec 139</span></span>
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r15.jpg" alt=""><span class="tag">Sec 112</span></span>
+        </div>
+      </div>
+      <div class="pin"><span class="stars">★★★★★</span><b>Walk-On’s Sports Bistreaux</b><span class="sec">@ SEC 109</span><span style="color:var(--muted-2)">the 5★ food anchor of this level</span><span class="addplan">+ Plan</span></div>
+      <div class="pin"><span class="stars">★★★★<span class="off">★</span></span><b>Shake Shack line hack</b><span class="sec">@ SEC 141</span><span style="color:var(--muted-2)">order at the Danny Meyer stand behind 141 instead</span><span class="addplan">+ Plan</span></div>
+    </div>
+
+    <div class="lvl">
+      <div class="lvl-head">
+        <span class="num">200 <i>LEVEL</i></span>
+        <span class="starscore"><span class="stars">★★★<span class="off">★★</span></span><span class="n">3.7</span><span class="ct">9 ratings</span></span>
+        <span class="bar"><i style="width:74%"></i></span>
+        <span class="best"><span class="cat extra">overhang shade</span></span>
+      </div>
+      <div class="lvl-body">
+        <div class="lvl-why">
+          <div class="whyrow"><span class="stars">★★★<span class="off">★★</span></span><span><span class="who">meg_t</span> — Fine seats, weakest food ring. Eat before you go up.</span></div>
+        </div>
+        <div class="lvl-photos">
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r17.jpg" alt=""><span class="tag">Sec 227</span></span>
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r18.jpg" alt=""><span class="tag">Concourse</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lvl">
+      <div class="lvl-head">
+        <span class="num">300 <i>LEVEL</i></span>
+        <span class="starscore"><span class="stars">★★★★★</span><span class="n">5.0</span><span class="ct">5 ratings</span></span>
+        <span class="bar"><i style="width:100%"></i></span>
+        <span class="best"><span class="cat seats">best value</span><span class="cat extra">skyline</span></span>
+      </div>
+      <div class="lvl-body">
+        <div class="lvl-why">
+          <div class="whyrow"><span class="stars">★★★★★</span><span><span class="who">robby <span class="vf">✓</span></span> — $14 for a full-field view and the skyline. The best-kept secret in the park.</span></div>
+        </div>
+        <div class="lvl-photos">
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r19.jpg" alt=""><span class="tag">Upper prom</span></span>
+          <span class="photo"><img src="../../public/img/reports/citi/robby/r20.jpg" alt=""><span class="tag">Sunset</span></span>
+        </div>
+      </div>
+      <div class="pin"><span class="stars">★★★★<span class="off">★</span></span><b>Big Apple Brews</b><span class="sec">@ SEC 305</span><span style="color:var(--muted-2)">tallboys without the 100-level line</span><span class="addplan">+ Plan</span></div>
+    </div>
+
+  </div>
+
+  <div class="concept-note" style="margin-bottom:56px"><b>What to decide:</b> do levels aggregate from individual section ratings (139, 112 → “100 level 4.2★”), or do fans rate the LEVEL directly? Aggregating gives the Yelp math; direct is simpler to collect. Food pins inherit their host section either way.</div>
+</div>
+
+</body></html>
