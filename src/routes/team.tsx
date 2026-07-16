@@ -8,6 +8,7 @@ import { PageCssGuard } from '../components/PageCssGuard'
 import { GameRow } from '../components/GameRow'
 import { getJSON, warmImage } from '../lib/dataCache'
 import { SPORTS, isLeague, type League } from '../lib/sports'
+import { useTeamRecords, TeamRecordLine } from '../components/TeamRecord'
 import type { TeamInfo, Venue, Game } from '../lib/espn'
 import type { Experience } from '../lib/experiences'
 import { matchExperienceForVenue, matchExperienceForTeam } from '../lib/experienceMatch'
@@ -125,6 +126,8 @@ function TeamPage() {
 
 function TeamContent({ league, t, venue, games, snap }: { league: League; t: TeamInfo; venue: Venue | null; games: Game[] | null; snap: Experience | null }) {
   const accent = t.color ? (t.color.startsWith('#') ? t.color : '#' + t.color) : '#333'
+  const teamRecords = useTeamRecords(league)
+  const rec = teamRecords?.records[t.id]
   return (
     <>
       <section className="relative overflow-hidden pt-[30px] pb-[34px] text-white" style={{ background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 70%)` }}>
@@ -136,6 +139,12 @@ function TeamContent({ league, t, venue, games, snap }: { league: League; t: Tea
             {t.location ? <Badge className={cn(pill, 'bg-white')}>{t.location}</Badge> : null}
           </div>
           <h1 className="font-display text-[clamp(32px,8vw,64px)] uppercase leading-none tracking-[1px] text-white [text-shadow:3px_3px_0_rgba(0,0,0,.35)]">{t.displayName}</h1>
+          {rec ? (
+            <div className="mt-[10px] flex items-center gap-[8px]">
+              <TeamRecordLine rec={rec} season={teamRecords?.season} className="[&>b]:text-[22px] text-[14px]" />
+              <span className="text-[13px] font-bold tracking-[.4px] text-[rgba(255,255,255,.55)] uppercase">in the {SPORTS[league].label}{teamRecords?.season ? ` · ${teamRecords.season}` : ''}</span>
+            </div>
+          ) : null}
         </div>
       </section>
 

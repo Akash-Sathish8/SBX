@@ -33,6 +33,7 @@ import { Route as ApiVenueStatsRouteImport } from './routes/api/venue-stats'
 import { Route as ApiTipsRouteImport } from './routes/api/tips'
 import { Route as ApiTipVotesRouteImport } from './routes/api/tip-votes'
 import { Route as ApiTeamsRouteImport } from './routes/api/teams'
+import { Route as ApiTeamRecordsRouteImport } from './routes/api/team-records'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as ApiReviewsRouteImport } from './routes/api/reviews'
 import { Route as ApiReviewVotesRouteImport } from './routes/api/review-votes'
@@ -171,6 +172,11 @@ const ApiTeamsRoute = ApiTeamsRouteImport.update({
   path: '/api/teams',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTeamRecordsRoute = ApiTeamRecordsRouteImport.update({
+  id: '/api/team-records',
+  path: '/api/team-records',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSearchRoute = ApiSearchRouteImport.update({
   id: '/api/search',
   path: '/api/search',
@@ -290,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/api/review-votes': typeof ApiReviewVotesRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/api/search': typeof ApiSearchRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/api/review-votes': typeof ApiReviewVotesRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/api/search': typeof ApiSearchRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
@@ -377,6 +385,7 @@ export interface FileRoutesById {
   '/api/review-votes': typeof ApiReviewVotesRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/api/search': typeof ApiSearchRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
@@ -422,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/review-votes'
     | '/api/reviews'
     | '/api/search'
+    | '/api/team-records'
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
@@ -465,6 +475,7 @@ export interface FileRouteTypes {
     | '/api/review-votes'
     | '/api/reviews'
     | '/api/search'
+    | '/api/team-records'
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
@@ -508,6 +519,7 @@ export interface FileRouteTypes {
     | '/api/review-votes'
     | '/api/reviews'
     | '/api/search'
+    | '/api/team-records'
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
@@ -552,6 +564,7 @@ export interface RootRouteChildren {
   ApiReviewVotesRoute: typeof ApiReviewVotesRoute
   ApiReviewsRoute: typeof ApiReviewsRoute
   ApiSearchRoute: typeof ApiSearchRoute
+  ApiTeamRecordsRoute: typeof ApiTeamRecordsRoute
   ApiTeamsRoute: typeof ApiTeamsRoute
   ApiTipVotesRoute: typeof ApiTipVotesRoute
   ApiTipsRoute: typeof ApiTipsRoute
@@ -733,6 +746,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTeamsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/team-records': {
+      id: '/api/team-records'
+      path: '/api/team-records'
+      fullPath: '/api/team-records'
+      preLoaderRoute: typeof ApiTeamRecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/search': {
       id: '/api/search'
       path: '/api/search'
@@ -888,6 +908,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReviewVotesRoute: ApiReviewVotesRoute,
   ApiReviewsRoute: ApiReviewsRoute,
   ApiSearchRoute: ApiSearchRoute,
+  ApiTeamRecordsRoute: ApiTeamRecordsRoute,
   ApiTeamsRoute: ApiTeamsRoute,
   ApiTipVotesRoute: ApiTipVotesRoute,
   ApiTipsRoute: ApiTipsRoute,

@@ -11,6 +11,7 @@ import { SPORTS } from '../lib/sports'
 import type { Venue, Game } from '../lib/espn'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
 import { VenueMap } from '../components/VenueMap'
+import { useLeagueRecords, fmtRecord } from '../components/TeamRecord'
 import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
@@ -164,6 +165,9 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
   const accent = (v.teams[0] as any)?.color
   const hasPhoto = !!v.image
   const leanStyle = accent ? { background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 70%)` } : undefined
+  // Records for every league hosted here — the team page redirects to this
+  // venue, so "Home of <team>" is where a fan reads how the team is doing.
+  const leagueRecords = useLeagueRecords(v.teams.map((t) => t.league))
 
   return (
     <>
@@ -180,7 +184,25 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
           <div className="flex flex-wrap items-end justify-between gap-[32px]">
             <div className="min-w-0">
               <h1 className="max-w-[16ch] font-display text-[clamp(40px,7vw,86px)] leading-[.95] tracking-[1px] text-white uppercase">{v.name}</h1>
-              {v.teams.length ? <div className="mt-[10px] text-[15px] font-semibold tracking-[.3px] text-[#bdbdbd]">Home of <b className="text-white">{v.teams.map((t) => t.displayName).join(' · ')}</b></div> : null}
+              {v.teams.length ? (
+                <div className="mt-[10px] text-[15px] font-semibold tracking-[.3px] text-[#bdbdbd]">
+                  Home of{' '}
+                  {v.teams.map((t, i) => {
+                    const rec = leagueRecords[t.league]?.records[t.id]
+                    return (
+                      <span key={`${t.league}:${t.id}`}>
+                        {i > 0 ? ' · ' : ''}
+                        <b className="text-white">{t.displayName}</b>
+                        {rec ? (
+                          <b className="ml-[6px] font-display text-[15px] font-normal tracking-[.5px] text-brand" title={`${leagueRecords[t.league]?.season ?? ''} regular season · #${rec.rank} of ${rec.teams} by win %`}>
+                            {fmtRecord(rec)}
+                          </b>
+                        ) : null}
+                      </span>
+                    )
+                  })}
+                </div>
+              ) : null}
               <div className="mt-[16px] flex flex-wrap gap-[12px]">
                 <LogAtVenueButton games={here} venueName={v.name} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]" />
                 <Button asChild variant="brand" className="h-auto rounded-[8px] border-2 border-brand bg-transparent px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-brand! shadow-none transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:bg-brand hover:text-[#111]! active:translate-y-[1px]">

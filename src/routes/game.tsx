@@ -6,6 +6,7 @@ import { PageCssGuard } from '../components/PageCssGuard'
 import { getJSON } from '../lib/dataCache'
 import { SPORTS, isLeague, type League } from '../lib/sports'
 import type { Game, GameTeam, Venue } from '../lib/espn'
+import { useTeamRecords, TeamRecordLine, type TeamRecord } from '../components/TeamRecord'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews } from '../components/Reviews'
@@ -89,12 +90,14 @@ function GamePage() {
 
 // Legacy .gteam/.glogo/.gname/.gsub (the .home/.away hooks carried no styles).
 // .glogo height needs `!`: the global unlayered `img{height:auto}` beats utilities.
-function TeamSide({ t }: { t: GameTeam }) {
+function TeamSide({ t, rec, season }: { t: GameTeam; rec?: TeamRecord | null; season?: number | null }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-[clamp(8px,1.6vw,14px)]">
       {t.logo ? <img className="h-[clamp(56px,11vw,96px)]! w-[clamp(56px,11vw,96px)] object-contain drop-shadow-[0_5px_12px_rgba(0,0,0,0.5)]" src={t.logo} alt="" width={64} height={64} /> : null}
       <span className="font-display text-[clamp(23px,4.4vw,50px)] uppercase leading-[1.02] tracking-[0.5px] text-balance text-white max-[560px]:text-[clamp(26px,8vw,34px)]">{t.location || t.displayName}</span>
       <span className="text-[13px] font-bold uppercase tracking-[0.6px] text-[rgba(255,255,255,0.65)]">{t.name}</span>
+      {/* "are these two good teams right now?" — record + league rank */}
+      <TeamRecordLine rec={rec} season={season} className="-mt-[4px]" />
     </div>
   )
 }
@@ -103,6 +106,7 @@ function GameContent({ g }: { g: Game }) {
   const showScore = (g.state === 'post' || g.state === 'in') && g.home.score !== null && g.away.score !== null
   const [tipOpen, setTipOpen] = useState(false)
   const fanScores = useFanScores()
+  const teamRecords = useTeamRecords(g.league)
 
   // The crowdsourced layer belongs to the BUILDING, not the fixture: resolve
   // the game's D1 venue (by name, falling back to the home tenant — the games
@@ -144,11 +148,11 @@ function GameContent({ g }: { g: Game }) {
         <div className={container + ' relative z-[2] text-center'}>
           <Badge className="mb-[clamp(16px,3vw,24px)] rounded-[5px] border-0 bg-brand px-[13px] py-1.5 text-[12px] font-extrabold tracking-[1.4px] uppercase text-[#111]">{SPORTS[g.league].label}{g.state === 'in' ? ' · LIVE' : ''}</Badge>
           <div className="mx-auto grid max-w-[880px] grid-cols-[1fr_auto_1fr] items-center gap-[clamp(12px,3.5vw,40px)] max-[560px]:max-w-[340px] max-[560px]:grid-cols-1 max-[560px]:gap-2.5">
-            <TeamSide t={g.away} />
+            <TeamSide t={g.away} rec={teamRecords?.records[g.away.id]} season={teamRecords?.season} />
             {showScore
               ? <span className="inline-flex flex-none items-center gap-2 font-display text-[clamp(34px,7vw,68px)] tracking-[1px] text-white">{g.away.score}<span className="text-brand">–</span>{g.home.score}</span>
               : <span className="flex h-[clamp(40px,6vw,58px)] w-[clamp(40px,6vw,58px)] flex-none items-center justify-center rounded-full bg-brand font-display text-[clamp(14px,2vw,21px)] tracking-[0.5px] text-[#111] shadow-[0_6px_18px_rgba(0,0,0,0.35)] max-[560px]:mx-auto max-[560px]:my-[2px]">@</span>}
-            <TeamSide t={g.home} />
+            <TeamSide t={g.home} rec={teamRecords?.records[g.home.id]} season={teamRecords?.season} />
           </div>
           <div className="mt-[clamp(16px,3vw,22px)] text-[15px] font-semibold tracking-[0.3px] text-[#dcdcdc]">
             {when(g)}

@@ -430,6 +430,41 @@ export async function dbVisitedCounts(userId: string): Promise<StadiumCounts> {
   return out
 }
 
+// ---- Team records: W-L(-T) computed straight from completed regular-season
+// games in the league's LATEST season (no external standings feed; the same
+// rows the live-score cron maintains). "Standings placement" is the honest
+// version available from this data: rank by win % across the league — the DB
+// has no pro division/conference membership to group by. ----
+export interface TeamRecord { w: number; l: number; t: number; rank: number; teams: number }
+export interface TeamRecordsPayload { season: number | null; records: Record<string, TeamRecord> }
+
+export async function dbTeamRecords(league: League): Promise<TeamRecordsPayload> {
+  const seasonRow = await db()
+    .select({ season: sql<number | null>`max(${games.season})` })
+    .from(games)
+    .where(eq(games.league, league))
+  const season = seasonRow[0]?.season ?? null
+  if (!season) return { season: null, records: {} }
+  const rows = await db()
+    .select({ home: games.homeTeamId, away: games.awayTeamId, hw: games.homeWinner, aw: games.awayWinner })
+    .from(games)
+    .where(and(eq(games.league, league), eq(games.season, season), eq(games.seasonType, 2), eq(games.completed, 1)))
+  const acc: Record<string, { w: number; l: number; t: number }> = {}
+  const bump = (id: string | null, k: 'w' | 'l' | 't') => { if (id) (acc[id] ??= { w: 0, l: 0, t: 0 })[k]++ }
+  for (const g of rows) {
+    if (g.hw === 1) { bump(g.home, 'w'); bump(g.away, 'l') }
+    else if (g.aw === 1) { bump(g.away, 'w'); bump(g.home, 'l') }
+    else if (g.hw === 0 && g.aw === 0) { bump(g.home, 't'); bump(g.away, 't') } // NFL ties
+    // winner flags missing entirely -> skip the row rather than guess
+  }
+  // Rank by win % (ties count half, the NFL convention); more wins breaks ties.
+  const pct = (r: { w: number; l: number; t: number }) => { const n = r.w + r.l + r.t; return n ? (r.w + r.t / 2) / n : 0 }
+  const ids = Object.keys(acc).sort((a, b) => pct(acc[b]!) - pct(acc[a]!) || acc[b]!.w - acc[a]!.w)
+  const records: Record<string, TeamRecord> = {}
+  ids.forEach((id, i) => { records[id] = { ...acc[id]!, rank: i + 1, teams: ids.length } })
+  return { season, records }
+}
+
 // Next upcoming game per venue for a league — the "Plan this trip" hook on
 // unvisited checklist cards. SQLite bare-column semantics: alongside min(date),
 // short_name is taken from that same earliest row.
