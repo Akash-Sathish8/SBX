@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { getJSON } from '../lib/dataCache'
 import { cityKey, fmtMiles, haversineMiles, loadCityCoords, type LatLng } from '../lib/geo'
 import { nearestAirport, type Airport } from '../lib/airports'
@@ -8,13 +9,16 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 // The venue-page location header (Phase 5): an interactive-but-calm MapLibre
 // map of the stadium with landmark chips (✈️ nearest airport, 🏙 downtown), a
-// distance caption, and a directions deep-link. Tiles are a Protomaps vector
-// basemap served from R2 via /api/basemap (see wrangler.jsonc).
+// distance caption, and a directions deep-link. Clicking the map (or the ⤢
+// chip) opens an enlarged modal map. Tiles are a Protomaps vector basemap
+// served from R2 via /api/basemap (see wrangler.jsonc).
 //
 // Resilience rules, learned the hard way in the Casey-tracker era:
 // - maplibre + pmtiles are DYNAMICALLY imported so ~250KB never touches the
 //   route chunk, and `new Map()` is try/caught — WebGL is unavailable on iOS
-//   Low Power Mode / some webviews and the constructor THROWS there.
+//   Low Power Mode / some webviews and the constructor THROWS there, AFTER
+//   appending its canvas (which then eats pointer events) — so the catch
+//   scrubs the container.
 // - Any failure (no WebGL, basemap missing, style timeout) degrades to the
 //   caption row — distances stay useful without a canvas.
 // - Only venues in venue-coords.json get the map box (pro + event venues,
@@ -26,46 +30,31 @@ const chipBase = 'font-sans whitespace-nowrap rounded-[5px] border-2 px-[8px] py
 const stadiumChipCls = `${chipBase} border-black bg-brand text-[#111] shadow-[3px_3px_0_#000]`
 const landmarkChipCls = `${chipBase} border-black/70 bg-[#1d1d1d]/95 text-white shadow-[2px_2px_0_rgba(0,0,0,.55)]`
 
-export function VenueMap({ venueId, name, city, state, className }: {
-  venueId: string
+interface Spots {
+  anchor: VenueCoord
+  airport: (Airport & { miles: number }) | null
+  downtown: (LatLng & { miles: number }) | null
+}
+
+// One MapLibre instance. Used twice — the inline hero box and the enlarged
+// modal — so all boot/teardown/collision logic lives here. `container` is
+// ref-as-state, NOT useRef: inside the Radix Dialog portal a plain ref is
+// still null when the first effect runs (the ShareCardModal lesson).
+function MapCanvas({ spots, name, city, maxZoom, onPick, onFail, className, title }: {
+  spots: Spots
   name: string
   city?: string
-  state?: string
+  maxZoom: number
+  onPick?: () => void // click/tap on the map (maplibre suppresses drag-clicks)
+  onFail: () => void
   className?: string
+  title?: string
 }) {
-  const boxRef = useRef<HTMLDivElement | null>(null)
-  // undefined = still loading data; null = nothing to show at all
-  const [anchor, setAnchor] = useState<VenueCoord | null | undefined>(undefined)
-  const [mapEligible, setMapEligible] = useState(false)
-  const [airport, setAirport] = useState<(Airport & { miles: number }) | null>(null)
-  const [downtown, setDowntown] = useState<(LatLng & { miles: number }) | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    let alive = true
-    Promise.all([
-      getJSON<Record<string, VenueCoord>>('/data/venue-coords.json').catch(() => ({} as Record<string, VenueCoord>)),
-      loadCityCoords().catch(() => ({} as Record<string, LatLng>)),
-    ]).then(([vc, cc]) => {
-      if (!alive) return
-      const precise = vc[venueId] ?? null
-      const centroid = cc[cityKey(city, state)] ?? null
-      const a = precise ?? (centroid ? { ...centroid, precise: false } : null)
-      setAnchor(a)
-      setMapEligible(!!precise)
-      if (a) {
-        setAirport(nearestAirport(a))
-        if (centroid && precise?.precise) {
-          const mi = haversineMiles(a, centroid)
-          setDowntown(mi >= 0.8 ? { ...centroid, miles: mi } : null)
-        }
-      }
-    })
-    return () => { alive = false }
-  }, [venueId, city, state])
-
-  useEffect(() => {
-    if (!anchor || !mapEligible || failed || !boxRef.current) return
+    if (!container) return
+    const { anchor, airport, downtown } = spots
     let alive = true
     let map: any
     let watchdog: ReturnType<typeof setTimeout> | undefined
@@ -76,7 +65,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
           import('pmtiles'),
           import('protomaps-themes-base'),
         ])
-        if (!alive || !boxRef.current) return
+        if (!alive) return
         const maplibregl = ml.default
         const g = globalThis as any
         if (!g.__sbxPmtilesProtocol) {
@@ -84,7 +73,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
           g.__sbxPmtilesProtocol = true
         }
         map = new maplibregl.Map({
-          container: boxRef.current,
+          container,
           style: {
             version: 8,
             glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
@@ -101,12 +90,13 @@ export function VenueMap({ venueId, name, city, state, className }: {
           center: [anchor.lng, anchor.lat],
           zoom: 10.6,
           minZoom: 7,
-          maxZoom: 12, // the extract stops at z12 — matching keeps overzoom blur away
+          maxZoom, // tiles stop at z12; the modal overzooms a little further
           cooperativeGestures: true, // page scrolls past the map without hijack
           dragRotate: false,
           pitchWithRotate: false,
           attributionControl: { compact: true },
         })
+        if (!alive) { try { map.remove() } catch { /* mid-teardown */ } return } // strict-mode double-mount race
 
         const chip = (cls: string, text: string) => {
           const el = document.createElement('div')
@@ -114,38 +104,63 @@ export function VenueMap({ venueId, name, city, state, className }: {
           el.textContent = text
           return el
         }
-        new maplibregl.Marker({ element: chip(stadiumChipCls, `🏟 ${anchor.precise ? name : `${city ?? name} area`}`), anchor: 'bottom', offset: [0, -3] })
+        // Stadium chip sits ABOVE its point (anchor bottom) and never moves;
+        // landmark chips hang BELOW theirs (anchor top) — disjoint vertical
+        // bands, so equal-latitude neighbors (IMS vs downtown Indy) can't
+        // collide by construction…
+        const stadiumEl = chip(stadiumChipCls, `🏟 ${anchor.precise ? name : `${city ?? name} area`}`)
+        new maplibregl.Marker({ element: stadiumEl, anchor: 'bottom', offset: [0, -3] })
           .setLngLat([anchor.lng, anchor.lat])
           .addTo(map)
         const bounds = new maplibregl.LngLatBounds([anchor.lng, anchor.lat], [anchor.lng, anchor.lat])
-        if (airport) {
-          new maplibregl.Marker({ element: chip(landmarkChipCls, `✈️ ${airport.code}`), anchor: 'bottom', offset: [0, -2] })
-            .setLngLat([airport.lng, airport.lat])
+        const landmarks: { marker: any; el: HTMLElement; base: [number, number] }[] = []
+        const addLandmark = (text: string, at: LatLng) => {
+          const el = chip(landmarkChipCls, text)
+          const base: [number, number] = [0, 4]
+          const marker = new maplibregl.Marker({ element: el, anchor: 'top', offset: base })
+            .setLngLat([at.lng, at.lat])
             .addTo(map)
-          bounds.extend([airport.lng, airport.lat])
+          landmarks.push({ marker, el, base })
+          bounds.extend([at.lng, at.lat])
         }
-        if (downtown) {
-          new maplibregl.Marker({ element: chip(landmarkChipCls, '🏙 Downtown'), anchor: 'bottom', offset: [0, -2] })
-            .setLngLat([downtown.lng, downtown.lat])
-            .addTo(map)
-          bounds.extend([downtown.lng, downtown.lat])
+        if (downtown) addLandmark('🏙 Downtown', downtown)
+        if (airport) addLandmark(`✈️ ${airport.code}`, airport)
+        if (landmarks.length) {
+          map.fitBounds(bounds, { padding: { top: 52, bottom: 32, left: 64, right: 64 }, maxZoom: 11, duration: 0 })
         }
-        if (airport || downtown) {
-          map.fitBounds(bounds, { padding: { top: 48, bottom: 28, left: 60, right: 60 }, maxZoom: 11, duration: 0 })
+
+        // …and for every remaining case (near-equal points, tight zooms) the
+        // chips measure their real rects and nudge DOWN until clear — the
+        // stadium chip has right-of-way. Re-run per moveend: projections shift.
+        const pad = 6
+        const resolveCollisions = () => {
+          if (!alive) return
+          const blockers: DOMRect[] = [stadiumEl.getBoundingClientRect()]
+          for (const l of landmarks) {
+            l.marker.setOffset(l.base)
+            let dy = 0
+            for (const b of blockers) {
+              const r = l.el.getBoundingClientRect()
+              const cur = { left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy }
+              const overlaps = cur.left < b.right + pad && cur.right > b.left - pad && cur.top < b.bottom + pad && cur.bottom > b.top - pad
+              if (overlaps) dy += b.bottom + pad - cur.top
+            }
+            if (dy) l.marker.setOffset([l.base[0], l.base[1] + dy])
+            blockers.push(l.el.getBoundingClientRect())
+          }
         }
-        if (!alive) { try { map.remove() } catch { /* mid-teardown */ } return } // strict-mode double-mount race
+        map.on('load', resolveCollisions)
+        map.on('moveend', resolveCollisions)
+        if (onPick) map.on('click', onPick) // maplibre only fires click on non-drag
+
         // Style/tiles that never arrive (basemap not uploaded, blocked CDN)
         // should degrade, not spin forever. Generous window: software WebGL
-        // (headless, weak GPUs) legitimately takes several seconds.
-        watchdog = setTimeout(() => { if (alive && !map?.isStyleLoaded()) setFailed(true) }, 15000)
+        // (weak GPUs) legitimately takes several seconds.
+        watchdog = setTimeout(() => { if (alive && !map?.isStyleLoaded()) onFail() }, 15000)
         map.on('load', () => { if (watchdog) clearTimeout(watchdog) })
       } catch {
-        // No WebGL (iOS Low Power Mode, headless, some webviews): the
-        // constructor throws AFTER appending its canvas — scrub the litter
-        // (an orphan .maplibregl-interactive canvas silently eats pointer
-        // events) and let the caption row carry the info.
-        try { boxRef.current?.replaceChildren() } catch { /* detached */ }
-        if (alive) setFailed(true)
+        try { container.replaceChildren() } catch { /* detached */ }
+        if (alive) onFail()
       }
     })()
     return () => {
@@ -154,9 +169,49 @@ export function VenueMap({ venueId, name, city, state, className }: {
       try { map?.remove() } catch { /* already gone */ }
       map = undefined
     }
-  }, [anchor, mapEligible, airport, downtown, failed, name, city])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [container, spots, maxZoom])
 
-  if (!anchor) return null // loading (brief) or genuinely nothing to anchor to
+  return <div ref={setContainer} aria-label={`Map showing ${name}`} title={title} className={className} />
+}
+
+export function VenueMap({ venueId, name, city, state, className }: {
+  venueId: string
+  name: string
+  city?: string
+  state?: string
+  className?: string
+}) {
+  // undefined = still loading data; null = nothing to show at all
+  const [spots, setSpots] = useState<Spots | null | undefined>(undefined)
+  const [mapEligible, setMapEligible] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [enlarged, setEnlarged] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([
+      getJSON<Record<string, VenueCoord>>('/data/venue-coords.json').catch(() => ({} as Record<string, VenueCoord>)),
+      loadCityCoords().catch(() => ({} as Record<string, LatLng>)),
+    ]).then(([vc, cc]) => {
+      if (!alive) return
+      const precise = vc[venueId] ?? null
+      const centroid = cc[cityKey(city, state)] ?? null
+      const anchor = precise ?? (centroid ? { ...centroid, precise: false } : null)
+      if (!anchor) { setSpots(null); return }
+      let downtown: Spots['downtown'] = null
+      if (centroid && precise?.precise) {
+        const mi = haversineMiles(anchor, centroid)
+        downtown = mi >= 0.8 ? { ...centroid, miles: mi } : null
+      }
+      setSpots({ anchor, airport: nearestAirport(anchor), downtown })
+      setMapEligible(!!precise)
+    })
+    return () => { alive = false }
+  }, [venueId, city, state])
+
+  if (!spots) return null // loading (brief) or genuinely nothing to anchor to
+  const { anchor, airport, downtown } = spots
 
   const dirUrl = isAppleDevice() ? appleDirections(anchor.lat, anchor.lng, name) : googleDirections(anchor.lat, anchor.lng)
   const caption = (
@@ -178,14 +233,52 @@ export function VenueMap({ venueId, name, city, state, className }: {
   return (
     <div className={cn('w-full', className)}>
       {showBox ? (
-        <div
-          key="map-box"
-          ref={boxRef}
-          aria-label={`Map showing ${name}`}
-          className="h-[230px] w-full overflow-hidden rounded-[8px] border-2 border-white/20 bg-[#e8e6df] shadow-[0_10px_26px_rgba(0,0,0,.4)] max-[600px]:h-[200px]"
-        />
+        <div key="map-box" className="group relative">
+          <MapCanvas
+            spots={spots}
+            name={name}
+            city={city}
+            maxZoom={12}
+            onPick={() => setEnlarged(true)}
+            onFail={() => setFailed(true)}
+            title="Click to enlarge"
+            className="h-[230px] w-full overflow-hidden rounded-[8px] border-2 border-white/20 bg-[#e8e6df] shadow-[0_10px_26px_rgba(0,0,0,.4)] max-[600px]:h-[200px]"
+          />
+          <button
+            type="button"
+            aria-label="Enlarge map"
+            onClick={() => setEnlarged(true)}
+            className="absolute top-[8px] right-[8px] z-[2] cursor-pointer rounded-[5px] border-2 border-black/70 bg-[#1d1d1d]/95 px-[7px] py-[3px] font-sans text-[12px] font-extrabold text-white shadow-[2px_2px_0_rgba(0,0,0,.55)] transition-[background-color] hover:bg-brand hover:text-[#111]"
+          >
+            ⤢
+          </button>
+        </div>
       ) : null}
       <div className={showBox ? 'mt-[8px]' : undefined}>{caption}</div>
+
+      {enlarged && showBox ? (
+        <Dialog open onOpenChange={(o) => { if (!o) setEnlarged(false) }}>
+          <DialogContent
+            showCloseButton={false}
+            overlayClassName="z-[220] bg-[rgba(12,12,9,0.9)]"
+            className="z-[220] block w-[min(94vw,1100px)] max-w-none rounded-[14px] border-[3px] border-ink bg-[#161616] p-3 shadow-[8px_8px_0_rgba(0,0,0,0.5)] sm:max-w-none"
+          >
+            <DialogTitle className="sr-only">Map of {name}</DialogTitle>
+            <DialogClose asChild>
+              <button className="absolute -top-3.5 -right-3.5 z-[2] h-8 w-8 cursor-pointer rounded-full border-2 border-ink bg-brand text-sm font-extrabold text-ink shadow-[2px_2px_0_#141410]" aria-label="Close">✕</button>
+            </DialogClose>
+            <MapCanvas
+              spots={spots}
+              name={name}
+              city={city}
+              maxZoom={13.5}
+              onFail={() => { setFailed(true); setEnlarged(false) }}
+              className="h-[min(72vh,760px)] w-full overflow-hidden rounded-[10px] border-2 border-black/60 bg-[#e8e6df]"
+            />
+            <div className="mt-[10px] px-[2px]">{caption}</div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   )
 }
