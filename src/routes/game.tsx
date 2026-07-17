@@ -3,8 +3,10 @@ import { containerWide as container } from '../lib/ui'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
-import { getJSON } from '../lib/dataCache'
+import { getJSON, warmImage } from '../lib/dataCache'
+import { heroPhotoForVenue } from '../lib/fieldPhotos'
 import { SPORTS, isLeague, type League } from '../lib/sports'
+import { cn } from '@/lib/utils'
 import type { Game, GameTeam, Venue } from '../lib/espn'
 import { useTeamRecords, TeamRecordLine, type TeamRecord } from '../components/TeamRecord'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
@@ -137,14 +139,26 @@ function GameContent({ g }: { g: Game }) {
     return () => { alive = false }
   }, [g.venue.name, g.home.displayName])
 
+  // Hero background: fan field photo → the venue's DB photo → color halves
+  // only. The venue resolves async, so the halves paint immediately and the
+  // photo fades in over them when it lands.
+  const heroPhoto = venue ? (heroPhotoForVenue(venue.id)?.src ?? venue.image ?? null) : null
+  const isFanPhoto = !!venue && !!heroPhotoForVenue(venue.id)
+  useEffect(() => { if (heroPhoto) warmImage(heroPhoto) }, [heroPhoto])
+
   return (
     <>
-      {/* Legacy .ghero — team-color flag halves under a radial ink scrim (::before). */}
-      <section className="relative overflow-hidden bg-ink-soft pt-[clamp(30px,5vw,52px)] pb-[clamp(30px,5vw,46px)] text-white before:absolute before:inset-0 before:z-[1] before:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(20,20,16,0.34)_0%,rgba(20,20,16,0.72)_55%,rgba(20,20,16,0.9)_100%)] before:content-['']">
+      {/* Legacy .ghero — stadium photo (when we have one) + team-color flag
+          halves under a radial ink scrim (::before). */}
+      <section className="relative overflow-hidden bg-ink-soft pt-[clamp(30px,5vw,52px)] pb-[clamp(30px,5vw,46px)] text-white before:absolute before:inset-0 before:z-[1] before:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(20,20,16,0.22)_0%,rgba(20,20,16,0.58)_55%,rgba(20,20,16,0.9)_100%)] before:content-['']">
         <div className="absolute inset-0 z-0" aria-hidden>
-          <div className="absolute inset-y-0 left-0 w-[62%] bg-cover bg-center opacity-30 saturate-[1.05] [-webkit-mask-image:linear-gradient(to_right,#000_42%,transparent_95%)] [mask-image:linear-gradient(to_right,#000_42%,transparent_95%)]" style={{ background: g.away.color || '#1a1a1a' }} />
-          <div className="absolute inset-y-0 right-0 w-[62%] bg-cover bg-center opacity-30 saturate-[1.05] [-webkit-mask-image:linear-gradient(to_left,#000_42%,transparent_95%)] [mask-image:linear-gradient(to_left,#000_42%,transparent_95%)]" style={{ background: g.home.color || '#1a1a1a' }} />
+          {heroPhoto ? (
+            <div className="absolute inset-0 bg-cover bg-center brightness-[.85] saturate-[1.15] animate-in fade-in duration-500" style={{ backgroundImage: `url('${heroPhoto}')` }} />
+          ) : null}
+          <div className={cn('absolute inset-y-0 left-0 w-[62%] saturate-[1.35] [-webkit-mask-image:linear-gradient(to_right,#000_55%,transparent_98%)] [mask-image:linear-gradient(to_right,#000_55%,transparent_98%)]', heroPhoto ? 'opacity-35' : 'opacity-50')} style={{ background: g.away.color || '#1a1a1a' }} />
+          <div className={cn('absolute inset-y-0 right-0 w-[62%] saturate-[1.35] [-webkit-mask-image:linear-gradient(to_left,#000_55%,transparent_98%)] [mask-image:linear-gradient(to_left,#000_55%,transparent_98%)]', heroPhoto ? 'opacity-35' : 'opacity-50')} style={{ background: g.home.color || '#1a1a1a' }} />
         </div>
+        {isFanPhoto ? <span className="absolute right-2.5 bottom-2 z-[3] rounded-[4px] bg-[rgba(0,0,0,.45)] px-2 py-[3px] text-[10px] font-extrabold tracking-[.6px] text-[rgba(255,255,255,.75)] uppercase">📷 Fan photo</span> : null}
         <div className={container + ' relative z-[2] text-center'}>
           <Badge className="mb-[clamp(16px,3vw,24px)] rounded-[5px] border-0 bg-brand px-[13px] py-1.5 text-[12px] font-extrabold tracking-[1.4px] uppercase text-[#111]">{SPORTS[g.league].label}{g.state === 'in' ? ' · LIVE' : ''}</Badge>
           <div className="mx-auto grid max-w-[880px] grid-cols-[1fr_auto_1fr] items-center gap-[clamp(12px,3.5vw,40px)] max-[560px]:max-w-[340px] max-[560px]:grid-cols-1 max-[560px]:gap-2.5">
@@ -160,7 +174,7 @@ function GameContent({ g }: { g: Game }) {
             {g.venue.city ? ', ' + g.venue.city : ''}
           </div>
           <div className="mt-[clamp(18px,3vw,24px)] flex justify-center">
-            <LogGameButton game={g} />
+            <LogGameButton game={g} venueId={venue?.id} />
           </div>
         </div>
       </section>

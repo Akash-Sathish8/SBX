@@ -21,9 +21,10 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 //   scrubs the container.
 // - Any failure (no WebGL, basemap missing, style timeout) degrades to the
 //   caption row — distances stay useful without a canvas.
-// - Only venues in venue-coords.json get the map box (pro + event venues,
-//   scripts/build-venue-coords.mjs); college pages get the caption line from
-//   their city centroid until they're geocoded.
+// - Only venues in venue-coords.json get the map box — which is now EVERY
+//   venue in D1 (pro + college + event; scripts/build-venue-coords.mjs geocodes
+//   all of them, city-centroid `precise:false` as the worst case). The caption
+//   row remains the degradation path for runtime failures only.
 interface VenueCoord extends LatLng { precise?: boolean }
 
 const chipBase = 'font-sans whitespace-nowrap rounded-[5px] border-2 px-[8px] py-[3px] text-[11px] font-extrabold uppercase tracking-[.3px]'

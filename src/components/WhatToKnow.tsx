@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -210,6 +211,15 @@ export function WhatToKnow({
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   // Open photo viewer for a tapped tip thumbnail (paged across that author's set).
   const [lbx, setLbx] = useState<{ photos: FieldPhoto[]; index: number; credit: string } | null>(null)
+  // Which section CARDS are expanded (the accordion). Controlled — tips load
+  // async, so defaultValue can't know which sections have content. null = not
+  // yet initialized; set ONCE per target when the tips fetch first resolves:
+  // cards with tips open, empty ones closed. After that it belongs to the user
+  // — the auth-change refetch must never reshuffle their toggles, hence the
+  // one-shot ref.
+  const [openSecs, setOpenSecs] = useState<string[] | null>(null)
+  const openInit = useRef(false)
+  useEffect(() => { openInit.current = false; setOpenSecs(null) }, [scope, targetId])
 
   // Fresh composer every time it opens.
   useEffect(() => {
@@ -223,7 +233,15 @@ export function WhatToKnow({
     let alive = true
     fetch('/api/tips?scope=' + scope + '&targetId=' + encodeURIComponent(targetId))
       .then((r) => r.json())
-      .then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setTips(j.data) })
+      .then((j) => {
+        if (!alive || !j?.ok || !Array.isArray(j.data)) return
+        setTips(j.data)
+        if (!openInit.current) {
+          openInit.current = true
+          const withTips = new Set((j.data as Tip[]).map((t) => t.section))
+          setOpenSecs(sections.filter((s) => withTips.has(s.key)).map((s) => s.key))
+        }
+      })
       .catch(() => {})
     return () => { alive = false }
   }, [scope, targetId, user?.id])
@@ -280,7 +298,11 @@ export function WhatToKnow({
         body: JSON.stringify({ scope, targetId, section: sec, title: head, body: text }),
       })
       const j = await r.json().catch(() => ({}))
-      if (r.ok && j?.ok && Array.isArray(j.data)) { setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.() }
+      if (r.ok && j?.ok && Array.isArray(j.data)) {
+        setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.()
+        // Posting into a collapsed (likely empty) card must not hide the result.
+        setOpenSecs((p) => { const cur = p ?? []; return cur.includes(sec) ? cur : [...cur, sec] })
+      }
       else setErr(j?.error || 'Could not post your tip.')
     } catch {
       setErr('Network error. Try again.')
@@ -434,7 +456,16 @@ export function WhatToKnow({
         </div>
       ) : null}
 
-      <div className="mt-2 grid grid-cols-2 gap-[30px] max-[860px]:grid-cols-1 max-[860px]:gap-6">
+      {/* Section cards as an accordion IN the 2-up grid: Radix Root renders a
+          plain div, so grid composes; items-start stops a collapsed card
+          stretching to its open row-mate's height (equal-height rows are gone
+          by design). Controlled open state — see openSecs above. */}
+      <Accordion
+        type="multiple"
+        value={openSecs ?? []}
+        onValueChange={setOpenSecs}
+        className="mt-2 grid grid-cols-2 items-start gap-[30px] max-[860px]:grid-cols-1 max-[860px]:gap-6"
+      >
       {sections.map((s) => {
         const list = bySection[s.key] || []
         const authors = uniqueAuthors(list)
@@ -443,24 +474,28 @@ export function WhatToKnow({
         const rest = list.slice(3)
         const restAuthors = uniqueAuthors(rest)
         return (
-          <article key={s.key} className="flex flex-col overflow-hidden rounded-[16px] border-2 border-ink bg-cream shadow-punch-lg">
-            <div className="flex items-center gap-[14px] px-[26px] pt-[20px] pb-1 max-[860px]:px-5">
-              <h3 className="m-0 font-display text-[clamp(28px,3.2vw,38px)] leading-[.92] tracking-[.5px] text-ink uppercase">{s.label}</h3>
-              <div className="ml-auto flex flex-col items-end gap-1.5">
+          // last:border-b-2 restores the bottom border the base item's
+          // last:border-b-0 would strip from the grid's final card.
+          <AccordionItem key={s.key} value={s.key} className="overflow-hidden rounded-[16px] border-2 border-ink bg-cream shadow-punch-lg last:border-b-2">
+            {/* Radix's AccordionHeader renders the h3, so the title is a span.
+                [&>svg]: variants restyle the baked-in chevron (size-4 muted). */}
+            <AccordionTrigger className="cursor-pointer items-center gap-[14px] rounded-none px-[26px] py-[18px] hover:no-underline data-[state=open]:pb-1 max-[860px]:px-5 [&>svg]:size-6 [&>svg]:flex-none [&>svg]:translate-y-0 [&>svg]:text-ink">
+              <span className="m-0 font-display text-[clamp(28px,3.2vw,38px)] leading-[.92] tracking-[.5px] text-ink uppercase">{s.label}</span>
+              <span className="ml-auto flex flex-col items-end gap-1.5">
                 <span className="text-[11px] font-extrabold tracking-[.6px] text-muted uppercase">{list.length} {list.length === 1 ? 'tip' : 'tips'} · {authors.length} {authors.length === 1 ? 'fan' : 'fans'}</span>
                 {authors.length ? (
                   <span className="flex pl-2">
                     {authors.slice(0, 5).map((a) => avatarEl((a.verified ? 'v:' : 'u:') + a.author, a.author, a.avatar, a.verified, 26, 9, '-ml-2 border-2 border-cream shadow-[0_0_0_1.5px_var(--color-ink)]'))}
                   </span>
                 ) : null}
-              </div>
-            </div>
-            <div className="flex flex-1 flex-col px-[26px] pt-1.5 pb-[24px] max-[860px]:px-5">
+              </span>
+            </AccordionTrigger>
+            <AccordionContent className="px-[26px] pt-1.5 pb-[24px] max-[860px]:px-5">
               {list.length ? (
                 <>
                   {shown.map(renderTip)}
                   {rest.length ? (
-                    <div className="mt-auto border-t-[1.5px] border-ink pt-4">
+                    <div className="border-t-[1.5px] border-ink pt-4">
                       <button
                         type="button"
                         onClick={() => setExpanded((p) => ({ ...p, [s.key]: !isExp }))}
@@ -481,11 +516,11 @@ export function WhatToKnow({
               ) : (
                 <div className="flex items-center gap-2 border-t border-dashed border-[#ddd] pt-[11px] text-[12.5px] font-bold text-[#999]"><span className="h-[7px] w-[7px] flex-none rounded-full bg-brand" /> No tips yet. Be the first.</div>
               )}
-            </div>
-          </article>
+            </AccordionContent>
+          </AccordionItem>
         )
       })}
-      </div>
+      </Accordion>
 
       {lbx ? (
         <PhotoLightbox

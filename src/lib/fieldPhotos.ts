@@ -56,3 +56,13 @@ export function photosForAuthor(
 ): FieldPhoto[] | null {
   return (scope === 'venue' && FIELD_PHOTOS[venueId]?.[author.toLowerCase()]) || null
 }
+
+// The one fan photo worthy of a hero background: a wide bowl/concourse shot
+// ('Views', else 'Stadium') from any author's field report. Food/lounge
+// closeups make bad heroes, so no further fallback — null means "no fan hero".
+export function heroPhotoForVenue(venueId: string): FieldPhoto | null {
+  const byAuthor = FIELD_PHOTOS[venueId]
+  if (!byAuthor) return null
+  const all = Object.values(byAuthor).flat()
+  return all.find((p) => p.category === 'Views') ?? all.find((p) => p.category === 'Stadium') ?? null
+}

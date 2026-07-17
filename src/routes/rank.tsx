@@ -15,8 +15,8 @@ import type { Game, TeamInfo } from '../lib/espn'
 import { avgPillars as avg } from '../lib/pillars'
 import { RatePanel } from '../components/RatePanel'
 import { useAuth } from '../components/auth/AuthProvider'
-import { SaveRankingsPrompt } from '../components/auth/SaveRankingsPrompt'
 import { ContributePrompt } from '../components/ContributePrompt'
+import { resolveVenueByName } from '../lib/venueResolve'
 import { BallotShareCard, type BallotCardRow } from '../components/BallotShareCard'
 import { ShareCardModal } from '../components/ShareCardModal'
 
@@ -132,33 +132,13 @@ function mergeRankings(a: MyRank[], b: MyRank[]): MyRank[] {
   return [...byId.values()].sort((x, y) => y.score - x.score)
 }
 
-// Save-prompt cadence (signed-out only): show after the 1st ranking, then every
-// PROMPT_EVERY-th. `count` will also include reviews once UGC ships.
-const PROMPT_KEY = 'sbx:save-prompt:v1'
-const PROMPT_EVERY = 3
-interface PromptState { count: number; lastShownAt: number }
-function loadPrompt(): PromptState {
-  if (typeof window === 'undefined') return { count: 0, lastShownAt: 0 }
-  try {
-    const p = JSON.parse(window.localStorage.getItem(PROMPT_KEY) || 'null')
-    return p && typeof p.count === 'number' ? { count: p.count, lastShownAt: p.lastShownAt ?? 0 } : { count: 0, lastShownAt: 0 }
-  } catch {
-    return { count: 0, lastShownAt: 0 }
-  }
-}
-function savePrompt(p: PromptState) {
-  if (typeof window === 'undefined') return
-  try { window.localStorage.setItem(PROMPT_KEY, JSON.stringify(p)) } catch { /* ignore */ }
-}
-
 function RankPage() {
-  const { user, openAuth } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const { edit: editParam } = Route.useSearch()
   const [mine, setMine] = useState<MyRank[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [adding, setAdding] = useState(false)
-  const [prompt, setPrompt] = useState(false)
   const [contribute, setContribute] = useState<MyRank | null>(null)
   // Share: null = idle; otherwise the ShareCardModal renders this payload and
   // handles the rasterise / native-sheet / copy / download flow.
@@ -194,7 +174,6 @@ function RankPage() {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ rankings: merged }),
         }).catch(() => {})
-        setPrompt(false)
       } catch {
         /* offline — keep the local list */
       }
@@ -211,7 +190,6 @@ function RankPage() {
     if (user) fetch('/api/rankings?gameId=' + encodeURIComponent(id), { method: 'DELETE' }).catch(() => {})
   }
   const upsert = (r: MyRank, opts?: { quiet?: boolean; venueId?: string }) => {
-    const isNew = !mine.some((m) => m.gameId === r.gameId)
     persist([...mine.filter((m) => m.gameId !== r.gameId), r].sort((a, b) => b.score - a.score))
     setAdding(false)
     if (opts?.quiet) {
@@ -231,27 +209,19 @@ function RankPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ rankings: [r] }),
       }).catch(() => {})
-      // Drop them on that venue's page (scrolled to the tips + reviews section,
-      // nothing force-opened) so they can leave a tip / write a review. Prefer the
-      // rated game's real venue id; fall back to a name-match, then the inline nudge.
-      if (opts?.venueId) {
-        navigate({ to: '/venue', search: { id: opts.venueId, intel: 1 } })
-      } else {
-        getJSON('/api/venues')
-          .then((res: any) => {
-            const match = (Array.isArray(res?.data) ? res.data : []).find((v: any) => v.name === r.venue)
-            if (match) navigate({ to: '/venue', search: { id: match.id, intel: 1 } })
-            else setContribute(r)
-          })
-          .catch(() => setContribute(r))
-      }
-    } else if (isNew) {
-      // Nudge to save: the first ranking, then every few after that.
-      const p = loadPrompt()
-      const count = p.count + 1
-      const show = count === 1 || count - p.lastShownAt >= PROMPT_EVERY
-      savePrompt({ count, lastShownAt: show ? count : p.lastShownAt })
-      if (show) setPrompt(true)
+    }
+    // Post-log handoff for EVERYONE, signed in or out: land on that venue's
+    // page with the "Leave a tip?" dialog (?logged=1 — a signed-out accept
+    // routes through sign-in there). Prefer the rated game's real venue id;
+    // fall back to a name match, then the inline nudge.
+    const vid = opts?.venueId || r.venueId
+    if (vid) {
+      navigate({ to: '/venue', search: { id: vid, logged: 1 } })
+    } else {
+      resolveVenueByName(r.venue).then((v) => {
+        if (v) navigate({ to: '/venue', search: { id: v.id, logged: 1 } })
+        else setContribute(r)
+      })
     }
   }
 
@@ -327,10 +297,6 @@ function RankPage() {
             <ContributePrompt r={contribute} onDismiss={() => setContribute(null)} />
           ) : null}
 
-          {prompt && !user ? (
-            <SaveRankingsPrompt onCreate={() => openAuth('register')} onDismiss={() => setPrompt(false)} />
-          ) : null}
-
           {/* The "Add a game" picker opens above your existing rankings, not below them. */}
           {showAdd ? (
             <div className="mb-[34px]">
@@ -392,11 +358,14 @@ function RankPage() {
                 backLabel="← Cancel"
                 onBack={() => setEditing(null)}
                 onSave={(scores) => {
-                  // Quiet upsert (syncs, no prompt), then send them to that venue's
-                  // page — updating a rating counts as rating the game.
+                  // Quiet upsert (syncs, no double handoff), then the same
+                  // post-log venue landing — updating a rating counts as
+                  // logging the game, so it gets the "Leave a tip?" dialog too.
                   upsert({ ...editing.r, ...scores, venueId: editing.g.venue.id ?? editing.r.venueId, score: avg(scores), ts: Date.now() }, { quiet: true })
                   setEditing(null)
-                  if (editing.g.venue.id) navigate({ to: '/venue', search: { id: editing.g.venue.id, intel: 1 } })
+                  const vid = editing.g.venue.id ?? editing.r.venueId
+                  if (vid) navigate({ to: '/venue', search: { id: vid, logged: 1 } })
+                  else resolveVenueByName(editing.r.venue).then((v) => { if (v) navigate({ to: '/venue', search: { id: v.id, logged: 1 } }) })
                 }}
               />
             </div>
@@ -610,7 +579,10 @@ function GamePicker({ league, team, existing, onBack, onPick }: { league: League
   useEffect(() => {
     let alive = true
     setGames(null); setErr(false)
-    getJSON('/api/games?league=' + league + '&team=' + encodeURIComponent(team.abbr) + '&limit=400')
+    // limit 1200: five seasons of one MLB team (spring training included) is
+    // ~990 games — the old 400 silently hid everything before ~2024. The API
+    // returns most-recent-first, so even a hit on the cap drops the OLDEST.
+    getJSON('/api/games?league=' + league + '&team=' + encodeURIComponent(team.abbr) + '&limit=1200')
       .then((r: any) => { if (alive) setGames(Array.isArray(r?.data) ? r.data : []) })
       .catch(() => { if (alive) setErr(true) })
     return () => { alive = false }
