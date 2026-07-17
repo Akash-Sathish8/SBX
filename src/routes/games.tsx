@@ -6,7 +6,7 @@ import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { GameRow, matchText } from '../components/GameRow'
 import { getJSON } from '../lib/dataCache'
-import { SPORTS, LEAGUES, type League } from '../lib/sports'
+import { SPORTS, RANKABLE_LEAGUES, type League } from '../lib/sports'
 import type { Game } from '../lib/espn'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,22 +42,33 @@ function Games() {
   const [shown, setShown] = useState(PAGE)
 
   // Refetch per league: 'all' returns a near-term cross-league window ("what's
-  // on"); a specific league returns its most-recent games (its season may be
-  // over), so the chips browse the whole stored season, not just the window.
+  // on"); a specific league returns a timeline window — the last ~45 days of
+  // results through the published schedule (asc reads recent → today →
+  // upcoming). Without the window the API's desc default would lead a
+  // schedule-only league (CFB in July) with its FARTHEST-future game.
   useEffect(() => {
     let alive = true
     setAll(null); setErrMsg(null); setShown(PAGE)
-    getJSON('/api/games' + (filter === 'all' ? '' : '?league=' + filter))
+    const from = new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10)
+    getJSON('/api/games' + (filter === 'all' ? '' : `?league=${filter}&from=${from}&limit=1500`))
       .then((r: any) => { if (alive) setAll(Array.isArray(r?.data) ? r.data : []) })
       .catch(() => { if (alive) setErrMsg("Couldn't load the schedule.") })
     return () => { alive = false }
   }, [filter])
 
   const q = query.trim().toLowerCase()
-  const list = useMemo(
-    () => (all ? all.filter((g) => !q || matchText(g).indexOf(q) > -1) : []),
-    [all, q],
-  )
+  // Searching = hunting for a SPECIFIC game: most recent result first, then
+  // upcoming soonest-first. Browsing keeps the timeline order.
+  const list = useMemo(() => {
+    if (!all) return []
+    const matches = all.filter((g) => !q || matchText(g).indexOf(q) > -1)
+    if (!q) return matches
+    const now = Date.now()
+    const ts = (g: Game) => new Date(g.date).getTime()
+    const past = matches.filter((g) => ts(g) <= now).sort((a, b) => b.date.localeCompare(a.date))
+    const upcoming = matches.filter((g) => ts(g) > now).sort((a, b) => a.date.localeCompare(b.date))
+    return [...past, ...upcoming]
+  }, [all, q])
   const showList = filter !== 'all' || !!q || reveal
   // Today's slate (local calendar day) — the honest default view.
   const today = useMemo(() => {
@@ -100,7 +111,7 @@ function Games() {
           <div className="mt-4 mb-[22px] text-sm text-muted">Filter by league or search · tap a game for its full guide.</div>
           <div className="mb-[18px] flex flex-wrap gap-2.5 max-[640px]:-mx-7 max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:px-7 max-[640px]:pt-1 max-[640px]:pb-3 max-[640px]:[-webkit-overflow-scrolling:touch] max-[640px]:[scroll-snap-type:x_proximity] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden" id="filters">
             <Button variant="outline" className={chipCls(filter === 'all')} onClick={() => setFilter('all')}>All sports</Button>
-            {LEAGUES.map((l) => (
+            {RANKABLE_LEAGUES.map((l) => (
               <Button key={l} variant="outline" className={chipCls(l === filter)} onClick={() => setFilter(l)}>{SPORTS[l].label}</Button>
             ))}
           </div>

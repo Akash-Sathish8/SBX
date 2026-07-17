@@ -12,6 +12,9 @@ dist-ssr
 .output
 # Regenerable D1 seed (rebuild with `npm run db:ingest`)
 db/seed.generated.sql
+# Regenerable 5-year game history, ~57MB across per-season files
+# (rebuild + apply with `npm run db:ingest:history`)
+db/seed.history-*.generated.sql
 .vinxi
 __unconfig*
 todos.json

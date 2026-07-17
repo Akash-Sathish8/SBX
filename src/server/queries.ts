@@ -56,6 +56,7 @@ export interface GamesQuery {
   from?: string // ISO date lower bound (inclusive)
   to?: string // ISO date upper bound (inclusive)
   team?: string // team abbr (home or away)
+  venueId?: string // games AT a venue (the venue log-picker's 5-year history)
   limit?: number
   order?: 'asc' | 'desc'
 }
@@ -66,6 +67,7 @@ export async function dbGames(opts: GamesQuery = {}): Promise<Game[]> {
   if (opts.from) conds.push(gte(games.date, opts.from))
   if (opts.to) conds.push(lte(games.date, opts.to))
   if (opts.team) conds.push(or(eq(games.homeAbbr, opts.team), eq(games.awayAbbr, opts.team))!)
+  if (opts.venueId) conds.push(eq(games.venueId, opts.venueId))
   const rows = await db()
     .select().from(games)
     .where(conds.length ? and(...conds) : undefined)
@@ -439,10 +441,13 @@ export interface TeamRecord { w: number; l: number; t: number; rank: number; tea
 export interface TeamRecordsPayload { season: number | null; records: Record<string, TeamRecord> }
 
 export async function dbTeamRecords(league: League): Promise<TeamRecordsPayload> {
+  // Latest season WITH completed regular-season games — a bare max(season)
+  // would pick a published-but-unplayed schedule (e.g. NFL/CFB 2026 in the
+  // summer, all state='pre') and blank every record out.
   const seasonRow = await db()
     .select({ season: sql<number | null>`max(${games.season})` })
     .from(games)
-    .where(eq(games.league, league))
+    .where(and(eq(games.league, league), eq(games.seasonType, 2), eq(games.completed, 1)))
   const season = seasonRow[0]?.season ?? null
   if (!season) return { season: null, records: {} }
   const rows = await db()
