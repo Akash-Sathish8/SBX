@@ -294,7 +294,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
         </div>
         <div className={ssubCls}>Insider tips &amp; reviews from fans who've actually been to {v.name}</div>
         <ExpertNotes scope="venue" targetId={v.id} />
-        <WhatToKnow scope="venue" targetId={v.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
+        <WhatToKnow scope="venue" targetId={v.id} leagues={v.teams.map((t) => t.league)} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
         <div className="mt-8">
           <Reviews
             scope="venue"

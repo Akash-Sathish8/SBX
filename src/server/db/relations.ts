@@ -6,7 +6,7 @@
 import { relations } from 'drizzle-orm'
 import {
   user, session, account,
-  userRankings, tips, tipVotes, reviews, reviewVotes, follows,
+  userRankings, tips, tipVotes, reviews, reviewVotes, follows, venuePlans,
   venues, venueTeams, teams, conferences, conferenceTeams, games,
 } from './schema'
 
@@ -16,6 +16,7 @@ export const userRelations = relations(user, ({ many }) => ({
   rankings: many(userRankings),
   tips: many(tips),
   reviews: many(reviews),
+  plans: many(venuePlans),
   // Two edges to `follows` — disambiguated by relationName (see followsRelations).
   following: many(follows, { relationName: 'follower' }),
   followers: many(follows, { relationName: 'followee' }),
@@ -52,6 +53,10 @@ export const reviewsRelations = relations(reviews, ({ one, many }) => ({
 
 export const reviewVotesRelations = relations(reviewVotes, ({ one }) => ({
   review: one(reviews, { fields: [reviewVotes.reviewId], references: [reviews.id] }),
+}))
+
+export const venuePlansRelations = relations(venuePlans, ({ one }) => ({
+  user: one(user, { fields: [venuePlans.userId], references: [user.id] }),
 }))
 
 export const followsRelations = relations(follows, ({ one }) => ({

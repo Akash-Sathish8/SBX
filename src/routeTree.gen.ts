@@ -30,6 +30,7 @@ import { Route as UUsernameRouteImport } from './routes/u/$username'
 import { Route as ApiVisitsRouteImport } from './routes/api/visits'
 import { Route as ApiVenuesRouteImport } from './routes/api/venues'
 import { Route as ApiVenueStatsRouteImport } from './routes/api/venue-stats'
+import { Route as ApiVenuePlansRouteImport } from './routes/api/venue-plans'
 import { Route as ApiTipsRouteImport } from './routes/api/tips'
 import { Route as ApiTipVotesRouteImport } from './routes/api/tip-votes'
 import { Route as ApiTeamsRouteImport } from './routes/api/teams'
@@ -155,6 +156,11 @@ const ApiVenuesRoute = ApiVenuesRouteImport.update({
 const ApiVenueStatsRoute = ApiVenueStatsRouteImport.update({
   id: '/api/venue-stats',
   path: '/api/venue-stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVenuePlansRoute = ApiVenuePlansRouteImport.update({
+  id: '/api/venue-plans',
+  path: '/api/venue-plans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTipsRoute = ApiTipsRouteImport.update({
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
   '/api/visits': typeof ApiVisitsRoute
@@ -344,6 +351,7 @@ export interface FileRoutesByTo {
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
   '/api/visits': typeof ApiVisitsRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/api/teams': typeof ApiTeamsRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
   '/api/venue-stats': typeof ApiVenueStatsRoute
   '/api/venues': typeof ApiVenuesRoute
   '/api/visits': typeof ApiVisitsRoute
@@ -435,6 +444,7 @@ export interface FileRouteTypes {
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
+    | '/api/venue-plans'
     | '/api/venue-stats'
     | '/api/venues'
     | '/api/visits'
@@ -479,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
+    | '/api/venue-plans'
     | '/api/venue-stats'
     | '/api/venues'
     | '/api/visits'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/api/teams'
     | '/api/tip-votes'
     | '/api/tips'
+    | '/api/venue-plans'
     | '/api/venue-stats'
     | '/api/venues'
     | '/api/visits'
@@ -568,6 +580,7 @@ export interface RootRouteChildren {
   ApiTeamsRoute: typeof ApiTeamsRoute
   ApiTipVotesRoute: typeof ApiTipVotesRoute
   ApiTipsRoute: typeof ApiTipsRoute
+  ApiVenuePlansRoute: typeof ApiVenuePlansRoute
   ApiVenueStatsRoute: typeof ApiVenueStatsRoute
   ApiVenuesRoute: typeof ApiVenuesRoute
   ApiVisitsRoute: typeof ApiVisitsRoute
@@ -723,6 +736,13 @@ declare module '@tanstack/react-router' {
       path: '/api/venue-stats'
       fullPath: '/api/venue-stats'
       preLoaderRoute: typeof ApiVenueStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/venue-plans': {
+      id: '/api/venue-plans'
+      path: '/api/venue-plans'
+      fullPath: '/api/venue-plans'
+      preLoaderRoute: typeof ApiVenuePlansRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tips': {
@@ -912,6 +932,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTeamsRoute: ApiTeamsRoute,
   ApiTipVotesRoute: ApiTipVotesRoute,
   ApiTipsRoute: ApiTipsRoute,
+  ApiVenuePlansRoute: ApiVenuePlansRoute,
   ApiVenueStatsRoute: ApiVenueStatsRoute,
   ApiVenuesRoute: ApiVenuesRoute,
   ApiVisitsRoute: ApiVisitsRoute,

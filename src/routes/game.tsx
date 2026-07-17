@@ -198,7 +198,7 @@ function GameContent({ g }: { g: Game }) {
         {venue ? (
           <>
             <ExpertNotes scope="venue" targetId={venue.id} />
-            <WhatToKnow scope="venue" targetId={venue.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} />
+            <WhatToKnow scope="venue" targetId={venue.id} leagues={venue.teams.length ? venue.teams.map((t) => t.league) : [g.league]} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} />
             <div className="mt-8">
               <Reviews scope="venue" targetId={venue.id} gameId={g.id} venueName={venue.name} venueCity={venue.city} />
             </div>
@@ -206,7 +206,7 @@ function GameContent({ g }: { g: Game }) {
         ) : (
           <>
             <ExpertNotes scope="event" targetId={g.league + ':' + g.id} />
-            <WhatToKnow scope="event" targetId={g.league + ':' + g.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} />
+            <WhatToKnow scope="event" targetId={g.league + ':' + g.id} leagues={[g.league]} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} />
           </>
         )}
       </div></section>

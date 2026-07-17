@@ -238,6 +238,7 @@ export const tips = sqliteTable('tips', {
   scope: text('scope').notNull(), // 'venue' | 'event'
   targetId: text('target_id').notNull(), // venue id, or 'league:gameId'
   section: text('section').notNull(),
+  title: text('title'), // short headline ("7 train to the stadium") — NULLABLE: legacy tips predate it; the API requires it for new tips
   userId: text('user_id').notNull().references(() => user.id),
   author: text('author').notNull(),
   body: text('body').notNull(),
@@ -315,6 +316,23 @@ export const venueVisits = sqliteTable('venue_visits', {
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.venueId] }),
   byUser: index('idx_venue_visits_user').on(t.userId),
+}))
+
+// Saved venue guides ("plans") — PRIVATE to their owner; the public-profile API
+// never selects them. Multiple named guides per venue are allowed (no unique
+// constraint on user+venue). `items` is a JSON array of
+// {id, section, text, sourceId?, by?} — schema-less in the DB, so the API's
+// sanitizer is the only write gate and reads must parse defensively.
+export const venuePlans = sqliteTable('venue_plans', {
+  id: text('id').primaryKey(), // crypto.randomUUID()
+  userId: text('user_id').notNull().references(() => user.id),
+  venueId: text('venue_id').notNull(),
+  name: text('name').notNull(), // 1-60, trimmed
+  items: text('items').notNull(), // JSON: Array<{id, section, text, sourceId?, by?}>
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+}, (t) => ({
+  byUser: index('idx_venue_plans_user').on(t.userId),
 }))
 
 export const follows = sqliteTable('follows', {
