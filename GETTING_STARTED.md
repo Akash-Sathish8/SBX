@@ -36,6 +36,11 @@ ANTHROPIC_API_KEY=sk-ant-…              # AI assistant returns 503 without it
 
 Only the first two are needed to run the site.
 
+> ⚠️ **Dev must run on port 3000.** Better Auth only trusts the
+> `BETTER_AUTH_URL` origin — if something else holds 3000 and Vite hops to
+> 3001, every sign-in/up call 403s with `INVALID_ORIGIN`. Free the port
+> instead of changing the URL.
+
 ## 3. Database
 
 ```bash
@@ -51,6 +56,10 @@ notes) into wrangler's local D1.
   Never hand-write SQL or edit `drizzle/*.sql`.
 - To refresh schedule/venue data from ESPN: `npm run db:ingest`, then re-run
   `npm run db:setup:local`.
+- Multi-season history: `npm run db:ingest:history` emits
+  `db/seed.history-*.generated.sql` — those files are **gitignored** (they're
+  large and regenerable), so they only exist where you generated them. The
+  seed commands apply them automatically when present.
 - ⚠️ Avoid `npm run db:seed:generate` unless you're working on the generators:
   three of them (`snapback-tips`, `jack`, `crew-citifield`) are stale and still
   emit a dropped `password_hash` column. The checked-in `db/*.generated.sql`
@@ -86,6 +95,17 @@ npm run deploy   # vite build + wrangler deploy → sbx.snapbacksports.com
 `workers.dev` and per-version preview URLs stay enabled alongside the custom
 domain. A cron trigger (every 2 min, `src/server/cron.ts`) refreshes live game
 scores into D1 and deploys automatically with the worker.
+
+> **Deploys ship code + static assets only — never data.** Merging a PR and
+> deploying does not touch production D1. To get schema or seed data live, run
+> the remote commands after merging: `npm run db:migrate:remote` and/or
+> `npm run db:seed:remote` (the seed loop also applies any
+> `db/seed.history-*.generated.sql` you've generated locally). Static files in
+> `public/` (e.g. `public/data/*.json`) DO go live with a normal deploy.
+
+The app is an installable PWA: `public/sw.js` registers on production builds
+only and cache-firsts static assets. If you change anything under
+`public/img/`, bump `CACHE_VERSION` in `sw.js` so installed clients refetch.
 
 First-time / currently-outstanding gates:
 
