@@ -1,5 +1,9 @@
 # SBX — TanStack Start mirror
 
+> ⚠️ **Stale** — this README describes the original WC2026 static-mirror port.
+> For current setup, local dev, and deploy instructions see
+> [GETTING_STARTED.md](GETTING_STARTED.md).
+
 A faithful, **pixel-identical** port of the static Snapback World Cup 2026 site
 (`../arcade-demo`) onto **TanStack Start** (React 19 + Vite + SSR + server functions).
 The original static site is untouched; this is a parallel mirror.
