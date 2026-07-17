@@ -2,9 +2,10 @@
 INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('vx-pitbull-stadium','Pitbull Stadium','Miami','FL',NULL,NULL,0,'https://a.espncdn.com/i/venues/college-football/day/interior/218.jpg');
 UPDATE venue_teams SET venue_id='vx-pitbull-stadium' WHERE venue_id='218' AND league='college-football';
 INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('218','Truist Park','Atlanta','Georgia','30339','grass',0,'https://a.espncdn.com/i/venues/mlb/day/218.jpg');
-INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('vx-canada-life-centre','Canada Life Centre','Winnipeg','MB',NULL,NULL,1,NULL);
+INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('vx-canada-life-centre','Canada Life Centre','Winnipeg','MB',NULL,NULL,1,'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Winnipeg_Jets_first_home_victory_celebration.jpg/960px-Winnipeg_Jets_first_home_victory_celebration.jpg');
 DELETE FROM venue_teams WHERE venue_id='1827' AND league='nhl';
 INSERT OR REPLACE INTO venue_teams (venue_id,league,team_id) VALUES ('vx-canada-life-centre','nhl','28');
+UPDATE venues SET image='https://a.espncdn.com/i/venues/nba/day/1827.jpg' WHERE id='1827' AND image IS NULL;
 UPDATE venue_teams SET venue_id='1826' WHERE venue_id='2562' AND league='nhl';
 UPDATE venues SET name='SHI Stadium' WHERE id='3754';
 UPDATE venues SET name='Gies Memorial Stadium', city='Champaign', state='IL', image=NULL WHERE id='3597';

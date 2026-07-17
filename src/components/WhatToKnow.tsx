@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { SPORTS, type League } from '../lib/sports'
 import { photosForAuthor, type FieldPhoto } from '../lib/fieldPhotos'
 import { PhotoLightbox } from './PhotoLightbox'
 import { useAuth } from './auth/AuthProvider'
@@ -12,29 +14,69 @@ import { useAuth } from './auth/AuthProvider'
 // Writing is auth-gated; sections with no tips stay HONESTLY empty — nothing here
 // is ever fabricated.
 
-type Section = { key: string; label: string; hint: string }
+// `hint` seeds the description placeholder; `titlePh` seeds the title one —
+// both swap with the section dropdown so neither shows off-topic context.
+type Section = { key: string; label: string; hint: string; titlePh: string }
 
 // Card order follows the review-redesign mockup: the marquee categories (Best
-// Seats, Best Food) lead the 2-up grid.
+// Seats, Best Food) lead the 2-up grid. Base copy is sport-NEUTRAL — the
+// sport-specific flavor lives in the override maps below.
 const VENUE_SECTIONS: Section[] = [
-  { key: 'best-seats', label: 'Best seats', hint: 'Where the view, the shade, or the atmosphere is best.' },
-  { key: 'food', label: 'Best food', hint: 'The must-get item, and exactly where to find it.' },
-  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.' },
-  { key: 'before', label: 'Before the game', hint: 'Bars, tailgates and pregame spots nearby.' },
-  { key: 'atmosphere', label: 'Atmosphere', hint: 'What the crowd and the gameday feel are really like.' },
-  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.' },
+  { key: 'best-seats', label: 'Best seats', hint: 'Where the view, the shade, or the atmosphere is best.', titlePh: 'Title — e.g. "Section 109 for the best view"' },
+  { key: 'food', label: 'Best food', hint: 'The must-get item, and exactly where to find it.', titlePh: 'Title — e.g. "The $5 dog + beer combo"' },
+  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.', titlePh: 'Title — e.g. "7 train drops you at the gate"' },
+  { key: 'before', label: 'Before the game', hint: 'Bars, tailgates and pregame spots nearby.', titlePh: 'Title — e.g. "Pregame pint at the brewery next door"' },
+  { key: 'atmosphere', label: 'Atmosphere', hint: 'What the crowd and the gameday feel are really like.', titlePh: 'Title — e.g. "The 100s get loud late"' },
+  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.', titlePh: 'Title — e.g. "Side gate skips the lines"' },
 ]
 
 const EVENT_SECTIONS: Section[] = [
-  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.' },
-  { key: 'getting-there', label: 'Getting there', hint: 'How to arrive, and when to show up.' },
-  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.' },
-  { key: 'tips', label: 'Insider tips', hint: "What you'd tell a friend going to this game." },
+  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.', titlePh: 'Title — e.g. "Shade side for a day game"' },
+  { key: 'getting-there', label: 'Getting there', hint: 'How to arrive, and when to show up.', titlePh: 'Title — e.g. "Get in 45 min early for warmups"' },
+  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.', titlePh: 'Title — e.g. "Tailgate lot opens early"' },
+  { key: 'tips', label: 'Insider tips', hint: "What you'd tell a friend going to this game.", titlePh: 'Title — e.g. "Stay for the postgame show"' },
 ]
+
+// ---- sport-aware placeholder copy -------------------------------------------
+// "Section 109 for foul balls" is nonsense at a 76ers game. The composer's
+// example text follows the venue's sport: callers pass the tenant leagues and
+// SPORTS[l].sport collapses them to a family. A building shared by NBA + NHL
+// (MSG, Xfinity Mobile Arena) gets 'arena' copy that's true for both; teamless
+// event venues (racetracks, golf) and odd mixes stay on the neutral base.
+type SportFamily = 'Baseball' | 'Football' | 'Basketball' | 'Hockey' | 'arena' | 'generic'
+
+function sportFamily(leagues?: League[]): SportFamily {
+  const sports = new Set((leagues ?? []).map((l) => SPORTS[l]?.sport).filter(Boolean))
+  if (sports.size === 1) return [...sports][0] as SportFamily
+  if (sports.size === 2 && sports.has('Basketball') && sports.has('Hockey')) return 'arena'
+  return 'generic'
+}
+
+const INDOOR: SportFamily[] = ['Basketball', 'Hockey', 'arena']
+
+// Overrides keyed [family][scope:section]; anything absent falls back to the
+// section's base copy. Only sport-sensitive strings live here.
+const TITLE_PH: Partial<Record<SportFamily, Record<string, string>>> = {
+  Baseball: { 'venue:best-seats': 'Title — e.g. "Section 109 for foul balls"' },
+  Football: { 'venue:best-seats': 'Title — e.g. "Lower bowl at the 50"', 'venue:before': 'Title — e.g. "Tailgate lots open early"' },
+  Basketball: { 'venue:best-seats': 'Title — e.g. "Lower bowl behind the bench"', 'event:best-seats': 'Title — e.g. "Behind the bench for warmups"' },
+  Hockey: { 'venue:best-seats': 'Title — e.g. "Behind the glass in the 100s"', 'event:best-seats': 'Title — e.g. "Behind the glass for warmups"' },
+  arena: { 'venue:best-seats': 'Title — e.g. "Lower bowl behind the benches"', 'event:best-seats': 'Title — e.g. "Lower bowl for warmups"' },
+}
+const HINT_PH: Partial<Record<SportFamily, Record<string, string>>> = {}
+for (const fam of INDOOR) {
+  HINT_PH[fam] = {
+    'venue:best-seats': 'Where the view and the atmosphere are best.', // no "shade" indoors
+    'event:best-seats': 'Sightlines and where the energy is.', // no "sun, shade"
+    'event:before': 'Where to be beforehand.',
+  }
+  ;(TITLE_PH[fam] ||= {})['event:before'] = 'Title — e.g. "Bar across the street pregame"' // tailgates are an outdoor thing
+}
 
 interface Tip {
   id: string
   section: string
+  title?: string | null // short headline — null on legacy tips that predate it
   author: string
   avatar?: string | null
   body: string
@@ -143,18 +185,24 @@ export function AddTipButton({ onOpen }: { onOpen: () => void }) {
 }
 
 export function WhatToKnow({
-  scope, targetId, composerOpen = false, onComposerClose, cancelLabel = 'Cancel',
+  scope, targetId, composerOpen = false, onComposerClose, cancelLabel = 'Cancel', leagues,
 }: {
   scope: 'venue' | 'event'
   targetId: string
   composerOpen?: boolean
   onComposerClose?: () => void
   cancelLabel?: string // "Skip" on the post-rank handoff
+  leagues?: League[] // tenant leagues (venue) or the game's league (event) — flavors the composer placeholders
 }) {
   const { user } = useAuth()
   const sections = scope === 'venue' ? VENUE_SECTIONS : EVENT_SECTIONS
+  const family = sportFamily(leagues)
+  // Composer placeholders, sport-flavored: override for this family, else base.
+  const titlePhFor = (key: string) => TITLE_PH[family]?.[scope + ':' + key] ?? sections.find((s) => s.key === key)?.titlePh
+  const hintPhFor = (key: string) => HINT_PH[family]?.[scope + ':' + key] ?? sections.find((s) => s.key === key)?.hint
   const [tips, setTips] = useState<Tip[]>([])
   const [sec, setSec] = useState(sections[0].key) // composer's target section
+  const [title, setTitle] = useState('') // required short headline for new tips
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -165,7 +213,7 @@ export function WhatToKnow({
 
   // Fresh composer every time it opens.
   useEffect(() => {
-    if (composerOpen) { setDraft(''); setErr(null); setSec(sections[0].key) }
+    if (composerOpen) { setDraft(''); setTitle(''); setErr(null); setSec(sections[0].key) }
   }, [composerOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load tips for this target (client-only; re-runs if the target changes, and
@@ -222,16 +270,17 @@ export function WhatToKnow({
 
   const submit = async () => {
     const text = draft.trim()
-    if (!text || busy) return
+    const head = title.trim()
+    if (!text || !head || busy) return
     setBusy(true); setErr(null)
     try {
       const r = await fetch('/api/tips', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ scope, targetId, section: sec, body: text }),
+        body: JSON.stringify({ scope, targetId, section: sec, title: head, body: text }),
       })
       const j = await r.json().catch(() => ({}))
-      if (r.ok && j?.ok && Array.isArray(j.data)) { setTips(j.data); setDraft(''); onComposerClose?.() }
+      if (r.ok && j?.ok && Array.isArray(j.data)) { setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.() }
       else setErr(j?.error || 'Could not post your tip.')
     } catch {
       setErr('Network error. Try again.')
@@ -320,6 +369,7 @@ export function WhatToKnow({
               >×</Button>
             ) : null}
           </div>
+          {t.title ? <div className="mb-[3px] text-[15px] leading-[1.3] font-extrabold text-ink [overflow-wrap:anywhere]">{t.title}</div> : null}
           <div className="text-[14.5px] leading-[1.48] font-medium whitespace-pre-wrap text-[#2a2a2a] [overflow-wrap:anywhere]">{t.body}</div>
           <div className="mt-2 flex items-end gap-2.5">
             <span className="inline-flex max-w-max items-center self-start overflow-hidden rounded-full border-[1.5px] border-[rgba(20,20,20,.13)]">
@@ -351,10 +401,19 @@ export function WhatToKnow({
               {sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </NativeSelect>
           </div>
+          {/* Required headline: the short label a fan's guide shows instead of the
+              full story ("7 train to the stadium"). First field → takes the focus. */}
+          <Input
+            className="mb-2.5 h-auto rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-bold text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
+            maxLength={60} autoFocus
+            placeholder={titlePhFor(sec)}
+            aria-label="Tip title"
+            value={title} onChange={(e) => setTitle(e.target.value)}
+          />
           <Textarea
             className="field-sizing-fixed min-h-0 w-full resize-y rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-medium text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
-            rows={3} maxLength={500} autoFocus
-            placeholder={sections.find((s) => s.key === sec)?.hint}
+            rows={3} maxLength={500}
+            placeholder={hintPhFor(sec)}
             value={draft} onChange={(e) => setDraft(e.target.value)}
           />
           {err ? <div className="mt-1.5 text-[12px] font-bold text-[#c0392b]">{err}</div> : null}
@@ -367,7 +426,7 @@ export function WhatToKnow({
             <Button
               variant="brand"
               className="h-auto cursor-pointer rounded-[8px] px-4 py-[9px] font-sans text-[12.5px] tracking-[.4px] text-[#111]"
-              disabled={busy || !draft.trim()} onClick={submit}
+              disabled={busy || !draft.trim() || !title.trim()} onClick={submit}
             >
               {busy ? 'Posting…' : 'Post tip'}
             </Button>

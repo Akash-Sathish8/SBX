@@ -5,9 +5,10 @@ import { SPORTS, LEAGUES } from '../../lib/sports'
 import { Avatar } from './Avatar'
 import { FavoritesRow } from './FavoritesRow'
 import { Diary } from './Diary'
+import { MyGuides } from './MyGuides'
 import { ProfileStats } from './ProfileStats'
 import { MyReviews } from './MyReviews'
-import type { ProfileData } from './types'
+import type { ProfileData, ProfilePlan } from './types'
 import type { VenueIndex } from './useVenues'
 import { container, notchButton } from './ui'
 
@@ -16,12 +17,16 @@ const statB = 'mr-[4px] font-display text-[18px] tracking-[.5px] text-brand'
 // The whole profile body — shared by the signed-in self view (/profile) and the
 // public view (/u/$username). `mine` toggles the edit affordances; `headerAction`
 // is where the public view slots its Follow button.
-export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
+export function ProfileView({ data, mine, venues, onEdit, headerAction, plans, onDeletePlan }: {
   data: ProfileData
   mine: boolean
   venues: VenueIndex
   onEdit?: () => void
   headerAction?: ReactNode
+  // Saved venue guides — PRIVATE: only /profile passes these; the public view
+  // (/u/$username) never does, so the section can't render there.
+  plans?: ProfilePlan[]
+  onDeletePlan?: (id: string) => void
 }) {
   const summary = useMemo(() => {
     const games = data.rankings.length
@@ -94,6 +99,7 @@ export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
       <div className="pt-[30px] pb-[70px]">
         <div className={container}>
           <FavoritesRow favorites={data.favorites} venues={venues} mine={mine} onEdit={onEdit} />
+          {mine && plans && onDeletePlan ? <MyGuides plans={plans} venues={venues} onDelete={onDeletePlan} /> : null}
           <Diary rankings={data.rankings} venues={venues} mine={mine} handle={data.username} />
           <ProfileStats rankings={data.rankings} />
           <MyReviews reviews={data.reviews} venues={venues} mine={mine} />

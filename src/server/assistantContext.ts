@@ -61,7 +61,7 @@ function notesBlock(notes: ExpertNote[], label = 'SNAPBACK EXPERT NOTES'): strin
 
 function tipsBlock(tips: Tip[], label = 'FAN TIPS'): string {
   if (!tips.length) return ''
-  const lines = tips.map((t) => `- [${t.section}] ${t.body} (${t.author})`)
+  const lines = tips.map((t) => `- [${t.section}] ${t.title ? `${t.title} — ` : ''}${t.body} (${t.author})`)
   return `${label}:\n${lines.join('\n')}`
 }
 
