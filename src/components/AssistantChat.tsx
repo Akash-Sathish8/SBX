@@ -95,7 +95,7 @@ export function AssistantChat() {
   return (
     <>
       <button
-        className="fixed right-[18px] bottom-[18px] z-[90] flex h-[62px] w-[62px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-[#111] bg-[#111] p-0 shadow-[4px_4px_0_rgba(0,0,0,.28)] [transition:transform_120ms_ease,box-shadow_120ms_ease] hover:[transform:translateY(-2px)] hover:shadow-[6px_6px_0_rgba(0,0,0,.28)] active:[transform:translateY(0)] active:shadow-[2px_2px_0_rgba(0,0,0,.28)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#F7DF02] max-[520px]:right-[14px] max-[520px]:bottom-[14px]"
+        className="fixed right-[18px] bottom-[18px] z-[45] flex h-[62px] w-[62px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-[#111] bg-[#111] p-0 shadow-[4px_4px_0_rgba(0,0,0,.28)] [transition:transform_120ms_ease,box-shadow_120ms_ease] hover:[transform:translateY(-2px)] hover:shadow-[6px_6px_0_rgba(0,0,0,.28)] active:[transform:translateY(0)] active:shadow-[2px_2px_0_rgba(0,0,0,.28)] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#F7DF02] max-[520px]:right-[14px] max-[520px]:bottom-[14px]"
         aria-label={open ? 'Close BackBuddy' : 'Ask BackBuddy'}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -103,8 +103,10 @@ export function AssistantChat() {
         {open ? <span className="text-[30px] leading-none text-[#F7DF02]" aria-hidden>×</span> : <img className="block h-full! w-full object-cover" src="/img/logo.png" alt="" width={62} height={62} />}
       </button>
 
+      {/* z-45/46: above page content, BELOW every portal overlay (z-50) so
+          drawers/dialogs dim and cover the bubble instead of colliding. */}
       {open ? (
-        <div className="fixed right-[18px] bottom-[92px] z-[91] flex max-h-[min(72vh,560px)] w-[min(384px,calc(100vw-36px))] origin-bottom-right animate-[asstpop_140ms_ease-out] flex-col overflow-hidden rounded-[16px] border-[2.5px] border-[#111] bg-white shadow-[6px_6px_0_rgba(0,0,0,.2)] max-[520px]:right-[12px] max-[520px]:bottom-[86px] max-[520px]:left-[12px] max-[520px]:max-h-[74vh] max-[520px]:w-auto" role="dialog" aria-label="BackBuddy assistant">
+        <div className="fixed right-[18px] bottom-[92px] z-[46] flex max-h-[min(72vh,560px)] w-[min(384px,calc(100vw-36px))] origin-bottom-right animate-[asstpop_140ms_ease-out] flex-col overflow-hidden rounded-[16px] border-[2.5px] border-[#111] bg-white shadow-[6px_6px_0_rgba(0,0,0,.2)] max-[520px]:right-[12px] max-[520px]:bottom-[86px] max-[520px]:left-[12px] max-[520px]:max-h-[74vh] max-[520px]:w-auto" role="dialog" aria-label="BackBuddy assistant">
           <div className="flex items-center gap-[10px] border-b-[2.5px] border-[#111] bg-[#F7DF02] px-[15px] py-[13px]">
             <span className="text-[16px] leading-none text-[#111]" aria-hidden>✦</span>
             <span className="font-display text-[18px] uppercase leading-none tracking-[.8px] text-[#111]">Ask Snapback</span>

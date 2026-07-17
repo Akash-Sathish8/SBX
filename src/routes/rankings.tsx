@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogTitle } from '@/components/ui/responsive-dialog'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/lib/useIsMobile'
 import { getJSON, warmImage } from '../lib/dataCache'
 import type { Experience } from '../lib/experiences'
 import { expImage } from '../lib/experiences'
@@ -63,6 +65,10 @@ function Rankings() {
   // Spotlight selection (by rank). Falls back to the first visible row whenever
   // the current pick is filtered out.
   const [selRank, setSelRank] = useState<number | null>(null)
+  // Phones: the spotlight opens as a bottom drawer on row tap (the inline
+  // spotlight card is CSS-hidden ≤767px); desktop/tablet keep the split view.
+  const isMobile = useIsMobile()
+  const [detailOpen, setDetailOpen] = useState(false)
 
   // Deep-linked search (?q= from home search results) wins over stale local state.
   useEffect(() => { if (qParam != null) setQ(qParam) }, [qParam])
@@ -152,9 +158,11 @@ function Rankings() {
               {list.length === 0 ? <div className={emptyCls}>No experiences match your search.</div> : (
                 <div className="grid grid-cols-[1.05fr_1.5fr] items-stretch gap-5 max-[900px]:grid-cols-1">
                   {/* Leaderboard — CLICK a row to load it into the spotlight (it holds;
-                      hover only tints the row so it reads as tappable). */}
+                      hover only tints the row so it reads as tappable). On phones the
+                      list IS the page: no inner scroll cap, and a tap opens the
+                      spotlight as a bottom drawer instead. */}
                   <div
-                    className="max-h-[680px] overflow-y-auto rounded-xl border-2 border-[#16160f] bg-white [scrollbar-width:thin] max-[900px]:max-h-[480px]"
+                    className="max-h-[680px] overflow-y-auto rounded-xl border-2 border-[#16160f] bg-white [scrollbar-width:thin] max-[900px]:max-h-[480px] max-md:max-h-none max-md:overflow-visible"
                     role="listbox"
                     aria-label="Experience rankings"
                   >
@@ -165,9 +173,9 @@ function Rankings() {
                         role="option"
                         aria-selected={sel?.rank === e.rank}
                         variant="ghost"
-                        onClick={() => setSelRank(e.rank)}
+                        onClick={() => { setSelRank(e.rank); if (isMobile) setDetailOpen(true) }}
                         className={cn(
-                          'flex h-auto w-full cursor-pointer items-center justify-start gap-3 whitespace-normal rounded-none border-t-[1.5px] border-[#ecece4] px-3.5 py-2.5 text-left text-[16px] font-normal text-[#16160f] first:border-t-0 hover:text-[#16160f]',
+                          'flex h-auto w-full cursor-pointer items-center justify-start gap-3 whitespace-normal rounded-none border-t-[1.5px] border-[#ecece4] px-3.5 py-2.5 text-left text-[16px] font-normal text-[#16160f] first:border-t-0 hover:text-[#16160f] max-md:py-3 active:bg-[#fff7c9]',
                           sel?.rank === e.rank ? 'bg-brand hover:bg-brand' : 'bg-white hover:bg-[#fff7c9]',
                         )}
                       >
@@ -181,34 +189,25 @@ function Rankings() {
                     ))}
                   </div>
 
-                  {/* Spotlight — the selected experience with its venue photo */}
+                  {/* Spotlight — the selected experience with its venue photo.
+                      max-md:hidden: phones get the drawer below instead (the old
+                      -order-1 stacked card pushed the list below the fold). */}
                   {sel ? (
-                    <div className="sticky top-5 flex flex-col overflow-hidden rounded-xl border-2 border-[#16160f] bg-white shadow-[6px_6px_0_#16160f] max-[900px]:static max-[900px]:-order-1 max-[900px]:shadow-[4px_4px_0_#16160f]">
-                      {/* mobile height comes from flex-basis (the global img{height:auto}
-                          in styles.css is unlayered and would beat an h-[210px] utility) */}
-                      {selImage
-                        ? <img src={selImage} alt={sel.name} className="block h-auto min-h-[300px] w-full flex-[1_0_300px] border-b-2 border-[#16160f] object-cover max-[900px]:min-h-0 max-[900px]:flex-[0_0_210px]" />
-                        : <div aria-hidden="true" className="min-h-[300px] w-full flex-[1_0_300px] border-b-2 border-[#16160f] bg-[repeating-linear-gradient(45deg,#f2f0e8_0_14px,#e8e6dc_14px_28px)] max-[900px]:h-[210px] max-[900px]:min-h-0 max-[900px]:flex-[0_0_210px]" />}
-                      <div className="flex-none px-5 pt-[18px] pb-5">
-                        <div className="font-display text-[28px] uppercase leading-[1.1] tracking-[.4px]">{sel.name}</div>
-                        <div className="mt-1 mb-4 text-[13px] font-bold uppercase tracking-[.6px] text-[#8a8a82]">
-                          #{sel.rank} in America · {sel.location} · {sel.sport}
-                          {selVenue ? <> · {selVenue.name}</> : null}
-                        </div>
-                        {PILLARS.map((p) => (
-                          <div key={p.key} className="mb-2.5">
-                            <div className="mb-1 flex justify-between text-[11px] font-extrabold uppercase tracking-[.6px]"><span>{p.label}</span><span>{f1(sel[p.key])}</span></div>
-                            <div className="h-3 overflow-hidden rounded-md border-[1.5px] border-[#16160f] bg-[#f0eee4]"><i className="block h-full border-r-[1.5px] border-[#16160f] bg-brand" style={{ width: `${sel[p.key] * 10}%` }} /></div>
-                          </div>
-                        ))}
-                        {selVenue ? (
-                          <Button asChild className="mt-3.5 h-auto rounded-full bg-[#16160f] px-[22px] py-[11px] text-[12px] font-extrabold uppercase tracking-[.6px] text-brand! hover:bg-black">
-                            <Link to="/venue" search={{ id: selVenue.id }}>Plan this trip →</Link>
-                          </Button>
-                        ) : null}
-                      </div>
+                    <div className="sticky top-5 flex flex-col overflow-hidden rounded-xl border-2 border-[#16160f] bg-white shadow-[6px_6px_0_#16160f] max-[900px]:static max-[900px]:-order-1 max-[900px]:shadow-[4px_4px_0_#16160f] max-md:hidden">
+                      <SpotlightBody sel={sel} selVenue={selVenue} selImage={selImage} />
                     </div>
                   ) : null}
+
+                  <ResponsiveDialog open={isMobile && detailOpen && !!sel} onOpenChange={setDetailOpen}>
+                    <ResponsiveDialogContent showCloseButton={false} drawerClassName="px-0 pt-1" aria-describedby={undefined}>
+                      <ResponsiveDialogTitle className="sr-only">{sel?.name ?? 'Experience'}</ResponsiveDialogTitle>
+                      {sel ? (
+                        <div className="flex flex-col">
+                          <SpotlightBody sel={sel} selVenue={selVenue} selImage={selImage} drawer />
+                        </div>
+                      ) : null}
+                    </ResponsiveDialogContent>
+                  </ResponsiveDialog>
                 </div>
               )}
             </>
@@ -220,5 +219,42 @@ function Rankings() {
         <div className={cn(container, 'text-[13px] text-[#8a8a82]')}>© 2026 Snapback Sports · Experience Rankings. <Link to="/" className="font-bold text-[#8a7c00]!">← Home</Link></div>
       </footer>
     </div>
+  )
+}
+
+// The spotlight card's guts — photo, pillar bars, plan-this-trip CTA — shared
+// by the desktop split-view card and the phone bottom drawer. The ≤900px
+// flex-basis variants double as the drawer's image sizing (a drawer only
+// exists ≤767px).
+function SpotlightBody({ sel, selVenue, selImage, drawer = false }: {
+  sel: Experience
+  selVenue: Venue | null
+  selImage?: string
+  drawer?: boolean
+}) {
+  return (
+    <>
+      {selImage
+        ? <img src={selImage} alt={sel.name} className="block h-auto min-h-[300px] w-full flex-[1_0_300px] border-b-2 border-[#16160f] object-cover max-[900px]:min-h-0 max-[900px]:flex-[0_0_210px]" />
+        : <div aria-hidden="true" className="min-h-[300px] w-full flex-[1_0_300px] border-b-2 border-[#16160f] bg-[repeating-linear-gradient(45deg,#f2f0e8_0_14px,#e8e6dc_14px_28px)] max-[900px]:h-[210px] max-[900px]:min-h-0 max-[900px]:flex-[0_0_210px]" />}
+      <div className="flex-none px-5 pt-[18px] pb-5">
+        <div className="font-display text-[28px] uppercase leading-[1.1] tracking-[.4px]">{sel.name}</div>
+        <div className="mt-1 mb-4 text-[13px] font-bold uppercase tracking-[.6px] text-[#8a8a82]">
+          #{sel.rank} in America · {sel.location} · {sel.sport}
+          {selVenue ? <> · {selVenue.name}</> : null}
+        </div>
+        {PILLARS.map((p) => (
+          <div key={p.key} className="mb-2.5">
+            <div className="mb-1 flex justify-between text-[11px] font-extrabold uppercase tracking-[.6px]"><span>{p.label}</span><span>{f1(sel[p.key])}</span></div>
+            <div className="h-3 overflow-hidden rounded-md border-[1.5px] border-[#16160f] bg-[#f0eee4]"><i className="block h-full border-r-[1.5px] border-[#16160f] bg-brand" style={{ width: `${sel[p.key] * 10}%` }} /></div>
+          </div>
+        ))}
+        {selVenue ? (
+          <Button asChild className={cn('mt-3.5 h-auto rounded-full bg-[#16160f] px-[22px] py-[11px] text-[12px] font-extrabold uppercase tracking-[.6px] text-brand! hover:bg-black', drawer && 'flex w-full justify-center py-[13px]')}>
+            <Link to="/venue" search={{ id: selVenue.id }}>Plan this trip →</Link>
+          </Button>
+        ) : null}
+      </div>
+    </>
   )
 }

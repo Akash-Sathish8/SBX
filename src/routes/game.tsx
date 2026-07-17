@@ -174,7 +174,8 @@ function GameContent({ g }: { g: Game }) {
             {g.venue.city ? ', ' + g.venue.city : ''}
           </div>
           <div className="mt-[clamp(18px,3vw,24px)] flex justify-center">
-            <LogGameButton game={g} venueId={venue?.id} />
+            {/* full-width 48px CTA on phones — the page's core action */}
+            <LogGameButton game={g} venueId={venue?.id} className="max-md:w-full max-md:py-[14px] max-md:text-[14px]" />
           </div>
         </div>
       </section>

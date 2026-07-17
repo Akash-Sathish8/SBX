@@ -228,13 +228,13 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
 
   return (
     <>
-      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white" style={heroSrc ? undefined : leanStyle}>
+      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white max-md:min-h-[340px]" style={heroSrc ? undefined : leanStyle}>
         {heroSrc ? <div className="absolute inset-0 z-0 bg-cover bg-center saturate-[1.15] after:absolute after:inset-0 after:content-[''] after:bg-[linear-gradient(180deg,rgba(20,20,20,.18)_0%,rgba(20,20,20,.55)_55%,rgba(20,20,20,.92)_100%)]" style={{ backgroundImage: `url('${heroSrc}')` }} /> : null}
         {isFanPhoto ? <span className="absolute right-3 bottom-2.5 z-[3] rounded-[4px] bg-[rgba(0,0,0,.45)] px-2 py-[3px] text-[10px] font-extrabold tracking-[.6px] text-[rgba(255,255,255,.75)] uppercase">📷 Fan photo</span> : null}
         <Link className="absolute top-0 left-0 z-[5] inline-flex items-center gap-[7px] px-[18px] py-[14px] text-[13px] font-bold tracking-[.6px] text-white uppercase [text-shadow:0_1px_4px_rgba(0,0,0,.7)] hover:text-brand!" to="/venues">← All venues</Link>
         <div className={cn(container, 'relative z-[2] w-full pt-[34px] pb-[30px]')}>
           <div className="mb-[18px] flex flex-wrap items-center gap-[18px]">
-            {v.teams.map((t) => (t.logo ? <img key={t.id} className="object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,.55)]" src={t.logo} alt={t.displayName} width={72} height={72} /> : null))}
+            {v.teams.map((t) => (t.logo ? <img key={t.id} className="object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,.55)] max-md:h-[48px] max-md:w-[48px]" src={t.logo} alt={t.displayName} width={72} height={72} /> : null))}
           </div>
           <div className="mb-[14px] inline-flex flex-wrap items-center gap-[10px]">
             <Badge variant="ghost" className="gap-[7px] rounded-[3px] border-0 bg-[rgba(255,255,255,.12)] px-[11px] py-[5px] text-[12px] font-bold tracking-[.6px] whitespace-normal text-white uppercase">{[v.city, v.state].filter(Boolean).join(', ')}</Badge>
@@ -261,19 +261,23 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
                   })}
                 </div>
               ) : null}
-              <div className="mt-[16px] flex flex-wrap gap-[12px]">
-                <LogAtVenueButton games={past ?? here} venueName={v.name} venueId={v.id} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]" />
-                <Button asChild variant="brand" className="h-auto rounded-[8px] px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-[#111]! shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]">
+              <div className="mt-[16px] flex flex-wrap gap-[12px] max-md:flex-col max-md:items-stretch">
+                <LogAtVenueButton games={past ?? here} venueName={v.name} venueId={v.id} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px] max-md:w-full" />
+                <Button asChild variant="brand" className="h-auto rounded-[8px] px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-[#111]! shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px] max-md:w-full">
                   <Link to="/venue-plan" search={{ id: v.id }}>Plan your visit →</Link>
                 </Button>
               </div>
             </div>
             {/* Location header (map) stacked above the score cards — Phase 5.
                 VenueMap renders null while loading / when a venue has no
-                coordinates, so the column collapses to just the cards. */}
-            <div className="flex w-full flex-col gap-[14px] min-[900px]:w-[420px]">
+                coordinates, so the column collapses to just the cards.
+                Phones (mobile decongestion): this whole column reads as its own
+                band under the hero copy — divider on top, score cards FIRST as
+                a 2-up grid (flex-col-reverse), then the map. Desktop layout is
+                untouched. */}
+            <div className="flex w-full flex-col gap-[14px] min-[900px]:w-[420px] max-md:flex-col-reverse max-md:border-t-2 max-md:border-white/15 max-md:pt-[18px]">
               <VenueMap venueId={v.id} name={v.name} city={v.city} state={v.state} />
-              <div className="flex flex-wrap gap-[12px]">
+              <div className="flex flex-wrap gap-[12px] max-md:grid max-md:grid-cols-2">
                 {snap ? (
                   <div className={cn(vscoreCls, 'border-2 border-brand shadow-[0_8px_22px_rgba(247,223,2,.34)]')}>
                     <div className={cn(vscoreLabCls, 'text-[#16160f]')}><img className="h-[18px] w-[18px] flex-none rounded-[4px]" src="/img/logo.png" alt="" width={18} height={18} /> Snapback Score</div>
@@ -326,14 +330,16 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
         {here && !here.length ? <div className={eleadCls}>No games on the schedule here right now.</div> : null}
         {here && here.length ? (
           <div className="mt-[6px] flex flex-col gap-[10px]">
+            {/* Phones: the log button drops UNDER each game row full-width —
+                side-by-side left two small targets 10px apart. */}
             {here.slice(0, 20).map((g) => (
-              <div key={g.id} className="flex items-stretch gap-[10px]">
-                <Link to="/game" search={{ id: g.id, league: g.league }} className="grid min-w-0 flex-1 grid-cols-[auto_1fr_auto] items-center gap-[14px] rounded-[8px] border-2 border-ink-soft bg-white px-[16px] py-[13px] [transition:translate_.12s,filter_.12s] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:drop-shadow-[7px_7px_0_#222] max-[560px]:grid-cols-[auto_1fr]">
+              <div key={g.id} className="flex items-stretch gap-[10px] max-md:flex-col max-md:gap-[6px]">
+                <Link to="/game" search={{ id: g.id, league: g.league }} className="grid min-w-0 flex-1 grid-cols-[auto_1fr_auto] items-center gap-[14px] rounded-[8px] border-2 border-ink-soft bg-white px-[16px] py-[13px] [transition:translate_.12s,filter_.12s] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:drop-shadow-[7px_7px_0_#222] active:translate-x-[1px] active:translate-y-[1px] max-md:grid-cols-[auto_1fr]">
                   <Badge variant="ghost" className="rounded-[4px] border-0 bg-ink-soft px-[8px] py-[4px] text-[11px] font-extrabold tracking-[.6px] whitespace-normal text-white">{SPORTS[g.league].label}</Badge>
                   <span className="text-[16px] font-extrabold text-ink-soft">{g.away.location || g.away.displayName} <span className="font-bold text-muted">@</span> {g.home.location || g.home.displayName}</span>
-                  <span className="text-[12.5px] font-bold tracking-[.4px] whitespace-nowrap text-muted uppercase max-[560px]:col-start-2 max-[560px]:justify-self-start">{g.state === 'post' ? 'Final' : g.state === 'in' ? (g.detail || 'Live') : `${fmt(g.date)} · ${kickoff(g.date)}`}</span>
+                  <span className="text-[12.5px] font-bold tracking-[.4px] whitespace-nowrap text-muted uppercase max-md:col-start-2 max-md:justify-self-start">{g.state === 'post' ? 'Final' : g.state === 'in' ? (g.detail || 'Live') : `${fmt(g.date)} · ${kickoff(g.date)}`}</span>
                 </Link>
-                <LogGameButton game={g} venueId={v.id} compact className="flex-none self-center" />
+                <LogGameButton game={g} venueId={v.id} compact className="flex-none self-center max-md:w-full max-md:self-stretch max-md:py-[10px]" />
               </div>
             ))}
           </div>

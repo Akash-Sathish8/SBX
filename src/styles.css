@@ -31,6 +31,13 @@
   --font-display: 'Anton', 'Barlow', sans-serif;
   --font-sans: 'Barlow', system-ui, sans-serif;
 
+  /* breakpoints: the app's canonical responsive vocabulary is
+     default = mobile, `max-md:` (≤767px) = phone tweaks, `desk:` (≥900px) =
+     the established rail→grid desktop switch. Legacy arbitrary values
+     (max-[560px], max-[640px], …) migrate to these opportunistically as lines
+     are touched — never wholesale (tablet rendering must stay pixel-stable). */
+  --breakpoint-desk: 900px;
+
   /* the hard offset shadows the ticket language uses */
   --shadow-punch: 3px 3px 0 0 var(--color-ink);
   --shadow-punch-lg: 6px 6px 0 0 var(--color-ink);
@@ -120,60 +127,11 @@ a, button, [role='button'], input, select, textarea, label, .chip, .pill {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The "WC 2026" nav badge must never wrap to two lines (no page CSS sets
-   white-space on it, so this global rule wins cleanly on every page). */
-.logo .wc { white-space: nowrap; }
-
-/* ---- Global nav fallback ----
-   The shared SiteNav renders on every page, but its real styling comes from the
-   per-route stylesheet. These base rules guarantee the nav (especially the
-   900x900 logo.png) NEVER paints unstyled during the per-route CSS swap — they
-   use the SAME selectors as the page CSS, which loads later in the document and
-   therefore overrides them freely. */
+/* (The old `header.nav` / `.nav-in` / `.hamburger` fallback + light-nav +
+   height-parity blocks lived here. SiteNav is self-contained Tailwind and no
+   markup renders those selectors anymore — deleted in the mobile port. SiteNav
+   itself now carries the safe-area padding they used to provide.) */
 body { margin: 0; }
-header.nav { position: sticky; top: 0; z-index: 50; background: #111; border-bottom: 4px solid #F7DF02; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 28px; box-sizing: border-box; }
-.logo { font-family: 'Anton', sans-serif; color: #fff; font-size: 28px; letter-spacing: 2px; display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo-img { height: 42px; width: 42px; display: block; border-radius: 8px; }
-.logo .wc { font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 1px; color: #111; background: #F7DF02; padding: 2px 7px; border-radius: 3px; }
-.nav-links { display: flex; gap: 28px; align-items: center; }
-.nav-links a { color: #cfcfcf; text-decoration: none; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
-.hamburger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; background: transparent; border: 0; cursor: pointer; padding: 0; }
-.hamburger span { display: block; width: 26px; height: 3px; background: #fff; border-radius: 2px; }
-/* Right-align the bars inside the 44px tap-button so the icon's right edge is the
-   same distance from the screen edge as the logo's left edge (symmetric nav
-   margins). `header.nav` raises specificity above the per-page `.hamburger`. */
-header.nav .hamburger { align-items: flex-end; }
-@media (max-width: 760px) {
-  .hamburger { display: flex; }
-  .nav-links { position: absolute; top: 68px; left: 0; right: 0; background: #111; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 0 14px; border-bottom: 4px solid #F7DF02; display: none; }
-  .nav-links.open { display: flex; }
-  .nav-links a { padding: 13px 28px; font-size: 15px; }
-}
-/* ---- Nav height parity with the home bar ----
-   The home page uses its OWN nav (.hw nav / .hm nav: 101px web, 85px mobile),
-   while every SiteNav page uses `.nav-in` (per-route CSS pins it to 68px). Without
-   this, the top bar visibly shrinks ~30px when you go home -> Venues/Games/Guide
-   and grows back on return. `header.nav .nav-in` (0,2,0) outranks every per-page
-   `.nav-in` (0,1,0), so this one rule makes all subpages match home. The mobile
-   dropdown's `top` follows the taller bar so it still sits flush beneath it. */
-header.nav .nav-in { height: 81px; }
-header.nav .nav-links { top: 81px; }
-@media (min-width: 760px) { header.nav .nav-in { height: 97px; } }
-
-/* ---- Light nav on every SiteNav page ----
-   The whole app is light now; each route's per-page CSS still defines a dark nav,
-   so these `body header.nav` rules (higher specificity) flip the shared nav to
-   light from one place: white bar, dark logo/links/burger, yellow underline. */
-body header.nav { background: #ffffff; border-bottom-color: #F7DF02; box-shadow: 0 1px 0 rgba(0, 0, 0, .05); }
-body header.nav .logo { color: #16160f; }
-body header.nav .nav-links a { color: #33332c; }
-body header.nav .nav-links a:hover, body header.nav .nav-links a.active { color: #16160f; }
-body header.nav .hamburger span { background: #16160f; }
-@media (max-width: 760px) {
-  body header.nav .nav-links { background: #ffffff; border-bottom-color: #F7DF02; box-shadow: 0 12px 24px rgba(0, 0, 0, .08); }
-  body header.nav .nav-links a { color: #33332c; }
-}
 
 /* ---- Global content fallback ----
    NOTE: the old unlayered `img { max-width:100%; height:auto }` and
@@ -187,15 +145,6 @@ body header.nav .hamburger span { background: #16160f; }
    sticky nav + Casey's fixed shell; clip contains the overflow without creating a
    scroll container. Safari <16 ignores it (harmless no-op). */
 html, body { max-width: 100%; overflow-x: clip; }
-
-@supports (padding: max(0px)) {
-  /* Sticky top bar: keep nav contents clear of the landscape notch / rounded
-     corners. Higher specificity than the per-page `.nav-in` so it wins. */
-  header.nav .nav-in {
-    padding-left: max(28px, env(safe-area-inset-left));
-    padding-right: max(28px, env(safe-area-inset-right));
-  }
-}
 
 /* Section-header row: h2 left, the single "+ add a tip" pill right. */
 .shead-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }

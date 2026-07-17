@@ -101,7 +101,8 @@ export function ProfileView({ data, mine, venues, onEdit, headerAction, plans, o
           <FavoritesRow favorites={data.favorites} venues={venues} mine={mine} onEdit={onEdit} />
           {mine && plans && onDeletePlan ? <MyGuides plans={plans} venues={venues} onDelete={onDeletePlan} /> : null}
           <Diary rankings={data.rankings} venues={venues} mine={mine} handle={data.username} />
-          <ProfileStats rankings={data.rankings} />
+          {/* The stadium checklist lives inside Stats (third card) per Akash's call */}
+          <ProfileStats rankings={data.rankings} stadiums={data.stadiums} mine={mine} />
           <MyReviews reviews={data.reviews} venues={venues} mine={mine} />
         </div>
       </div>

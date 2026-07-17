@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { getJSON, getJSONFresh } from '../lib/dataCache'
 import { SPORTS } from '../lib/sports'
@@ -111,12 +112,12 @@ export function RatePanel({ game, onBack, onSave, initial, backLabel = '← Pick
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-[18px] border-t-2 border-dashed border-[#ddd] pt-5">
-        <div className="flex items-baseline gap-[10px]">
+      <div className="flex flex-wrap items-center justify-between gap-[18px] border-t-2 border-dashed border-[#ddd] pt-5 max-md:flex-col max-md:items-stretch max-md:gap-[14px]">
+        <div className="flex items-baseline gap-[10px] max-md:justify-center">
           <span className="font-display text-[44px] leading-none text-[#111]">{total.toFixed(1)}</span>
           <span className="text-[12px] font-bold uppercase tracking-[.5px] text-muted">your score</span>
         </div>
-        <Button variant="secondary" className={cn(notchBtn, 'bg-brand px-6 py-[13px] text-[15px] text-[#111] hover:bg-brand')} onClick={() => onSave(s)}>{saveLabel}</Button>
+        <Button variant="secondary" className={cn(notchBtn, 'bg-brand px-6 py-[13px] text-[15px] text-[#111] hover:bg-brand max-md:justify-center')} onClick={() => onSave(s)}>{saveLabel}</Button>
       </div>
     </div>
   )
@@ -158,19 +159,24 @@ function PillarRow({ label, desc, value, fanAvg, sbx, onChange }: {
       <div className="flex flex-wrap items-end justify-between gap-3 text-[15px] font-bold text-ink-soft">
         <span className="inline-flex items-center gap-[7px]">
           {label}
-          {/* "?" rubric tooltip — hover or keyboard focus explains what the pillar means */}
-          <span className="group relative inline-flex">
-            <Button
-              type="button"
-              variant="ghost"
-              className="peer h-[17px] w-[17px] cursor-help rounded-full border-2 border-[#111] bg-white p-0 text-[10.5px] font-extrabold leading-none text-[#444] hover:bg-brand hover:text-[#111] focus-visible:border-[#111] focus-visible:bg-brand focus-visible:text-[#111] focus-visible:ring-0"
-              aria-label={`What "${label}" means`}
-            >?</Button>
-            <span
-              role="tooltip"
-              className="pointer-events-none absolute bottom-[calc(100%_+_10px)] left-[-10px] z-[6] w-[min(260px,72vw)] translate-y-[3px] rounded-[7px] bg-ink-soft px-3 py-[9px] text-[12.5px] font-semibold normal-case leading-[1.45] tracking-normal text-[#f2f2f2] opacity-0 shadow-[3px_3px_0_0_rgba(0,0,0,.85)] transition-[opacity,translate] duration-[120ms] ease-[ease] after:absolute after:left-[14px] after:top-full after:border-[6px] after:border-transparent after:border-t-ink-soft after:content-[''] group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
-            >{desc}</span>
-          </span>
+          {/* "?" rubric — a tap/click Popover (hover tooltips don't exist on
+              touch); keyboard reaches it the same way. */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-[22px] w-[22px] cursor-help rounded-full border-2 border-[#111] bg-white p-0 text-[11.5px] font-extrabold leading-none text-[#444] hover:bg-brand hover:text-[#111] data-[state=open]:bg-brand data-[state=open]:text-[#111] focus-visible:border-[#111] focus-visible:bg-brand focus-visible:text-[#111] focus-visible:ring-0"
+                aria-label={`What "${label}" means`}
+              >?</Button>
+            </PopoverTrigger>
+            <PopoverContent
+              side="top"
+              align="start"
+              sideOffset={8}
+              className="w-[min(260px,80vw)] rounded-[7px] border-0 bg-ink-soft px-3 py-[9px] text-[12.5px] font-semibold normal-case leading-[1.45] tracking-normal text-[#f2f2f2] shadow-[3px_3px_0_0_rgba(0,0,0,.85)]"
+            >{desc}</PopoverContent>
+          </Popover>
         </span>
         <span className="inline-flex items-end gap-3">
           {fanAvg != null ? (
@@ -197,7 +203,7 @@ function PillarRow({ label, desc, value, fanAvg, sbx, onChange }: {
               onChange={(e) => onText(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-              className="h-auto w-16 min-w-0 cursor-text appearance-none rounded-md border-2 border-[#111] bg-brand px-2 py-[3px] text-center font-display text-[20px] leading-[1.05] text-[#111] shadow-none transition-shadow duration-100 ease-[ease] hover:shadow-[2px_2px_0_0_#111] focus:bg-white focus:shadow-[3px_3px_0_0_#111] focus-visible:border-[#111] focus-visible:ring-0 md:text-[20px]"
+              className="h-auto w-16 min-w-0 cursor-text appearance-none rounded-md border-2 border-[#111] bg-brand px-2 py-[3px] max-md:py-[7px] text-center font-display text-[20px] leading-[1.05] text-[#111] shadow-none transition-shadow duration-100 ease-[ease] hover:shadow-[2px_2px_0_0_#111] focus:bg-white focus:shadow-[3px_3px_0_0_#111] focus-visible:border-[#111] focus-visible:ring-0 md:text-[20px]"
             />
           </span>
         </span>
@@ -211,7 +217,7 @@ function PillarRow({ label, desc, value, fanAvg, sbx, onChange }: {
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
-        className="m-0 h-[10px] w-full cursor-pointer appearance-none bg-transparent focus:outline-none [&::-moz-range-thumb]:h-[22px] [&::-moz-range-thumb]:w-[22px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-[#111] [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:shadow-[2px_2px_0_0_#111] [&::-moz-range-track]:h-[10px] [&::-moz-range-track]:rounded-[6px] [&::-moz-range-track]:border-2 [&::-moz-range-track]:border-solid [&::-moz-range-track]:border-[#111] [&::-moz-range-track]:bg-[#ececec] [&::-webkit-slider-runnable-track]:h-[10px] [&::-webkit-slider-runnable-track]:rounded-[6px] [&::-webkit-slider-runnable-track]:border-2 [&::-webkit-slider-runnable-track]:border-solid [&::-webkit-slider-runnable-track]:border-[#111] [&::-webkit-slider-runnable-track]:bg-[#ececec] [&::-webkit-slider-thumb]:-mt-[10px] [&::-webkit-slider-thumb]:h-[26px] [&::-webkit-slider-thumb]:w-[26px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-[#111] [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:shadow-[2px_2px_0_0_#111] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_3px_rgba(247,223,2,.6),2px_2px_0_0_#111]"
+        className="m-0 h-[10px] w-full cursor-pointer appearance-none bg-transparent focus:outline-none max-md:py-[9px] max-md:box-content [&::-moz-range-thumb]:h-[22px] [&::-moz-range-thumb]:w-[22px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-[#111] [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:shadow-[2px_2px_0_0_#111] [&::-moz-range-track]:h-[10px] [&::-moz-range-track]:rounded-[6px] [&::-moz-range-track]:border-2 [&::-moz-range-track]:border-solid [&::-moz-range-track]:border-[#111] [&::-moz-range-track]:bg-[#ececec] [&::-webkit-slider-runnable-track]:h-[10px] [&::-webkit-slider-runnable-track]:rounded-[6px] [&::-webkit-slider-runnable-track]:border-2 [&::-webkit-slider-runnable-track]:border-solid [&::-webkit-slider-runnable-track]:border-[#111] [&::-webkit-slider-runnable-track]:bg-[#ececec] [&::-webkit-slider-thumb]:-mt-[10px] [&::-webkit-slider-thumb]:h-[26px] [&::-webkit-slider-thumb]:w-[26px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-[#111] [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:shadow-[2px_2px_0_0_#111] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_3px_rgba(247,223,2,.6),2px_2px_0_0_#111]"
       />
     </div>
   )

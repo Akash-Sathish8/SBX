@@ -171,7 +171,7 @@ function Home() {
             <div className="min-[900px]:flex min-[900px]:w-full min-[900px]:min-w-0 min-[900px]:flex-col min-[900px]:items-center">
               {/* inline-block shrinks the highlight to its own line-height instead of Anton's
                   tall font metrics — the yellow box must never overlap the lines around it */}
-              <h1 className="mt-3 max-w-[12ch] font-display text-[clamp(58px,14vw,120px)] uppercase leading-[1.04] tracking-[.5px] text-white [text-shadow:0_2px_18px_rgba(0,0,0,.5)] min-[900px]:mx-auto min-[900px]:max-w-[15ch] min-[900px]:text-[clamp(96px,10vw,188px)]">
+              <h1 className="mt-3 max-w-[12ch] font-display text-[clamp(48px,13vw,120px)] uppercase leading-[1.04] tracking-[.5px] text-white [text-shadow:0_2px_18px_rgba(0,0,0,.5)] min-[900px]:mx-auto min-[900px]:max-w-[15ch] min-[900px]:text-[clamp(96px,10vw,188px)]">
                 Find Your <span className="inline-block bg-brand px-[.14em] leading-[1.02] text-ink shadow-[5px_5px_0_#141410] [text-shadow:none]">Experience</span>
               </h1>
               {/* z-4: the search dropdown must paint OVER the pill row below. `size=lg`
@@ -180,13 +180,17 @@ function Home() {
                 <SearchBox size="lg" />
               </div>
             </div>
-            <div className="mt-[22px] flex w-full flex-wrap gap-[13px] min-[900px]:mt-8 min-[900px]:justify-center">
+            {/* Phones: the five doors ride a full-bleed snap rail (one row, thumb
+                scroll) instead of wrapping into a 3-row wall between the search
+                and the fold; ≥768px they wrap as before. Negative margins undo
+                the container gutter so the rail bleeds edge-to-edge. */}
+            <div className="mt-[22px] flex w-full flex-wrap gap-[13px] min-[900px]:mt-8 min-[900px]:justify-center max-md:-mx-[clamp(28px,4vw,72px)] max-md:w-auto max-md:flex-nowrap max-md:snap-x max-md:snap-proximity max-md:overflow-x-auto max-md:px-[clamp(28px,4vw,72px)] max-md:pb-[8px] max-md:[-webkit-overflow-scrolling:touch] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
               {EXPLORE.map((e) => (
                 <Link
                   key={e.label}
                   to={e.to as any}
                   search={e.search as any}
-                  className="inline-flex items-center gap-[11px] rounded-full border-2 border-ink bg-white px-[20px] py-[13px] font-sans text-[15px] font-extrabold uppercase tracking-[.4px] text-ink! shadow-punch transition-[box-shadow,translate] duration-[120ms] hover:-translate-x-px hover:-translate-y-px hover:shadow-punch-brand"
+                  className="inline-flex items-center gap-[11px] rounded-full border-2 border-ink bg-white px-[20px] py-[13px] font-sans text-[15px] font-extrabold uppercase tracking-[.4px] whitespace-nowrap text-ink! shadow-punch transition-[box-shadow,translate] duration-[120ms] hover:-translate-x-px hover:-translate-y-px hover:shadow-punch-brand active:translate-x-[1px] active:translate-y-[1px] active:shadow-none max-md:flex-none max-md:snap-start"
                 >
                   <span className="inline-flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full border-2 border-ink" style={{ background: e.accent, color: e.ink ? '#141410' : '#fff' }}>
                     <e.Icon className="h-[17px] w-[17px]" strokeWidth={2.5} />

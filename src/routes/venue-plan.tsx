@@ -316,16 +316,19 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
         <div className="text-[12px] text-[#9a9a9a] font-semibold mt-[4px]">Saved automatically on this device.</div>
       </div>
 
+      {/* Phones: Save/Share jump ABOVE the tabs + scaled preview (order-first)
+          so the primary actions sit right under the editor instead of below a
+          tall preview card; ≥900px the sticky preview column is unchanged. */}
       <div className="sticky top-[16px] flex flex-col items-center max-[900px]:static">
-        <div className="bld-tabs mb-[12px]">
+        <div className="bld-tabs mb-[12px] max-md:order-2">
           <button className={'bld-tab' + (fmt === 'story' ? ' on' : '')} onClick={() => setFmt('story')}>Story · 9:16</button>
           <button className={'bld-tab' + (fmt === 'square' ? ' on' : '')} onClick={() => setFmt('square')}>Square · 1:1</button>
         </div>
-        <div className="sb-pvbox">
+        <div className="sb-pvbox max-md:order-3">
           <div className="sb-pvcap">{fmt === 'story' ? 'Story · 9:16' : 'Square · 1:1'}</div>
           <div className={fmt === 'story' ? 'sb-scale-story' : 'sb-scale-square'}><VenueShareCard plan={plan} format={fmt} /></div>
         </div>
-        <div className="flex gap-[12px] mt-[16px] justify-center">
+        <div className="flex gap-[12px] mt-[16px] justify-center max-md:order-1 max-md:mt-0 max-md:mb-[16px] max-md:w-full max-md:grid max-md:grid-cols-2">
           <button className="sb-btn disabled:opacity-[.45] disabled:cursor-not-allowed" disabled={!anyFilled} onClick={() => (user ? openSaveDialog() : openAuth('signin'))}>{user ? 'Save to profile' : 'Sign in to save'}</button>
           <button className="sb-btn dark disabled:opacity-[.45] disabled:cursor-not-allowed" disabled={!anyFilled} onClick={() => setSharing(true)}>Share</button>
         </div>

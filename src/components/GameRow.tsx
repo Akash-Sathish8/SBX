@@ -39,7 +39,7 @@ function TeamCell({ t, align }: { t: GameTeam; align: 'l' | 'r' }) {
 
 // .grow — the card. before: is the yellow left accent bar.
 const row =
-  "relative grid grid-cols-[58px_1fr_auto] items-center gap-[18px] rounded-[8px] border-[3px] border-[#222222] bg-white pt-[14px] pr-[18px] pb-[14px] pl-[26px] mb-[13px] cursor-pointer [content-visibility:auto] [contain-intrinsic-size:auto_92px] [transition:box-shadow_.15s,transform_.12s] hover:shadow-[9px_9px_0_0_#f7df02] hover:[transform:translate(-1px,-1px)] shadow-[6px_6px_0_0_#222222] " +
+  "relative grid grid-cols-[58px_1fr_auto] items-center gap-[18px] rounded-[8px] border-[3px] border-[#222222] bg-white pt-[14px] pr-[18px] pb-[14px] pl-[26px] mb-[13px] cursor-pointer [content-visibility:auto] [contain-intrinsic-size:auto_92px] [transition:box-shadow_.15s,transform_.12s,translate_.12s] hover:shadow-[9px_9px_0_0_#f7df02] hover:[transform:translate(-1px,-1px)] shadow-[6px_6px_0_0_#222222] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_0_#222222] " +
   "before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[8px] before:rounded-[5px_0_0_5px] before:bg-[#f7df02] before:content-[''] " +
   "max-[760px]:grid-cols-[56px_1fr]"
 

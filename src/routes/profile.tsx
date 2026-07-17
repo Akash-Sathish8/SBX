@@ -4,6 +4,11 @@ import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { useAuth } from '../components/auth/AuthProvider'
 import { loadMyRankings, type MyRank } from '../lib/myRankings'
+import { loadMyVisits } from '../lib/myVisits'
+import { LEAGUES } from '../lib/sports'
+import { getJSON } from '../lib/dataCache'
+import { visitedInLeague } from '../components/checklist/StadiumChecklist'
+import type { Venue } from '../lib/espn'
 import { Button } from '@/components/ui/button'
 import { ProfileView } from '../components/profile/ProfileView'
 import { EditProfileModal } from '../components/profile/EditProfileModal'
@@ -41,6 +46,30 @@ function ProfilePage() {
     setHydrated(true)
   }, [])
 
+  // Signed-out fallback for the Stats stadium card: /api/profile only answers
+  // with a session, but this device already knows enough — local checkmarks
+  // (myVisits) ∪ logged-game venues, against the cached per-league venue lists
+  // (the same math dbVisitedCounts does server-side). Server counts replace
+  // these the moment the fan signs in.
+  const [localStadiums, setLocalStadiums] = useState<ProfileData['stadiums']>()
+  useEffect(() => {
+    if (user) return
+    let alive = true
+    Promise.all(
+      LEAGUES.map((l) => getJSON(`/api/venues?league=${l}`).then((r: any) => [l, Array.isArray(r?.data) ? (r.data as Venue[]) : []] as const)),
+    )
+      .then((pairs) => {
+        if (!alive) return
+        const visited = new Set([
+          ...loadMyVisits().map((v) => v.venueId),
+          ...loadMyRankings().flatMap((r) => (r.venueId ? [r.venueId] : [])),
+        ])
+        setLocalStadiums(Object.fromEntries(pairs.map(([l, vs]) => [l, { visited: visitedInLeague(vs, visited), total: vs.length }])))
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [user])
+
   // Signed in: D1 is authoritative for rankings, and the source of bio/avatar/
   // favorites/reviews. Signed out: clear back to local-only.
   useEffect(() => {
@@ -75,7 +104,7 @@ function ProfilePage() {
     createdAt: fields.createdAt,
     followers: fields.followers,
     following: fields.following,
-    stadiums: fields.stadiums,
+    stadiums: fields.stadiums ?? localStadiums,
     rankings,
     reviews,
   }

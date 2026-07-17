@@ -53,7 +53,7 @@ const loadingCls = 'px-[2px] py-[34px] font-semibold text-muted'
 const emptyCls = 'px-[2px] py-[18px] text-[15px] font-semibold text-muted'
 // .rk-add / .rk-ahead / .rk-ahead h2 / .rk-x — the white add-flow panel shell
 const panelCls =
-  'rounded-[10px] border-[5px] border-ink-soft bg-white px-6 pt-[22px] pb-[26px] shadow-[8px_8px_0_0_#222222]'
+  'rounded-[10px] border-[5px] border-ink-soft bg-white px-6 pt-[22px] pb-[26px] shadow-[8px_8px_0_0_#222222] max-md:px-4'
 const panelHeadCls = 'mb-[6px] flex items-center justify-between gap-[14px]'
 const panelH2Cls = 'mb-0 font-display text-[24px] uppercase leading-none tracking-[1px] text-ink-soft'
 const closeBtnCls =
@@ -316,10 +316,10 @@ function RankPage() {
                   Your rankings
                   <Badge className="rounded-[20px] border-2 border-[#111] bg-brand px-[11px] py-[2px] font-sans text-[14px] font-extrabold tracking-normal text-[#111]">{shown.length}</Badge>
                 </h2>
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="secondary" className={cn(notchBtn, 'bg-[#f4f4f4] hover:bg-[#f4f4f4]')} onClick={shareBallot}>↓ Share my rankings</Button>
+                <div className="flex flex-wrap gap-3 max-md:w-full max-md:flex-col max-md:items-stretch">
+                  <Button variant="secondary" className={cn(notchBtn, 'bg-[#f4f4f4] hover:bg-[#f4f4f4] max-md:justify-center')} onClick={shareBallot}>↓ Share my rankings</Button>
                   {!showAdd ? (
-                    <Button variant="secondary" className={cn(notchBtn, 'bg-brand text-[#111] hover:bg-brand')} onClick={() => setAdding(true)}>+ Add a game</Button>
+                    <Button variant="secondary" className={cn(notchBtn, 'bg-brand text-[#111] hover:bg-brand max-md:justify-center')} onClick={() => setAdding(true)}>+ Add a game</Button>
                   ) : null}
                 </div>
               </div>

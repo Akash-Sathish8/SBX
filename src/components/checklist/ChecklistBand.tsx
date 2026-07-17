@@ -57,7 +57,7 @@ export function ChecklistBand() {
           <>
             <div className="mb-[12px] inline-flex items-center gap-[9px] rounded-[3px] bg-brand px-[12px] py-[5px] text-[12px] font-bold tracking-[1.4px] text-[#111] uppercase shadow-[3px_3px_0_#000]">The stadium checklist</div>
             <h2 className="max-w-[24ch] font-display text-[clamp(30px,4.6vw,52px)] leading-[1.02] tracking-[.8px] text-white uppercase">
-              How many NFL <span className="inline-block bg-brand px-[8px] text-[#111] shadow-[4px_4px_0_#000]">stadiums</span> have you been to?
+              How many <span className="inline-block bg-brand px-[8px] text-[#111] shadow-[4px_4px_0_#000]">stadiums</span> have you been to?
             </h2>
             <div className="mt-[16px] flex flex-wrap items-center gap-[6px]">
               {PITCH_ABBRS.map((a) => (
@@ -69,7 +69,6 @@ export function ChecklistBand() {
               <Button asChild variant="outline" className={bandCta}>
                 <Link to="/stadiums">Start your checklist →</Link>
               </Button>
-              <span className="text-[13px] font-semibold text-[#bdbdb5]">Tap through in 30 seconds. Save it with a free account.</span>
             </div>
           </>
         ) : (

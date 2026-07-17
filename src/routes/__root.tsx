@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { prewarmShared } from '../lib/dataCache'
+import { initPwa } from '../lib/pwa'
 import { AuthProvider } from '../components/auth/AuthProvider'
 import { AssistantChat } from '../components/AssistantChat'
 
@@ -41,7 +42,10 @@ export const Route = createRootRoute({
         href: 'https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700;800&display=swap',
       },
       { rel: 'icon', type: 'image/png', href: '/img/logo.png' },
-      { rel: 'apple-touch-icon', href: '/img/logo.png' },
+      // 180px opaque (ink-padded) icon — iOS home screens reject transparency.
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      // Installability: the manifest was generated but never linked before.
+      { rel: 'manifest', href: '/manifest.json' },
       // styles.css = the Tailwind entry + global fallbacks. Untagged so
       // PageCssGuard never disables it; legacy per-route CSS still wins ties
       // (it loads after, unlayered) while pages convert.
@@ -58,7 +62,8 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: React.ReactNode }) {
   // Warm the JSON every interior route shares (games index, fan intel) + the
   // logo right after first paint, so the first navigation already has its data.
-  useEffect(() => { prewarmShared() }, [])
+  // initPwa: service-worker registration (prod only) + install-prompt capture.
+  useEffect(() => { prewarmShared(); initPwa() }, [])
   return (
     <html lang="en">
       <head>
