@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui
 import { getJSON } from '../lib/dataCache'
 import { cityKey, fmtMiles, haversineMiles, loadCityCoords, type LatLng } from '../lib/geo'
 import { nearestAirport, type Airport } from '../lib/airports'
+import { probeBasemap } from '../lib/basemap'
 import { googleDirections, appleDirections, isAppleDevice } from '../lib/maps'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -188,6 +189,9 @@ export function VenueMap({ venueId, name, city, state, className }: {
   const [mapEligible, setMapEligible] = useState(false)
   const [failed, setFailed] = useState(false)
   const [enlarged, setEnlarged] = useState(false)
+  // null = probe in flight; the caption renders immediately regardless (the box
+  // only mounts once this resolves true), so captions never wait on the probe.
+  const [basemapOk, setBasemapOk] = useState<boolean | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -208,6 +212,9 @@ export function VenueMap({ venueId, name, city, state, className }: {
       setSpots({ anchor, airport: nearestAirport(anchor), downtown })
       setMapEligible(!!precise)
     })
+    // Alongside — NOT inside — the data load: a missing basemap (no local upload,
+    // or R2 disabled in prod) must skip the map box instead of painting gray.
+    probeBasemap().then((ok) => { if (alive) setBasemapOk(ok) })
     return () => { alive = false }
   }, [venueId, city, state])
 
@@ -230,7 +237,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
   // Two separate return branches let React REUSE the box div as the caption
   // wrapper when `failed` flips — carrying maplibre's foreign canvas along as
   // an invisible pointer-eating orphan. A keyed child gets removed outright.
-  const showBox = mapEligible && !failed
+  const showBox = mapEligible && !failed && basemapOk === true
   return (
     <div className={cn('w-full', className)}>
       {showBox ? (
