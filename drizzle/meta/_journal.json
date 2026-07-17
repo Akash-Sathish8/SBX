@@ -22,6 +22,13 @@
       "when": 1784129809221,
       "tag": "0002_shiny_toad",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1784302423611,
+      "tag": "0003_typical_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }

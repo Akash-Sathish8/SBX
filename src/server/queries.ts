@@ -7,7 +7,7 @@ import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, s
 import { db } from './db/client'
 import {
   games, teams, venues, venueTeams, conferences, conferenceTeams,
-  user, userRankings, venueVisits, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
+  user, userRankings, venueVisits, venuePlans, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
 } from './db/schema'
 import type { Game, GameTeam, Venue, TeamInfo } from '../lib/espn'
 import type { League } from '../lib/sports'
@@ -400,6 +400,70 @@ export async function dbDiaryVenueIds(userId: string): Promise<string[]> {
   return rows.flatMap((r) => (r.vid ? [String(r.vid)] : []))
 }
 
+// ---- saved venue guides ("plans") — PRIVATE per-user, multiple named guides
+// per venue. `items` is stored as JSON text; the API sanitizes writes, and the
+// read-side parse below is defensive so one bad row can never crash a page. ----
+export interface VenuePlanItem { id: string; section: string; text: string; sourceId?: string; by?: string }
+export interface VenuePlan {
+  id: string
+  userId: string // internal — the API strips it before responding
+  venueId: string
+  name: string
+  items: VenuePlanItem[]
+  createdAt: string
+  updatedAt: string
+}
+
+function parsePlanItems(raw: string): VenuePlanItem[] {
+  try {
+    const arr = JSON.parse(raw)
+    if (!Array.isArray(arr)) return []
+    return arr.filter((it: any): it is VenuePlanItem =>
+      it && typeof it.id === 'string' && typeof it.section === 'string' && typeof it.text === 'string')
+  } catch { return [] }
+}
+
+type VenuePlanRow = typeof venuePlans.$inferSelect
+const toVenuePlan = (r: VenuePlanRow): VenuePlan => ({
+  id: String(r.id),
+  userId: String(r.userId),
+  venueId: String(r.venueId),
+  name: r.name,
+  items: parsePlanItems(r.items),
+  createdAt: r.createdAt,
+  updatedAt: r.updatedAt,
+})
+
+export async function dbListVenuePlans(userId: string, venueId?: string): Promise<VenuePlan[]> {
+  const where = venueId ? and(eq(venuePlans.userId, userId), eq(venuePlans.venueId, venueId)) : eq(venuePlans.userId, userId)
+  const rows = await db().select().from(venuePlans).where(where).orderBy(desc(venuePlans.updatedAt))
+  return rows.map(toVenuePlan)
+}
+
+export async function dbGetVenuePlan(userId: string, id: string): Promise<VenuePlan | null> {
+  const rows = await db().select().from(venuePlans).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId))).limit(1)
+  return rows.length ? toVenuePlan(rows[0]) : null
+}
+
+export async function dbCreateVenuePlan(userId: string, venueId: string, name: string, items: VenuePlanItem[]): Promise<VenuePlan> {
+  const now = new Date().toISOString()
+  const row = { id: crypto.randomUUID(), userId, venueId, name, items: JSON.stringify(items), createdAt: now, updatedAt: now }
+  await db().insert(venuePlans).values(row)
+  return toVenuePlan(row)
+}
+
+export async function dbUpdateVenuePlan(userId: string, id: string, patch: { name?: string; items?: VenuePlanItem[] }): Promise<VenuePlan | null> {
+  const set: Record<string, string> = { updatedAt: new Date().toISOString() }
+  if (patch.name !== undefined) set.name = patch.name
+  if (patch.items !== undefined) set.items = JSON.stringify(patch.items)
+  const rows = await db().update(venuePlans).set(set).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId))).returning()
+  return rows.length ? toVenuePlan(rows[0]) : null // null = missing or not the caller's plan
+}
+
+export async function dbDeleteVenuePlan(userId: string, id: string): Promise<void> {
+  await db().delete(venuePlans).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId)))
+}
+
 // Per-league checklist counts for profile chips: |(manual ∪ diary) ∩ league
 // venues| against the league's venue total. Pro leagues only (the checklist's
 // scope) — college's 500+ venues are deliberately not a checklist.
@@ -601,6 +665,7 @@ export interface Tip {
   scope: string
   targetId: string
   section: string
+  title?: string | null // short headline — null on legacy tips that predate the field
   author: string
   avatar?: string | null // author's avatar (joined from users) — used for verified voices
   body: string
@@ -617,6 +682,7 @@ function toTip(r: TipRow, avatar: string | null, up: number, down: number): Tip 
     scope: r.scope,
     targetId: String(r.targetId),
     section: r.section,
+    title: r.title ?? null,
     author: r.author,
     avatar: avatar ?? undefined,
     body: r.body,
@@ -639,8 +705,8 @@ export async function dbGetTips(scope: string, targetId: string): Promise<Tip[]>
   return rows.map((r) => toTip(r, r.authorUser?.image ?? null, upCount(r.votes), downCount(r.votes)))
 }
 
-export async function dbAddTip(userId: string, author: string, scope: string, targetId: string, section: string, body: string): Promise<void> {
-  await db().insert(tips).values({ id: crypto.randomUUID(), scope, targetId, section, userId, author, body, createdAt: new Date().toISOString() })
+export async function dbAddTip(userId: string, author: string, scope: string, targetId: string, section: string, title: string | null, body: string): Promise<void> {
+  await db().insert(tips).values({ id: crypto.randomUUID(), scope, targetId, section, title, userId, author, body, createdAt: new Date().toISOString() })
 }
 
 export async function dbDeleteTip(userId: string, id: string): Promise<void> {

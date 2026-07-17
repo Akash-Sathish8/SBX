@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,7 @@ const EVENT_SECTIONS: Section[] = [
 interface Tip {
   id: string
   section: string
+  title?: string | null // short headline — null on legacy tips that predate it
   author: string
   avatar?: string | null
   body: string
@@ -155,6 +157,7 @@ export function WhatToKnow({
   const sections = scope === 'venue' ? VENUE_SECTIONS : EVENT_SECTIONS
   const [tips, setTips] = useState<Tip[]>([])
   const [sec, setSec] = useState(sections[0].key) // composer's target section
+  const [title, setTitle] = useState('') // required short headline for new tips
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -165,7 +168,7 @@ export function WhatToKnow({
 
   // Fresh composer every time it opens.
   useEffect(() => {
-    if (composerOpen) { setDraft(''); setErr(null); setSec(sections[0].key) }
+    if (composerOpen) { setDraft(''); setTitle(''); setErr(null); setSec(sections[0].key) }
   }, [composerOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load tips for this target (client-only; re-runs if the target changes, and
@@ -222,16 +225,17 @@ export function WhatToKnow({
 
   const submit = async () => {
     const text = draft.trim()
-    if (!text || busy) return
+    const head = title.trim()
+    if (!text || !head || busy) return
     setBusy(true); setErr(null)
     try {
       const r = await fetch('/api/tips', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ scope, targetId, section: sec, body: text }),
+        body: JSON.stringify({ scope, targetId, section: sec, title: head, body: text }),
       })
       const j = await r.json().catch(() => ({}))
-      if (r.ok && j?.ok && Array.isArray(j.data)) { setTips(j.data); setDraft(''); onComposerClose?.() }
+      if (r.ok && j?.ok && Array.isArray(j.data)) { setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.() }
       else setErr(j?.error || 'Could not post your tip.')
     } catch {
       setErr('Network error. Try again.')
@@ -320,6 +324,7 @@ export function WhatToKnow({
               >×</Button>
             ) : null}
           </div>
+          {t.title ? <div className="mb-[3px] text-[15px] leading-[1.3] font-extrabold text-ink [overflow-wrap:anywhere]">{t.title}</div> : null}
           <div className="text-[14.5px] leading-[1.48] font-medium whitespace-pre-wrap text-[#2a2a2a] [overflow-wrap:anywhere]">{t.body}</div>
           <div className="mt-2 flex items-end gap-2.5">
             <span className="inline-flex max-w-max items-center self-start overflow-hidden rounded-full border-[1.5px] border-[rgba(20,20,20,.13)]">
@@ -351,9 +356,18 @@ export function WhatToKnow({
               {sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </NativeSelect>
           </div>
+          {/* Required headline: the short label a fan's guide shows instead of the
+              full story ("7 train to the stadium"). First field → takes the focus. */}
+          <Input
+            className="mb-2.5 h-auto rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-bold text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
+            maxLength={60} autoFocus
+            placeholder='Title — e.g. "7 train drops you at the gate"'
+            aria-label="Tip title"
+            value={title} onChange={(e) => setTitle(e.target.value)}
+          />
           <Textarea
             className="field-sizing-fixed min-h-0 w-full resize-y rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-medium text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
-            rows={3} maxLength={500} autoFocus
+            rows={3} maxLength={500}
             placeholder={sections.find((s) => s.key === sec)?.hint}
             value={draft} onChange={(e) => setDraft(e.target.value)}
           />
@@ -367,7 +381,7 @@ export function WhatToKnow({
             <Button
               variant="brand"
               className="h-auto cursor-pointer rounded-[8px] px-4 py-[9px] font-sans text-[12.5px] tracking-[.4px] text-[#111]"
-              disabled={busy || !draft.trim()} onClick={submit}
+              disabled={busy || !draft.trim() || !title.trim()} onClick={submit}
             >
               {busy ? 'Posting…' : 'Post tip'}
             </Button>

@@ -14,6 +14,17 @@ export interface ProfileReview {
   mine?: boolean
 }
 
+// A saved venue guide as listed on the OWN profile only (guides are private —
+// the public-profile API never returns them). Mirrors /api/venue-plans.
+export interface ProfilePlan {
+  id: string
+  venueId: string
+  name: string
+  items: { id: string; section: string; text: string; sourceId?: string; by?: string }[]
+  createdAt: string
+  updatedAt: string
+}
+
 // The normalized data both the self profile (/profile) and the public profile
 // (/u/$username) render through <ProfileView>. Social counts are optional (P3).
 export interface ProfileData {

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ProfileView } from '../components/profile/ProfileView'
 import { EditProfileModal } from '../components/profile/EditProfileModal'
 import { useVenues } from '../components/profile/useVenues'
-import type { ProfileData, ProfileReview } from '../components/profile/types'
+import type { ProfileData, ProfilePlan, ProfileReview } from '../components/profile/types'
 import { container, notchButton } from '../components/profile/ui'
 
 // "My Profile" — a Letterboxd-style fan profile: identity (avatar, bio, stats),
@@ -31,6 +31,7 @@ function ProfilePage() {
   const [rankings, setRankings] = useState<MyRank[]>([])
   const [fields, setFields] = useState<SelfFields>(EMPTY)
   const [reviews, setReviews] = useState<ProfileReview[]>([])
+  const [plans, setPlans] = useState<ProfilePlan[]>([]) // saved venue guides (private)
   const [hydrated, setHydrated] = useState(false)
   const [editing, setEditing] = useState(false)
 
@@ -44,15 +45,26 @@ function ProfilePage() {
   // favorites/reviews. Signed out: clear back to local-only.
   useEffect(() => {
     if (!hydrated) return
-    if (!user) { setFields(EMPTY); setReviews([]); setRankings(loadMyRankings()); return }
+    if (!user) { setFields(EMPTY); setReviews([]); setPlans([]); setRankings(loadMyRankings()); return }
     let alive = true
     fetch('/api/rankings').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setRankings(j.data) }).catch(() => {})
     fetch('/api/profile').then((r) => r.json()).then((j) => {
       if (alive && j?.ok && j.profile) setFields({ displayName: j.profile.displayName ?? null, bio: j.profile.bio ?? null, avatar: j.profile.avatar ?? null, favorites: j.profile.favorites ?? [], createdAt: j.profile.createdAt ?? null, followers: j.profile.followers, following: j.profile.following, stadiums: j.profile.stadiums })
     }).catch(() => {})
     fetch('/api/reviews?by=mine').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setReviews(j.data) }).catch(() => {})
+    fetch('/api/venue-plans').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setPlans(j.data) }).catch(() => {})
     return () => { alive = false }
   }, [hydrated, user])
+
+  // Optimistic delete; the DELETE response returns the refreshed list, which we
+  // adopt (same convention as tips/reviews removal).
+  const deletePlan = (id: string) => {
+    setPlans((prev) => prev.filter((p) => p.id !== id))
+    fetch('/api/venue-plans?id=' + encodeURIComponent(id), { method: 'DELETE' })
+      .then((r) => r.json())
+      .then((j) => { if (j?.ok && Array.isArray(j.data)) setPlans(j.data) })
+      .catch(() => {})
+  }
 
   const data: ProfileData = {
     username: user ? (user.username || user.email.split('@')[0]) : null,
@@ -91,6 +103,8 @@ function ProfilePage() {
         venues={venues}
         onEdit={() => (user ? setEditing(true) : openAuth('register'))}
         headerAction={user ? <Button variant="brand" className={notchButton({ tone: 'dark' })} onClick={() => logout()}>Sign out</Button> : null}
+        plans={user ? plans : undefined}
+        onDeletePlan={user ? deletePlan : undefined}
       />
 
       {editing && user ? (
