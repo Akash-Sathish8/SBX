@@ -90,7 +90,7 @@ function MapCanvas({ spots, name, city, maxZoom, onPick, onFail, className, titl
                 attribution: '© OpenStreetMap contributors © Protomaps',
               },
             },
-            layers: themes.default('protomaps', 'grayscale', 'en'),
+            layers: themes.default('protomaps', 'light', 'en'),
           },
           center: [anchor.lng, anchor.lat],
           zoom: 10.6,
