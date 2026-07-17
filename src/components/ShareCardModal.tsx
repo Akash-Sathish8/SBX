@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { canShareFiles, shareImageFile } from '../lib/share'
 import { renderShareCardBlob } from '../lib/renderShareCard'
 
 // Share flow for the consumer-facing cards (ballot / rating / review): render
@@ -56,12 +57,11 @@ export function ShareCardModal({
   useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
 
   const file = blob ? new File([blob], filename, { type: 'image/png' }) : null
-  const nav = typeof navigator !== 'undefined' ? (navigator as any) : null
-  const canNative = !!(file && nav?.canShare && nav.canShare({ files: [file] }))
+  const canNative = !!(file && canShareFiles([file]))
 
   const doShare = async () => {
     if (!file) return
-    try { await nav.share({ files: [file], title, text }) } catch { /* sheet dismissed */ }
+    await shareImageFile(file, title, text)
   }
   const doCopy = async () => {
     if (!blob) return
@@ -82,7 +82,7 @@ export function ShareCardModal({
   const btn =
     'h-auto flex-1 whitespace-nowrap rounded-full border-2 border-ink bg-white px-2 py-[11px] ' +
     'font-sans text-[12.5px] font-extrabold uppercase tracking-[0.5px] text-ink hover:bg-[#fff7c9] hover:text-ink ' +
-    'disabled:opacity-55'
+    'disabled:opacity-55 max-md:px-1 max-md:text-[11.5px] max-md:tracking-[0.3px]'
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent
@@ -94,12 +94,14 @@ export function ShareCardModal({
         <DialogClose asChild>
           <button className="absolute -right-3.5 -top-3.5 z-[2] h-8 w-8 cursor-pointer rounded-full border-2 border-ink bg-brand text-sm font-extrabold text-ink shadow-[2px_2px_0_#141410]" aria-label="Close">✕</button>
         </DialogClose>
-        <div className="flex min-h-[240px] max-h-[min(58vh,520px)] items-center justify-center overflow-hidden rounded-[10px] border-2 border-ink bg-ink">
+        <div className="flex min-h-[240px] max-h-[min(58dvh,520px)] items-center justify-center overflow-hidden rounded-[10px] border-2 border-ink bg-ink">
           {url
-            ? <img src={url} alt="Share card preview" className="block h-full max-h-[min(58vh,520px)] w-full object-contain" />
+            ? <img src={url} alt="Share card preview" className="block h-full max-h-[min(58dvh,520px)] w-full object-contain" />
             : <div className="px-2.5 py-10 text-[13.5px] font-bold text-[#bdbcae]">{err ? "Couldn't render the card. Try again." : 'Rendering your card…'}</div>}
         </div>
-        <div className="mt-3 flex gap-2">
+        {/* grid-flow-col + auto-cols-fr = equal columns for however many
+            buttons render (Share hides where the API is missing) */}
+        <div className="mt-3 flex gap-2 max-md:grid max-md:grid-flow-col max-md:auto-cols-fr">
           {canNative || !blob ? (
             <Button variant="outline" className={cn(btn, 'bg-brand hover:bg-brand hover:brightness-105')} disabled={!canNative} onClick={doShare}>Share…</Button>
           ) : null}

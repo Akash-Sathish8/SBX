@@ -1,0 +1,12 @@
+// Where is the app running? Plain web, an installed PWA, or (later) the
+// Capacitor native shell. The native shell wraps the deployed site in a
+// WebView, so runtime detection — not build flags — is how the web code adapts
+// (hide "Install app", route sharing through the native bridge, etc.).
+
+export function isNativeApp(): boolean {
+  return typeof window !== 'undefined' && !!(window as any).Capacitor
+}
+
+export function isStandalonePWA(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches === true
+}

@@ -277,7 +277,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
           <DialogContent
             showCloseButton={false}
             overlayClassName="z-[220] bg-[rgba(12,12,9,0.9)]"
-            className="z-[220] block w-[min(94vw,1100px)] max-w-none rounded-[14px] border-[3px] border-ink bg-[#161616] p-3 shadow-[8px_8px_0_rgba(0,0,0,0.5)] sm:max-w-none"
+            className="z-[220] block w-[min(94vw,1100px)] max-w-none rounded-[14px] border-[3px] border-ink bg-[#161616] p-3 shadow-[8px_8px_0_rgba(0,0,0,0.5)] sm:max-w-none max-md:w-[calc(100vw-16px)] max-md:p-2"
           >
             <DialogTitle className="sr-only">Map of {name}</DialogTitle>
             <DialogClose asChild>
@@ -289,7 +289,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
               city={city}
               maxZoom={13.5}
               onFail={() => { setFailed(true); setEnlarged(false) }}
-              className="h-[min(72vh,760px)] w-full overflow-hidden rounded-[10px] border-2 border-black/60 bg-[#e8e6df]"
+              className="h-[min(72vh,760px)] max-md:h-[min(78dvh,640px)] w-full overflow-hidden rounded-[10px] border-2 border-black/60 bg-[#e8e6df]"
             />
             <div className="mt-[10px] px-[2px]">{caption}</div>
           </DialogContent>

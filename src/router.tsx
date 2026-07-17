@@ -23,6 +23,9 @@ export function getRouter() {
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultNotFoundComponent: NotFound,
+    // App-like cross-page fade on navigations (View Transitions API).
+    // Progressive enhancement: browsers without support just don't animate.
+    defaultViewTransition: true,
   })
 
   return router

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogTitle } from '@/components/ui/responsive-dialog'
 import { cn } from '@/lib/utils'
 import type { Game } from '../lib/espn'
 import { SPORTS } from '../lib/sports'
@@ -76,15 +76,16 @@ export function LogGameButton({ game, venueId, className, compact = false }: { g
           : (mine ? `✓ Logged · ${mine.score.toFixed(1)} — edit` : '+ Log this game')}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
+      <ResponsiveDialog open={open} onOpenChange={setOpen}>
+        <ResponsiveDialogContent
           showCloseButton={false}
           className="max-h-[92vh] w-[min(560px,94vw)] max-w-none overflow-y-auto rounded-[12px] border-[3px] border-ink-soft bg-white p-6 font-sans shadow-[10px_10px_0_0_#222222] [line-height:normal]"
+          drawerClassName="font-sans [line-height:normal]"
           aria-describedby={undefined}
         >
-          <DialogTitle className="mb-4 font-display text-[24px] uppercase leading-none tracking-[1px] text-ink-soft">
+          <ResponsiveDialogTitle className="mb-4 font-display text-[24px] uppercase leading-none tracking-[1px] text-ink-soft">
             {mine ? 'Update your rating' : 'Log this game'}
-          </DialogTitle>
+          </ResponsiveDialogTitle>
           <RatePanel
             game={game}
             initial={mine ? { fans: mine.fans, food: mine.food, unique: mine.unique, stadium: mine.stadium } : undefined}
@@ -93,8 +94,8 @@ export function LogGameButton({ game, venueId, className, compact = false }: { g
             onBack={() => setOpen(false)}
             onSave={save}
           />
-        </DialogContent>
-      </Dialog>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
     </>
   )
 }
@@ -162,15 +163,16 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
         + Log a game
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
+      <ResponsiveDialog open={open} onOpenChange={setOpen}>
+        <ResponsiveDialogContent
           showCloseButton={false}
           className="max-h-[92vh] w-[min(560px,94vw)] max-w-none overflow-y-auto rounded-[12px] border-[3px] border-ink-soft bg-white p-6 font-sans shadow-[10px_10px_0_0_#222222] [line-height:normal]"
+          drawerClassName="font-sans [line-height:normal]"
           aria-describedby={undefined}
         >
-          <DialogTitle className="mb-4 font-display text-[24px] uppercase leading-none tracking-[1px] text-ink-soft">
+          <ResponsiveDialogTitle className="mb-4 font-display text-[24px] uppercase leading-none tracking-[1px] text-ink-soft">
             {picked ? 'Rate this game' : `Log a game at ${venueName || 'this venue'}`}
-          </DialogTitle>
+          </ResponsiveDialogTitle>
           {picked ? (
             <RatePanel
               game={picked}
@@ -196,7 +198,7 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
                         type="button"
                         onClick={() => setPicked(g)}
                         className={cn(
-                          "grid cursor-pointer grid-cols-[1fr_auto] [grid-template-areas:'date_go'_'teams_go'_'meta_go'] gap-x-[14px] gap-y-[2px] rounded-[8px] border-[2.5px] bg-white px-[14px] py-[11px] text-left [transition:box-shadow_.12s,translate_.12s] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_#222]",
+                          "grid cursor-pointer grid-cols-[1fr_auto] [grid-template-areas:'date_go'_'teams_go'_'meta_go'] gap-x-[14px] gap-y-[2px] rounded-[8px] border-[2.5px] bg-white px-[14px] py-[11px] max-md:py-[13px] text-left [transition:box-shadow_.12s,translate_.12s,background-color_.12s] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_#222] active:translate-x-[1px] active:translate-y-[1px] active:bg-[#fffbe6]",
                           done ? 'border-[#1f9d4d]' : 'border-ink-soft',
                         )}
                       >
@@ -229,8 +231,8 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
               <Link to="/rank" className="font-extrabold text-[#b58900]! underline" onClick={() => setOpen(false)}>Log any game →</Link>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
     </>
   )
 }
