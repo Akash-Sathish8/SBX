@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { container } from '../lib/ui'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { Badge } from '@/components/ui/badge'
@@ -9,10 +9,12 @@ import { cn } from '@/lib/utils'
 import { getJSON, getJSONFresh, warmImage } from '../lib/dataCache'
 import { SPORTS } from '../lib/sports'
 import type { Venue, Game } from '../lib/espn'
+import { heroPhotoForVenue } from '../lib/fieldPhotos'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
 import { VenueMap } from '../components/VenueMap'
 import { useLeagueRecords, fmtRecord } from '../components/TeamRecord'
 import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
+import { LeaveTipPrompt } from '../components/LeaveTipPrompt'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
 import { useAuth } from '../components/auth/AuthProvider'
@@ -29,16 +31,19 @@ export const Route = createFileRoute('/venue')({
   // Coerce to string: TanStack's default parser turns a numeric ?id=3687 into the
   // number 3687, which a `typeof === 'string'` check would drop (breaks direct
   // loads / shared links to venues whose ESPN id is all digits).
-  // `?intel=1` is the post-rank handoff from /rank: just scroll to the "What do I
+  // `?logged=1` is the post-log handoff from EVERY log entry point: opens the
+  // "Leave a tip?" dialog, then gets stripped from the URL on close (replace) so
+  // refresh/back can't re-fire it. `?intel=1` just scrolls to the "What do I
   // need to know?" section (tips + reviews) — nothing force-opened. `?tip=1` /
   // `?review=1` additionally auto-open a composer (older handoffs, kept working for
   // existing links). Kept optional so every plain `<Link to="/venue" search={{ id }}>`
   // stays valid.
   validateSearch: (s: Record<string, unknown>) => {
-    const out: { id: string; review?: 1; tip?: 1; intel?: 1 } = { id: s.id != null ? String(s.id) : '' }
+    const out: { id: string; review?: 1; tip?: 1; intel?: 1; logged?: 1 } = { id: s.id != null ? String(s.id) : '' }
     if (s.review === '1' || s.review === 1) out.review = 1
     if (s.tip === '1' || s.tip === 1) out.tip = 1
     if (s.intel === '1' || s.intel === 1) out.intel = 1
+    if (s.logged === '1' || s.logged === 1) out.logged = 1
     return out
   },
   head: () => ({
@@ -72,10 +77,14 @@ const vscoreValCls = 'mt-[6px] font-display text-[34px] leading-none tracking-[.
 const vscoreSubCls = 'mt-[5px] text-[11px] font-semibold tracking-[.2px] text-[#9a9a92]'
 
 function VenuePage() {
-  const { id: rawId, review, tip, intel } = Route.useSearch()
+  const { id: rawId, review, tip, intel, logged } = Route.useSearch()
   const id = (rawId || '').replace(/[^a-z0-9_-]/gi, '')
   const [venue, setVenue] = useState<Venue | null | undefined>(undefined) // undefined = loading
   const [games, setGames] = useState<Game[] | null>(null)
+  // This venue's game HISTORY (desc, all seasons) for the log picker — the
+  // unfiltered /api/games call below is a near-term "what's on" window and
+  // holds almost no past games.
+  const [past, setPast] = useState<Game[] | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -84,12 +93,17 @@ function VenuePage() {
     getJSON('/api/venues')
       .then((r: any) => {
         const v = (Array.isArray(r?.data) ? r.data : []).find((x: Venue) => x.id === id) ?? null
-        if (alive) { setVenue(v); if (v) { document.title = 'Snapback · ' + v.name; if (v.image) warmImage(v.image); v.teams.forEach((t: any) => t.logo && warmImage(t.logo)) } }
+        if (alive) { setVenue(v); if (v) { document.title = 'Snapback · ' + v.name; const hp = v.image || heroPhotoForVenue(v.id)?.src; if (hp) warmImage(hp); v.teams.forEach((t: any) => t.logo && warmImage(t.logo)) } }
       })
       .catch(() => { if (alive) setVenue(null) })
     getJSON('/api/games')
       .then((r: any) => { if (alive) setGames(Array.isArray(r?.data) ? r.data : []) })
       .catch(() => { if (alive) setGames([]) })
+    // limit 600 > five MLB seasons of home games (~490); most-recent-first, so
+    // a cap hit only ever drops the oldest.
+    getJSON('/api/games?venueId=' + encodeURIComponent(id) + '&limit=600')
+      .then((r: any) => { if (alive) setPast(Array.isArray(r?.data) ? r.data : []) })
+      .catch(() => { if (alive) setPast([]) })
     return () => { alive = false }
   }, [id])
 
@@ -110,12 +124,13 @@ function VenuePage() {
     if (!id) return <div className={loadwrap}>No venue selected. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
     if (venue === undefined) return <div className={loadwrap}>Loading venue…</div>
     if (venue === null) return <div className={loadwrap}>Couldn't load this venue. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
-    return <VenueContent v={venue} games={games} review={review === 1} tip={tip === 1} intel={intel === 1} />
+    return <VenueContent v={venue} games={games} past={past} review={review === 1} tip={tip === 1} intel={intel === 1} logged={logged === 1} />
   }
 }
 
-function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[] | null; review: boolean; tip: boolean; intel: boolean }) {
-  const { user } = useAuth()
+function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue; games: Game[] | null; past: Game[] | null; review: boolean; tip: boolean; intel: boolean; logged: boolean }) {
+  const { user, openAuth } = useAuth()
+  const navigate = useNavigate()
   const forumRef = useRef<HTMLElement>(null)
   const [tipOpen, setTipOpen] = useState(false)
   // The fan's own pillar scores for THIS venue (matched by name — a ranked game
@@ -154,6 +169,35 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
     if (tip && user) setTipOpen(true)
   }, [tip, user])
 
+  // `?logged=1` — the post-log handoff (LogGameButton / LogAtVenueButton /
+  // rank): open the "Leave a tip?" dialog. An effect on the flag, NOT a
+  // consume-once ref: logging from THIS venue's hero only changes the search
+  // param (the component stays mounted), and since every close path strips the
+  // flag below, the false→true transition re-arms for each new log.
+  const [tipPrompt, setTipPrompt] = useState(false)
+  const [fromLog, setFromLog] = useState(false) // composer opened via the dialog → its cancel reads "Skip"
+  useEffect(() => { if (logged) setTipPrompt(true) }, [logged])
+  // Strip ?logged from the URL (replace) so refresh/back can't re-fire the
+  // dialog. `extra` lets the signed-out accept hand off to the long-lived
+  // ?tip=1 link — its existing `tip && user` effect opens the composer the
+  // moment sign-in completes.
+  const stripLogged = (extra?: { tip: 1 }) =>
+    navigate({
+      to: '/venue',
+      search: (s: Record<string, unknown>) => {
+        const { logged: _logged, ...rest } = s
+        return { ...rest, ...extra } as any
+      },
+      replace: true,
+    })
+  const dismissTipPrompt = () => { setTipPrompt(false); stripLogged() }
+  const acceptTipPrompt = () => {
+    setTipPrompt(false)
+    forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (user) { setFromLog(true); setTipOpen(true); stripLogged() }
+    else { stripLogged({ tip: 1 }); openAuth('signin') }
+  }
+
   const tenantAbbrs = new Set(v.teams.map((t) => t.abbr))
   const here = useMemo(() => {
     if (!games) return null
@@ -163,16 +207,20 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
   }, [games, v.name])
 
   const accent = (v.teams[0] as any)?.color
-  const hasPhoto = !!v.image
-  const leanStyle = accent ? { background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 70%)` } : undefined
+  // Hero background: the venue's DB photo → a fan field photo → accent gradient.
+  const fanHero = heroPhotoForVenue(v.id)
+  const heroSrc = v.image || fanHero?.src || null
+  const isFanPhoto = !v.image && !!fanHero
+  const leanStyle = accent ? { background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 78%)` } : undefined
   // Records for every league hosted here — the team page redirects to this
   // venue, so "Home of <team>" is where a fan reads how the team is doing.
   const leagueRecords = useLeagueRecords(v.teams.map((t) => t.league))
 
   return (
     <>
-      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white" style={hasPhoto ? undefined : leanStyle}>
-        {hasPhoto ? <div className="absolute inset-0 z-0 bg-cover bg-center after:absolute after:inset-0 after:content-[''] after:bg-[linear-gradient(180deg,rgba(20,20,20,.35)_0%,rgba(20,20,20,.72)_55%,rgba(20,20,20,.95)_100%)]" style={{ backgroundImage: `url('${v.image}')` }} /> : null}
+      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white" style={heroSrc ? undefined : leanStyle}>
+        {heroSrc ? <div className="absolute inset-0 z-0 bg-cover bg-center saturate-[1.15] after:absolute after:inset-0 after:content-[''] after:bg-[linear-gradient(180deg,rgba(20,20,20,.18)_0%,rgba(20,20,20,.55)_55%,rgba(20,20,20,.92)_100%)]" style={{ backgroundImage: `url('${heroSrc}')` }} /> : null}
+        {isFanPhoto ? <span className="absolute right-3 bottom-2.5 z-[3] rounded-[4px] bg-[rgba(0,0,0,.45)] px-2 py-[3px] text-[10px] font-extrabold tracking-[.6px] text-[rgba(255,255,255,.75)] uppercase">📷 Fan photo</span> : null}
         <Link className="absolute top-0 left-0 z-[5] inline-flex items-center gap-[7px] px-[18px] py-[14px] text-[13px] font-bold tracking-[.6px] text-white uppercase [text-shadow:0_1px_4px_rgba(0,0,0,.7)] hover:text-brand!" to="/venues">← All venues</Link>
         <div className={cn(container, 'relative z-[2] w-full pt-[34px] pb-[30px]')}>
           <div className="mb-[18px] flex flex-wrap items-center gap-[18px]">
@@ -204,7 +252,7 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
                 </div>
               ) : null}
               <div className="mt-[16px] flex flex-wrap gap-[12px]">
-                <LogAtVenueButton games={here} venueName={v.name} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]" />
+                <LogAtVenueButton games={past ?? here} venueName={v.name} venueId={v.id} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]" />
                 <Button asChild variant="brand" className="h-auto rounded-[8px] border-2 border-brand bg-transparent px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-brand! shadow-none transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:bg-brand hover:text-[#111]! active:translate-y-[1px]">
                   <Link to="/venue-plan" search={{ id: v.id }}>Plan your visit →</Link>
                 </Button>
@@ -246,7 +294,7 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
         </div>
         <div className={ssubCls}>Insider tips &amp; reviews from fans who've actually been to {v.name}</div>
         <ExpertNotes scope="venue" targetId={v.id} />
-        <WhatToKnow scope="venue" targetId={v.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip ? 'Skip' : 'Cancel'} />
+        <WhatToKnow scope="venue" targetId={v.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
         <div className="mt-8">
           <Reviews
             scope="venue"
@@ -275,7 +323,7 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
                   <span className="text-[16px] font-extrabold text-ink-soft">{g.away.location || g.away.displayName} <span className="font-bold text-muted">@</span> {g.home.location || g.home.displayName}</span>
                   <span className="text-[12.5px] font-bold tracking-[.4px] whitespace-nowrap text-muted uppercase max-[560px]:col-start-2 max-[560px]:justify-self-start">{g.state === 'post' ? 'Final' : g.state === 'in' ? (g.detail || 'Live') : `${fmt(g.date)} · ${kickoff(g.date)}`}</span>
                 </Link>
-                <LogGameButton game={g} compact className="flex-none self-center" />
+                <LogGameButton game={g} venueId={v.id} compact className="flex-none self-center" />
               </div>
             ))}
           </div>
@@ -285,6 +333,8 @@ function VenueContent({ v, games, review, tip, intel }: { v: Venue; games: Game[
       {/* Next hops — the journey continues from here (venues worth adding to the
           same trip). */}
       <NearbyVenues city={v.city} state={v.state} excludeId={v.id} />
+
+      <LeaveTipPrompt open={tipPrompt} venueName={v.name} onAccept={acceptTipPrompt} onDismiss={dismissTipPrompt} />
     </>
   )
 }

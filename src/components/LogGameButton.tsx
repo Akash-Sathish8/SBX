@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ import type { Game } from '../lib/espn'
 import { SPORTS } from '../lib/sports'
 import { avgPillars, type PillarKey } from '../lib/pillars'
 import { loadMyRankings, saveMyRanking, type MyRank } from '../lib/myRankings'
+import { resolveVenueByName } from '../lib/venueResolve'
 import { RatePanel } from './RatePanel'
 import { useAuth } from './auth/AuthProvider'
 
@@ -31,9 +32,11 @@ function rankFromGame(game: Game, scores: Record<PillarKey, number>): MyRank {
 
 // Rate a specific game right where you are — a button that opens the RatePanel in a
 // dialog and saves the ranking (localStorage + D1 sync), no trip to /rank. Used on
-// the game and team pages.
-export function LogGameButton({ game, className, compact = false }: { game: Game; className?: string; compact?: boolean }) {
+// the game and venue pages. `venueId` is the page-resolved venue fallback for
+// games whose row carries no venue id (game.tsx resolves by name/tenant).
+export function LogGameButton({ game, venueId, className, compact = false }: { game: Game; venueId?: string; className?: string; compact?: boolean }) {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   // The user's existing rating for this game (if any) — prefills the panel and
   // flips the button to "edit". Re-read after each save and on auth change.
@@ -47,6 +50,12 @@ export function LogGameButton({ game, className, compact = false }: { game: Game
     saveMyRanking(rank, { sync: !!user })
     setMine(rank)
     setOpen(false)
+    // Post-log handoff: land on that venue's page with the "Leave a tip?"
+    // dialog. Real venue id first, then the page-resolved fallback, then a
+    // name match; a truly unresolvable venue just stays put (rare).
+    const vid = game.venue.id || venueId
+    if (vid) navigate({ to: '/venue', search: { id: vid, logged: 1 } })
+    else resolveVenueByName(game.venue.name).then((v) => { if (v) navigate({ to: '/venue', search: { id: v.id, logged: 1 } }) })
   }
 
   return (
@@ -91,8 +100,9 @@ export function LogGameButton({ game, className, compact = false }: { game: Game
 // Venue-level entry point: "+ Log a game" that opens a picker of this venue's games
 // (rate one inline, no navigation). Falls back to /rank when the venue has no games
 // on the schedule to rate. Prominent on the venue hero so logging is discoverable.
-export function LogAtVenueButton({ games, venueName, className }: { games: Game[] | null; venueName?: string; className?: string }) {
+export function LogAtVenueButton({ games, venueName, venueId, className }: { games: Game[] | null; venueName?: string; venueId?: string; className?: string }) {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<Game | null>(null)
   const [ranked, setRanked] = useState<Record<string, number>>({})
@@ -102,7 +112,12 @@ export function LogAtVenueButton({ games, venueName, className }: { games: Game[
     setRanked(m)
   }, [open, user?.id])
 
-  const list = useMemo(() => (games ?? []).slice(0, 40), [games])
+  // You can only have attended a game that was PLAYED: completed games only,
+  // most recent first (the venue page hands us its full multi-season history).
+  const list = useMemo(
+    () => (games ?? []).filter((g) => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40),
+    [games],
+  )
   const pickedRank = picked ? loadMyRankings().find((r) => r.gameId === picked.id) : undefined
 
   const save = (scores: Record<PillarKey, number>) => {
@@ -110,6 +125,11 @@ export function LogAtVenueButton({ games, venueName, className }: { games: Game[
     saveMyRanking(rankFromGame(picked, scores), { sync: !!user })
     setPicked(null)
     setOpen(false)
+    // Same post-log handoff as LogGameButton. The venue page passes its own id,
+    // so this is a search-param-only navigation — the "Leave a tip?" dialog
+    // opens in place, no remount.
+    const vid = picked.venue.id || venueId
+    if (vid) navigate({ to: '/venue', search: { id: vid, logged: 1 } })
   }
 
   const fmt = (iso: string) => {
