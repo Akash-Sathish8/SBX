@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui
 import { getJSON } from '../lib/dataCache'
 import { cityKey, fmtMiles, haversineMiles, loadCityCoords, type LatLng } from '../lib/geo'
 import { nearestAirport, type Airport } from '../lib/airports'
+import { probeBasemap } from '../lib/basemap'
 import { googleDirections, appleDirections, isAppleDevice } from '../lib/maps'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -25,7 +26,9 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 //   venue in D1 (pro + college + event; scripts/build-venue-coords.mjs geocodes
 //   all of them, city-centroid `precise:false` as the worst case). The caption
 //   row remains the degradation path for runtime failures only.
-interface VenueCoord extends LatLng { precise?: boolean }
+// `campus` is a college venue's campus centroid (🎓 marker). null/absent = none
+// (arena is on campus, or the geocoder couldn't place it — see build-venue-coords.mjs).
+interface VenueCoord extends LatLng { precise?: boolean; campus?: LatLng | null }
 
 const chipBase = 'font-sans whitespace-nowrap rounded-[5px] border-2 px-[8px] py-[3px] text-[11px] font-extrabold uppercase tracking-[.3px]'
 const stadiumChipCls = `${chipBase} border-black bg-brand text-[#111] shadow-[3px_3px_0_#000]`
@@ -35,6 +38,7 @@ interface Spots {
   anchor: VenueCoord
   airport: (Airport & { miles: number }) | null
   downtown: (LatLng & { miles: number }) | null
+  campus: (LatLng & { miles: number }) | null
 }
 
 // One MapLibre instance. Used twice — the inline hero box and the enlarged
@@ -55,7 +59,7 @@ function MapCanvas({ spots, name, city, maxZoom, onPick, onFail, className, titl
 
   useEffect(() => {
     if (!container) return
-    const { anchor, airport, downtown } = spots
+    const { anchor, airport, downtown, campus } = spots
     let alive = true
     let map: any
     let watchdog: ReturnType<typeof setTimeout> | undefined
@@ -124,6 +128,7 @@ function MapCanvas({ spots, name, city, maxZoom, onPick, onFail, className, titl
           landmarks.push({ marker, el, base })
           bounds.extend([at.lng, at.lat])
         }
+        if (campus) addLandmark('🎓 Campus', campus)
         if (downtown) addLandmark('🏙 Downtown', downtown)
         if (airport) addLandmark(`✈️ ${airport.code}`, airport)
         if (landmarks.length) {
@@ -188,6 +193,9 @@ export function VenueMap({ venueId, name, city, state, className }: {
   const [mapEligible, setMapEligible] = useState(false)
   const [failed, setFailed] = useState(false)
   const [enlarged, setEnlarged] = useState(false)
+  // null = probe in flight; the caption renders immediately regardless (the box
+  // only mounts once this resolves true), so captions never wait on the probe.
+  const [basemapOk, setBasemapOk] = useState<boolean | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -205,19 +213,26 @@ export function VenueMap({ venueId, name, city, state, className }: {
         const mi = haversineMiles(anchor, centroid)
         downtown = mi >= 0.8 ? { ...centroid, miles: mi } : null
       }
-      setSpots({ anchor, airport: nearestAirport(anchor), downtown })
+      // Campus point (college venues only) — the build script already applied
+      // the ≥0.8mi redundancy gate, so anything stored is worth showing.
+      const campus = precise?.campus ? { ...precise.campus, miles: haversineMiles(anchor, precise.campus) } : null
+      setSpots({ anchor, airport: nearestAirport(anchor), downtown, campus })
       setMapEligible(!!precise)
     })
+    // Alongside — NOT inside — the data load: a missing basemap (no local upload,
+    // or R2 disabled in prod) must skip the map box instead of painting gray.
+    probeBasemap().then((ok) => { if (alive) setBasemapOk(ok) })
     return () => { alive = false }
   }, [venueId, city, state])
 
   if (!spots) return null // loading (brief) or genuinely nothing to anchor to
-  const { anchor, airport, downtown } = spots
+  const { anchor, airport, downtown, campus } = spots
 
   const dirUrl = isAppleDevice() ? appleDirections(anchor.lat, anchor.lng, name) : googleDirections(anchor.lat, anchor.lng)
   const caption = (
     <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[4px] text-[12px] font-bold tracking-[.3px] text-[#cfcfc6]">
       {airport ? <span title={airport.name}>✈️ {airport.code} · {fmtMiles(airport.miles)}</span> : null}
+      {campus ? <span>🎓 Campus · {fmtMiles(campus.miles)}</span> : null}
       {downtown ? <span>🏙 Downtown · {fmtMiles(downtown.miles)}</span> : null}
       {!anchor.precise ? <span className="text-[#9a9a92]">📍 {city ? `${city} area` : 'Approximate'}</span> : null}
       <a href={dirUrl} target="_blank" rel="noreferrer" className="text-white underline decoration-brand decoration-2 underline-offset-[3px] hover:text-brand">
@@ -230,7 +245,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
   // Two separate return branches let React REUSE the box div as the caption
   // wrapper when `failed` flips — carrying maplibre's foreign canvas along as
   // an invisible pointer-eating orphan. A keyed child gets removed outright.
-  const showBox = mapEligible && !failed
+  const showBox = mapEligible && !failed && basemapOk === true
   return (
     <div className={cn('w-full', className)}>
       {showBox ? (

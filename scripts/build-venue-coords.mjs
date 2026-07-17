@@ -13,7 +13,7 @@
 // run ends with a validation pass (632/632 coverage, bounds, spot checks) that
 // exits nonzero on any hole. Re-run after ingests:
 //   node scripts/build-venue-coords.mjs   (or npm run maps:coords)
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,14 +23,38 @@ const OUT = path.join(ROOT, 'public', 'data', 'venue-coords.json')
 const CITY_COORDS = path.join(ROOT, 'public', 'data', 'city-coords.json')
 const DB_DIR = path.join(ROOT, '.wrangler', 'state', 'v3', 'd1', 'miniflare-D1DatabaseObject')
 
+// Pick the live D1 sqlite. The old `ls *.sqlite | grep -v metadata | head -1`
+// had two landmines on real machines: miniflare can leave a 0-byte file
+// literally named `*.sqlite` (sorts first → sqlite3 crashes), and a stale
+// second DB from an earlier session can sort before the current one (→ silently
+// reads 133 venues, dropping every college venue). So: skip metadata/empty
+// files, require a `venues` table, take the most-recently-modified.
+function pickDb() {
+  const cands = readdirSync(DB_DIR)
+    .filter((f) => f.endsWith('.sqlite') && !f.startsWith('metadata') && f !== '*.sqlite')
+    .map((f) => path.join(DB_DIR, f))
+    .filter((f) => { try { return statSync(f).size > 0 } catch { return false } })
+    .filter((f) => {
+      try { return execSync(`sqlite3 "${f}" "SELECT 1 FROM sqlite_master WHERE type='table' AND name='venues' LIMIT 1"`).toString().trim() === '1' } catch { return false }
+    })
+    .map((f) => ({ f, mtime: statSync(f).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime)
+  if (!cands.length) throw new Error(`no D1 sqlite with a venues table in ${DB_DIR} — run 'npm run db:setup:local' first`)
+  const chosen = cands[0].f
+  const n = execSync(`sqlite3 "${chosen}" "SELECT COUNT(*) FROM venues"`).toString().trim()
+  console.log(`DB: ${path.basename(chosen)} (${n} venues)`)
+  return chosen
+}
+
 // Same direct-sqlite pattern as scripts/build-city-coords.mjs. Every venue, with
 // a school hint (first tenant's location; college leagues sort first so shared
-// buildings hint the school, which disambiguates wiki searches) and its leagues
-// (for the report; NULL = event venue).
-const dbFile = execSync(`ls ${DB_DIR}/*.sqlite | grep -v metadata | head -1`).toString().trim()
+// buildings hint the school, which disambiguates wiki searches), a college-only
+// school name (present ⟺ the venue has a college tenant → gets a 🎓 campus
+// marker), and its leagues (for the report; NULL = event venue).
+const dbFile = pickDb()
 const rows = JSON.parse(
   execSync(
-    `sqlite3 -json "${dbFile}" "SELECT v.id, v.name, v.city, v.state, (SELECT t.location FROM venue_teams vt JOIN teams t ON t.league = vt.league AND t.id = vt.team_id WHERE vt.venue_id = v.id ORDER BY vt.league LIMIT 1) AS school, (SELECT GROUP_CONCAT(DISTINCT vt2.league) FROM venue_teams vt2 WHERE vt2.venue_id = v.id) AS leagues FROM venues v ORDER BY v.id"`,
+    `sqlite3 -json "${dbFile}" "SELECT v.id, v.name, v.city, v.state, (SELECT t.location FROM venue_teams vt JOIN teams t ON t.league = vt.league AND t.id = vt.team_id WHERE vt.venue_id = v.id ORDER BY vt.league LIMIT 1) AS school, (SELECT t.location FROM venue_teams vt JOIN teams t ON t.league = vt.league AND t.id = vt.team_id WHERE vt.venue_id = v.id AND vt.league IN ('college-football','college-basketball') ORDER BY vt.league, CAST(vt.team_id AS INTEGER) LIMIT 1) AS college_school, (SELECT GROUP_CONCAT(DISTINCT vt2.league) FROM venue_teams vt2 WHERE vt2.venue_id = v.id) AS leagues FROM venues v ORDER BY v.id"`,
   ).toString() || '[]',
 )
 
@@ -56,6 +80,11 @@ const MANUAL_OVERRIDES = {
   '2062': { lat: 40.8898, lng: -73.9029 }, // Draddy Gymnasium — Manhattan College, Riverdale NY (wiki matched MSG)
   'ev-chicago-street-course': { lat: 41.8686, lng: -87.619 }, // Grant Park circuit (wiki matched Jackson Park)
 }
+
+// Hand-fixes for the 🎓 campus point (parallel to MANUAL_OVERRIDES). A value of
+// `null` force-suppresses the marker (e.g. the arena IS the campus landmark, or
+// the geocoder can only find a wrong satellite campus). Keyed by venue id.
+const CAMPUS_OVERRIDES = {}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const UA = 'sbx-venue-coords/1.0 (snapback sbx build script; akakash.sathish@gmail.com)'
@@ -109,6 +138,39 @@ async function wikiCoordCandidates(query) {
     .map((x) => ({ title: x.title, lat: Math.round(x.c.lat * 1e4) / 1e4, lng: Math.round(x.c.lon * 1e4) / 1e4 }))
 }
 
+// Nominatim search that returns the OSM feature TYPE alongside coords, so the
+// campus ladder can insist on a `university` feature. ("North Carolina campus"
+// otherwise matches a random `secondary` road 10 mi off — verified.)
+async function geocodeTyped(q) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`
+  const res = await fetch(url, { headers: { 'User-Agent': UA } })
+  if (!res.ok) return null
+  const j = await res.json().catch(() => null)
+  const hit = Array.isArray(j) && j[0]
+  if (!hit?.lat || !hit?.lon) return null
+  return { lat: Math.round(Number(hit.lat) * 1e4) / 1e4, lng: Math.round(Number(hit.lon) * 1e4) / 1e4, type: hit.type }
+}
+
+// Campus point for a college venue's 🎓 marker. `location` from ESPN is the
+// school's short name ("North Carolina", "Kansas"), so query the university
+// explicitly and REQUIRE a `university` feature (the reliable signal); the
+// school's Wikipedia article coords are the fallback. Gated ≤25 mi from the
+// city anchor; the ≥0.8-mi-from-venue redundancy gate is applied by the caller.
+// Returns {lat,lng} or null.
+async function geocodeCampus(school, city, state, anchor) {
+  const gate = (p) => p && inBounds(p) && (!anchor || miles(p, anchor) <= 25)
+  for (const q of [`University of ${school}, ${city}, ${state}`, `${school} University, ${city}, ${state}`]) {
+    const hit = await geocodeTyped(q)
+    await sleep(1100) // Nominatim 1 req/s
+    if (hit?.type === 'university' && gate(hit)) return { hit: { lat: hit.lat, lng: hit.lng }, via: `nominatim "${q.split(',')[0]}"` }
+  }
+  const cands = await wikiCoordCandidates(`${school} university ${city}`)
+  await sleep(150)
+  const w = cands.find(gate)
+  if (w) return { hit: { lat: w.lat, lng: w.lng }, via: `wiki "${w.title}"` }
+  return { hit: null, via: null }
+}
+
 // Anchor for the 25-mile gate: the city centroid, or — for the handful of small
 // college towns Open-Meteo missed (Clinton SC, Riverdale NY, …) — a one-off
 // Nominatim geocode of the city itself, memoized per city.
@@ -133,6 +195,7 @@ const out = {}
 const src = {} // venueId -> 'manual' | 'kept' | 'nominatim' | 'wiki' | 'fallback'
 const anchors = {} // venueId -> anchor used (for validation re-check)
 const counts = { manual: 0, kept: 0, nominatim: 0, wiki: 0, fallback: 0, missed: 0 }
+const campusCounts = { new: 0, kept: 0, suppressed: 0, none: 0 } // 🎓 marker resolution
 const checkpoint = () => writeFileSync(OUT, JSON.stringify(out))
 
 let done = 0
@@ -180,7 +243,37 @@ for (const v of rows) {
     }
   }
 
-  if (++done % 50 === 0) { checkpoint(); console.log(`  … ${done}/${rows.length} (checkpoint)`) }
+  // 🎓 Campus marker — college venues only. Incremental: a prior entry that
+  // already has a `campus` key (point OR null sentinel) is reused network-free,
+  // so re-runs don't re-hit Nominatim for the ~500 college venues. Both gates
+  // still apply: ≤25 mi from the city anchor (in geocodeCampus) and ≥0.8 mi from
+  // the venue's final point (here) — a campus that's basically the arena itself
+  // is redundant on the map.
+  const venuePt = out[v.id]
+  if (v.college_school && venuePt) {
+    const school = v.college_school.trim()
+    let campus, via
+    if (CAMPUS_OVERRIDES[v.id] !== undefined) {
+      campus = CAMPUS_OVERRIDES[v.id]; via = 'override'
+    } else if (existing[v.id] && 'campus' in existing[v.id]) {
+      campus = existing[v.id].campus ?? null; via = 'kept'
+    } else {
+      const r = await geocodeCampus(school, v.city, v.state, anchor)
+      campus = r.hit; via = r.via
+    }
+    if (campus && miles(campus, venuePt) < 0.8) { campus = null; via = via + ' → suppressed (<0.8mi)' }
+    out[v.id] = { ...venuePt, campus }
+    if (campus) {
+      campusCounts[via === 'kept' ? 'kept' : 'new']++
+      console.log(`🎓 ${v.name} ← ${school} (${miles(campus, venuePt).toFixed(1)} mi, ${via})`)
+    } else if (via && via.includes('suppressed')) {
+      campusCounts.suppressed++
+    } else {
+      campusCounts.none++
+    }
+  }
+
+  if (++done % 25 === 0) { checkpoint(); console.log(`  … ${done}/${rows.length} (checkpoint)`) }
 }
 checkpoint()
 
@@ -229,4 +322,5 @@ for (const [lg, t] of Object.entries(table).sort()) {
 
 console.log(`\nwrote ${OUT}`)
 console.log(`${rows.length} venues → ${counts.manual + counts.kept + counts.nominatim} precise (${counts.kept} kept, ${counts.nominatim} new) · ${counts.wiki} wiki · ${counts.fallback} centroid fallback · ${counts.missed} missing`)
+console.log(`🎓 campus: ${campusCounts.new} new · ${campusCounts.kept} kept · ${campusCounts.suppressed} suppressed (redundant) · ${campusCounts.none} none found`)
 if (failed) process.exitCode = 1
