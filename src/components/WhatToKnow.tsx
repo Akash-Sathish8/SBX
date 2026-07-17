@@ -13,24 +13,26 @@ import { useAuth } from './auth/AuthProvider'
 // Writing is auth-gated; sections with no tips stay HONESTLY empty — nothing here
 // is ever fabricated.
 
-type Section = { key: string; label: string; hint: string }
+// `hint` seeds the description placeholder; `titlePh` seeds the title one —
+// both swap with the section dropdown so neither shows off-topic context.
+type Section = { key: string; label: string; hint: string; titlePh: string }
 
 // Card order follows the review-redesign mockup: the marquee categories (Best
 // Seats, Best Food) lead the 2-up grid.
 const VENUE_SECTIONS: Section[] = [
-  { key: 'best-seats', label: 'Best seats', hint: 'Where the view, the shade, or the atmosphere is best.' },
-  { key: 'food', label: 'Best food', hint: 'The must-get item, and exactly where to find it.' },
-  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.' },
-  { key: 'before', label: 'Before the game', hint: 'Bars, tailgates and pregame spots nearby.' },
-  { key: 'atmosphere', label: 'Atmosphere', hint: 'What the crowd and the gameday feel are really like.' },
-  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.' },
+  { key: 'best-seats', label: 'Best seats', hint: 'Where the view, the shade, or the atmosphere is best.', titlePh: 'Title — e.g. "Section 109 for foul balls"' },
+  { key: 'food', label: 'Best food', hint: 'The must-get item, and exactly where to find it.', titlePh: 'Title — e.g. "The $5 dog + beer combo"' },
+  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.', titlePh: 'Title — e.g. "7 train drops you at the gate"' },
+  { key: 'before', label: 'Before the game', hint: 'Bars, tailgates and pregame spots nearby.', titlePh: 'Title — e.g. "Pregame pint at the brewery next door"' },
+  { key: 'atmosphere', label: 'Atmosphere', hint: 'What the crowd and the gameday feel are really like.', titlePh: 'Title — e.g. "The 100s get loud late"' },
+  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.', titlePh: 'Title — e.g. "Side gate skips the lines"' },
 ]
 
 const EVENT_SECTIONS: Section[] = [
-  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.' },
-  { key: 'getting-there', label: 'Getting there', hint: 'How to arrive, and when to show up.' },
-  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.' },
-  { key: 'tips', label: 'Insider tips', hint: "What you'd tell a friend going to this game." },
+  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.', titlePh: 'Title — e.g. "Shade side for a day game"' },
+  { key: 'getting-there', label: 'Getting there', hint: 'How to arrive, and when to show up.', titlePh: 'Title — e.g. "Get in 45 min early for warmups"' },
+  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.', titlePh: 'Title — e.g. "Tailgate lot opens early"' },
+  { key: 'tips', label: 'Insider tips', hint: "What you'd tell a friend going to this game.", titlePh: 'Title — e.g. "Stay for the postgame show"' },
 ]
 
 interface Tip {
@@ -361,7 +363,7 @@ export function WhatToKnow({
           <Input
             className="mb-2.5 h-auto rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-bold text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
             maxLength={60} autoFocus
-            placeholder='Title — e.g. "7 train drops you at the gate"'
+            placeholder={sections.find((s) => s.key === sec)?.titlePh}
             aria-label="Tip title"
             value={title} onChange={(e) => setTitle(e.target.value)}
           />
