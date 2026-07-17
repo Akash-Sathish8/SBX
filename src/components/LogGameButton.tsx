@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { Game } from '../lib/espn'
@@ -8,6 +9,7 @@ import { SPORTS } from '../lib/sports'
 import { avgPillars, type PillarKey } from '../lib/pillars'
 import { loadMyRankings, saveMyRanking, type MyRank } from '../lib/myRankings'
 import { resolveVenueByName } from '../lib/venueResolve'
+import { GameSearchBar, filterGames } from './GameSearchBar'
 import { RatePanel } from './RatePanel'
 import { useAuth } from './auth/AuthProvider'
 
@@ -106,18 +108,26 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<Game | null>(null)
   const [ranked, setRanked] = useState<Record<string, number>>({})
+  const [q, setQ] = useState('')
+  const [day, setDay] = useState<string | null>(null)
   useEffect(() => {
     const m: Record<string, number> = {}
     for (const r of loadMyRankings()) m[r.gameId] = r.score
     setRanked(m)
   }, [open, user?.id])
+  // Fresh filter each time the dialog opens.
+  useEffect(() => { if (open) { setQ(''); setDay(null) } }, [open])
 
   // You can only have attended a game that was PLAYED: completed games only,
   // most recent first (the venue page hands us its full multi-season history).
-  const list = useMemo(
-    () => (games ?? []).filter((g) => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40),
+  const played = useMemo(
+    () => (games ?? []).filter((g) => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)),
     [games],
   )
+  // Search/calendar reach the FULL history; the render cap only bounds the
+  // unfiltered view (a filtered set is already small).
+  const filtered = useMemo(() => filterGames(played, q, day), [played, q, day])
+  const list = useMemo(() => filtered.slice(0, (q || day) ? 200 : 40), [filtered, q, day])
   const pickedRank = picked ? loadMyRankings().find((r) => r.gameId === picked.id) : undefined
 
   const save = (scores: Record<PillarKey, number>) => {
@@ -134,8 +144,13 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
 
   const fmt = (iso: string) => {
     const d = new Date(iso)
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   }
+  // Team mark, inline-sized to beat the unlayered global img{height:auto}.
+  const logo = (src?: string) => src
+    ? <img className="h-[24px]! w-[24px] flex-none object-contain" src={src} alt="" width={24} height={24} loading="lazy" />
+    : <span className="h-[24px] w-[24px] flex-none rounded-full bg-[#eee]" aria-hidden="true" />
+  const short = (g: Game, side: 'home' | 'away') => g[side].location || g[side].displayName
 
   return (
     <>
@@ -165,23 +180,45 @@ export function LogAtVenueButton({ games, venueName, venueId, className }: { gam
               onBack={() => setPicked(null)}
               onSave={save}
             />
-          ) : list.length ? (
+          ) : played.length ? (
             <>
               <div className="mb-3 text-[13px] font-semibold text-muted">Pick the game you went to:</div>
-              <div className="flex flex-col gap-2">
-                {list.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setPicked(g)}
-                    className="flex cursor-pointer items-center gap-[12px] rounded-[8px] border-2 border-ink-soft bg-white px-[14px] py-[11px] text-left [transition:box-shadow_.12s,translate_.12s] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_#222]"
-                  >
-                    <span className="rounded-[4px] bg-ink-soft px-[7px] py-[3px] text-[10px] font-extrabold tracking-[.6px] text-white uppercase">{SPORTS[g.league].label}</span>
-                    <span className="min-w-0 flex-1 text-[15px] font-extrabold text-ink-soft">{g.away.location || g.away.displayName} <span className="font-bold text-muted">@</span> {g.home.location || g.home.displayName}</span>
-                    <span className="whitespace-nowrap text-[11.5px] font-bold text-muted uppercase">{ranked[g.id] != null ? `✓ ${ranked[g.id].toFixed(1)}` : fmt(g.date)}</span>
-                  </button>
-                ))}
-              </div>
+              <GameSearchBar games={played} q={q} day={day} onQ={setQ} onDay={setDay} placeholder="Search opponent or date…" />
+              {list.length ? (
+                <div className="flex flex-col gap-2">
+                  {list.map((g) => {
+                    const done = ranked[g.id] != null
+                    // Hide the 0–0 of a completed game whose score never ingested.
+                    const hasScore = (g.away.score ?? 0) + (g.home.score ?? 0) > 0
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setPicked(g)}
+                        className={cn(
+                          "grid cursor-pointer grid-cols-[1fr_auto] [grid-template-areas:'date_go'_'teams_go'_'meta_go'] gap-x-[14px] gap-y-[2px] rounded-[8px] border-[2.5px] bg-white px-[14px] py-[11px] text-left [transition:box-shadow_.12s,translate_.12s] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_#222]",
+                          done ? 'border-[#1f9d4d]' : 'border-ink-soft',
+                        )}
+                      >
+                        <span className="[grid-area:date] text-[11px] font-extrabold uppercase tracking-[.5px] text-[#9a7e00]">{fmt(g.date)}</span>
+                        <span className="[grid-area:teams] mt-[2px] flex flex-wrap items-center gap-[7px] text-[16px] font-extrabold text-ink-soft">
+                          {logo(g.away.logo)}<span className="font-extrabold">{short(g, 'away')}</span>
+                          <span className="text-[13px] font-bold text-muted">@</span>
+                          {logo(g.home.logo)}<span className="font-extrabold">{short(g, 'home')}</span>
+                          {hasScore ? <Badge variant="outline" className="ml-1 rounded-[5px] border-[1.5px] border-[#ddd] bg-[#f4f4f4] px-[7px] py-px text-[14px] font-extrabold text-ink-soft">{g.away.score}–{g.home.score}</Badge> : null}
+                        </span>
+                        <span className="[grid-area:meta] mt-[3px] text-[12px] font-semibold uppercase tracking-[.3px] text-muted">{SPORTS[g.league].label}{g.venue.city ? ' · ' + g.venue.city : ''}</span>
+                        <span className={cn('[grid-area:go] self-center whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[.5px]', done ? 'text-[#1f9d4d]' : 'text-[#111]')}>{done ? `✓ ${ranked[g.id].toFixed(1)} · Re-rate →` : 'Rate →'}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="text-[13px] font-semibold text-muted">
+                  No games match.{' '}
+                  <button type="button" className="cursor-pointer font-extrabold text-[#b58900]! underline" onClick={() => { setQ(''); setDay(null) }}>Clear the filters</button>
+                </div>
+              )}
               <div className="mt-4 border-t-2 border-dashed border-[#ddd] pt-3 text-[13px] font-semibold text-muted">
                 Don't see your game? <Link to="/rank" className="font-extrabold text-[#b58900]! underline" onClick={() => setOpen(false)}>Log any game →</Link>
               </div>

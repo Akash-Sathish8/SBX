@@ -8,7 +8,7 @@ import { diaryDate } from './types'
 import type { VenueIndex } from './useVenues'
 import { BallotShareCard, type BallotCardRow } from '../BallotShareCard'
 import { ShareCardModal } from '../ShareCardModal'
-import { block, blockHead, blockH2, count, empty, editMini } from './ui'
+import { block, blockHead, blockH2, count, empty, editMini, notchButton } from './ui'
 
 // Sport filter chip — pill, brand-yellow when active (mirrors rank.tsx's chips
 // so the diary filter reads the same as the ballot page's).
@@ -65,7 +65,9 @@ export function Diary({ rankings, venues, mine, handle }: { rankings: MyRank[]; 
         {mine ? (
           <div className="flex flex-wrap items-center gap-[14px]">
             {rows.length ? <Button variant="link" className={editMini} onClick={shareBallot}>↓ Share ballot</Button> : null}
-            <Button asChild variant="link" className={editMini}><Link to="/rank">+ Log a game</Link></Button>
+            {/* THE profile CTA — the brand notch button (same chrome as "Edit
+                profile"), not an editMini text link: logging games is the loop. */}
+            <Button asChild variant="brand" className={cn(notchButton(), 'uppercase')}><Link to="/rank">+ Log a game</Link></Button>
           </div>
         ) : null}
       </div>

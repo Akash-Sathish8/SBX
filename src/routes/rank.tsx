@@ -19,6 +19,7 @@ import { ContributePrompt } from '../components/ContributePrompt'
 import { resolveVenueByName } from '../lib/venueResolve'
 import { BallotShareCard, type BallotCardRow } from '../components/BallotShareCard'
 import { ShareCardModal } from '../components/ShareCardModal'
+import { GameSearchBar, filterGames } from '../components/GameSearchBar'
 
 // "Make your rankings" — a fan ranks the games they ACTUALLY went to. Pick the
 // team, pick the date you attended (from the seeded 2025–2026 season in D1), then
@@ -575,6 +576,8 @@ function TeamPicker({ league, onLeague, onPick }: { league: League; onLeague: (l
 function GamePicker({ league, team, existing, onBack, onPick }: { league: League; team: TeamInfo; existing: Set<string>; onBack: () => void; onPick: (g: Game) => void }) {
   const [games, setGames] = useState<Game[] | null>(null)
   const [err, setErr] = useState(false)
+  const [q, setQ] = useState('')
+  const [day, setDay] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -595,6 +598,9 @@ function GamePicker({ league, team, existing, onBack, onPick }: { league: League
     () => (games || []).filter((g) => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)),
     [games],
   )
+  // Narrowed by the search box + calendar (type an opponent/venue/city/date, or
+  // pick a day) — a 5-year list is too long to scroll for the one game you went to.
+  const shown = useMemo(() => filterGames(past, q, day), [past, q, day])
 
   return (
     <>
@@ -604,10 +610,14 @@ function GamePicker({ league, team, existing, onBack, onPick }: { league: League
       </p>
       {games === null && !err ? <div className={loadingCls}>Loading games…</div> : null}
       {err ? <div className={emptyCls}>Couldn't load games. Try again.</div> : null}
+      {games !== null && !err && past.length ? (
+        <GameSearchBar games={past} q={q} day={day} onQ={setQ} onDay={setDay} />
+      ) : null}
       {games !== null && !err ? (
         past.length ? (
+          shown.length ? (
           <div className="flex max-h-[60vh] flex-col gap-[11px] overflow-y-auto py-[2px] pr-[2px] pl-0">
-            {past.map((g) => {
+            {shown.map((g) => {
               const done = existing.has(g.id)
               // Only show a final once it's a real one — hide the 0–0 of completed
               // games whose score never ingested (a data gap, not a real scoreline).
@@ -636,6 +646,12 @@ function GamePicker({ league, team, existing, onBack, onPick }: { league: League
               )
             })}
           </div>
+          ) : (
+            <div className={emptyCls}>
+              No games match.{' '}
+              <button type="button" className="cursor-pointer font-extrabold text-gold underline" onClick={() => { setQ(''); setDay(null) }}>Clear the filters</button>
+            </div>
+          )
         ) : (
           <div className={emptyCls}>No past {SPORTS[league].label} games found for {team.displayName}.</div>
         )
