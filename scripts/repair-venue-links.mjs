@@ -34,9 +34,16 @@ sql.push(
 // -- 2. wrong-arena links ------------------------------------------------------
 sql.push(
   // Winnipeg Jets: ESPN NHL venue id collided with the NBA's State Farm Arena.
-  `INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('vx-canada-life-centre','Canada Life Centre','Winnipeg','MB',NULL,NULL,1,NULL);`,
+  // Photo: ESPN has none for the Winnipeg building — verified Commons interior
+  // (Jets center-ice logo + "JETS WIN" ribbons; MTS Centre = pre-2021 name of
+  // the same arena), CC BY-SA 3.0.
+  `INSERT OR REPLACE INTO venues (id,name,city,state,zip,surface,indoor,image) VALUES ('vx-canada-life-centre','Canada Life Centre','Winnipeg','MB',NULL,NULL,1,'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Winnipeg_Jets_first_home_victory_celebration.jpg/960px-Winnipeg_Jets_first_home_victory_celebration.jpg');`,
   `DELETE FROM venue_teams WHERE venue_id='1827' AND league='nhl';`,
   `INSERT OR REPLACE INTO venue_teams (venue_id,league,team_id) VALUES ('vx-canada-life-centre','nhl','28');`,
+  // The collision also cost State Farm Arena its photo (the NHL pass's probe
+  // 404s on nhl/day/1827.jpg and NULLed the row). ESPN's NBA shot exists and is
+  // verified-correct (Hawks rafters + State Farm jumbotron) — restore it.
+  `UPDATE venues SET image='https://a.espncdn.com/i/venues/nba/day/1827.jpg' WHERE id='1827' AND image IS NULL;`,
   // NJ Devils: linked to the demolished IZOD Center; Prudential Center is 1826.
   `UPDATE venue_teams SET venue_id='1826' WHERE venue_id='2562' AND league='nhl';`,
 )
