@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { container } from '../lib/ui'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
 import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { Badge } from '@/components/ui/badge'
@@ -131,6 +131,8 @@ function VenuePage() {
 function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue; games: Game[] | null; past: Game[] | null; review: boolean; tip: boolean; intel: boolean; logged: boolean }) {
   const { user, openAuth } = useAuth()
   const navigate = useNavigate()
+  const router = useRouter()
+  const canGoBack = useCanGoBack()
   const forumRef = useRef<HTMLElement>(null)
   const [tipOpen, setTipOpen] = useState(false)
   // The fan's own pillar scores for THIS venue (matched by name — a ranked game
@@ -190,7 +192,15 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
       },
       replace: true,
     })
-  const dismissTipPrompt = () => { setTipPrompt(false); stripLogged() }
+  // "Maybe later" returns them to the page they logged FROM (game page, /rank,
+  // or this venue pre-flag) — the handoff PUSHED onto history, so back is
+  // exactly that page. A direct load of a ?logged=1 link has no back entry:
+  // strip the flag and stay instead.
+  const dismissTipPrompt = () => {
+    setTipPrompt(false)
+    if (canGoBack) router.history.back()
+    else stripLogged()
+  }
   const acceptTipPrompt = () => {
     setTipPrompt(false)
     forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -253,7 +263,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
               ) : null}
               <div className="mt-[16px] flex flex-wrap gap-[12px]">
                 <LogAtVenueButton games={past ?? here} venueName={v.name} venueId={v.id} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]" />
-                <Button asChild variant="brand" className="h-auto rounded-[8px] border-2 border-brand bg-transparent px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-brand! shadow-none transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:bg-brand hover:text-[#111]! active:translate-y-[1px]">
+                <Button asChild variant="brand" className="h-auto rounded-[8px] px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-[#111]! shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]">
                   <Link to="/venue-plan" search={{ id: v.id }}>Plan your visit →</Link>
                 </Button>
               </div>
