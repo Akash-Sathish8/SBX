@@ -52,7 +52,7 @@
   // /api/basemap. Local dev uses wrangler's R2 simulator:
   //   npm run maps:extract && npm run maps:upload:local
   // REMOTE DEPLOY GATE: R2 must first be enabled on the Cloudflare account
-  // (dashboard toggle — currently disabled, API error 10042), then
+  // (dashboard toggle  then
   //   wrangler r2 bucket create sbx-tiles && npm run maps:upload:remote
   "r2_buckets": [
     {
