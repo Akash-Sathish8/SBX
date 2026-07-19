@@ -186,7 +186,7 @@ function GameContent({ g }: { g: Game }) {
         <div className="shead-row">
           <h2 className="shead font-display text-[clamp(28px,3.6vw,40px)] uppercase leading-none tracking-[0.5px] text-ink-soft">What do I need to know?</h2>
           <div className="shead-actions">
-            {venue ? <Link to="/venue-plan" search={{ id: venue.id }} className="wtk-addbar guide inline-flex items-center rounded-full bg-brand px-6 py-3 font-sans text-[13px] font-extrabold uppercase tracking-[.5px] whitespace-nowrap text-[#141414]! cursor-pointer hover:bg-black [line-height:normal]">Build your guide →</Link> : null}
+            {venue ? <Link to="/venue-plan" search={{ id: venue.id }} className="wtk-addbar guide inline-flex items-center rounded-full bg-brand px-6 py-3 font-sans text-[13px] font-extrabold uppercase tracking-[.5px] whitespace-nowrap text-[#141414]! cursor-pointer hover:brightness-105 [line-height:normal]">Build your guide →</Link> : null}
             <AddTipButton onOpen={() => setTipOpen(true)} />
           </div>
         </div>
