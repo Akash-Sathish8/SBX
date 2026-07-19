@@ -12,6 +12,7 @@ const isSlug = (s: any) => typeof s === 'string' && /^[a-z0-9:_-]{1,40}$/i.test(
 function publicTip(t: Tip, uid?: string, myVotes?: Record<string, number>) {
   return {
     id: t.id, scope: t.scope, targetId: t.targetId, section: t.section,
+    title: t.title ?? null, // null on legacy tips that predate the field
     author: t.author, avatar: t.avatar ?? null, body: t.body, createdAt: t.createdAt,
     up: t.up, down: t.down, myVote: myVotes?.[t.id] ?? 0,
     mine: !!uid && t.userId === uid,
@@ -54,11 +55,14 @@ export const Route = createFileRoute('/api/tips')({
         const scope = String(body?.scope ?? '')
         const targetId = String(body?.targetId ?? '')
         const section = String(body?.section ?? '')
+        // Single-line headline: collapse any whitespace (incl. pasted newlines).
+        const title = String(body?.title ?? '').replace(/\s+/g, ' ').trim()
         const text = String(body?.body ?? '').trim()
         if (!SCOPES.has(scope) || !targetId || !isSlug(section)) return Response.json({ ok: false, error: 'Bad request.' }, { status: 400, headers: noStore })
+        if (title.length < 1 || title.length > 60) return Response.json({ ok: false, error: 'Title must be 1–60 characters.' }, { status: 400, headers: noStore })
         if (text.length < 1 || text.length > 500) return Response.json({ ok: false, error: 'Tip must be 1–500 characters.' }, { status: 400, headers: noStore })
         const author = (user.email.split('@')[0] || 'fan').slice(0, 40)
-        await dbAddTip(user.id, author, scope, targetId, section, text)
+        await dbAddTip(user.id, author, scope, targetId, section, title, text)
         const data = await listForTarget(request, scope, targetId, user.id)
         return Response.json({ ok: true, data }, { headers: noStore })
       },

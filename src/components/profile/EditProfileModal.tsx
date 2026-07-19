@@ -111,7 +111,10 @@ export function EditProfileModal({ data, venues, onClose, onSaved }: {
       <DialogContent
         showCloseButton={false}
         overlayClassName="z-[50] bg-black/55"
-        className="top-[34px] z-[50] flex max-h-[calc(100dvh-68px)] w-[calc(100%-32px)] max-w-[520px] translate-y-0 flex-col gap-0 overflow-hidden rounded-[10px] border-[3px] border-[#111] bg-white p-0 shadow-[8px_8px_0_#000] sm:max-w-[520px]"
+        // Phones: a bottom sheet (AuthModal pattern) — keeps this modal's pinned
+        // header + scroll body + pinned save footer, which a vaul drawer's
+        // drag-to-dismiss would fight.
+        className="top-[34px] z-[50] flex max-h-[calc(100dvh-68px)] w-[calc(100%-32px)] max-w-[520px] translate-y-0 flex-col gap-0 overflow-hidden rounded-[10px] border-[3px] border-[#111] bg-white p-0 shadow-[8px_8px_0_#000] sm:max-w-[520px] max-md:top-auto max-md:bottom-0 max-md:max-h-[94dvh] max-md:w-full max-md:max-w-none max-md:rounded-[18px] max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0"
       >
         <div className="flex shrink-0 items-center justify-between border-b-[3px] border-[#111] px-[20px] py-[16px]">
           <DialogTitle className="font-display text-[20px] uppercase tracking-[1px] text-[#222]">Edit profile</DialogTitle>
@@ -187,7 +190,7 @@ export function EditProfileModal({ data, venues, onClose, onSaved }: {
           {err ? <div className="text-[13px] font-bold text-[#c0392b]">{err}</div> : null}
         </div>
 
-        <div className="flex shrink-0 justify-end gap-[10px] border-t-[3px] border-[#111] px-[20px] py-[16px]">
+        <div className="flex shrink-0 justify-end gap-[10px] border-t-[3px] border-[#111] px-[20px] py-[16px] max-md:pb-[max(16px,env(safe-area-inset-bottom))]">
           <Button variant="brand" className={notchButton({ size: 'mini', tone: 'ghost' })} onClick={onClose}>Cancel</Button>
           <Button variant="brand" className={notchButton()} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save profile'}</Button>
         </div>

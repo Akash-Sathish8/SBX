@@ -40,7 +40,7 @@ function PublicProfilePage() {
         setData({
           username: p.username, displayName: p.displayName, bio: p.bio, avatar: p.avatar, favorites: p.favorites ?? [],
           createdAt: p.createdAt, rankings: p.rankings ?? [], reviews: p.reviews ?? [],
-          followers: p.followers ?? 0, following: p.following ?? 0,
+          followers: p.followers ?? 0, following: p.following ?? 0, stadiums: p.stadiums,
         })
         setMine(!!p.mine)
         setIsFollowing(!!p.isFollowing)

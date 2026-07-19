@@ -149,6 +149,9 @@ export const user = sqliteTable('users', {
   // App-only profile columns (Better Auth never touches these).
   bio: text('bio'),
   favorites: text('favorites'), // JSON array of up to 4 favorite venue ids
+  // Stadium-checklist alert opt-in: "email me when there's a game at a stadium
+  // I'm missing". Consent only — no sender is wired yet (future ping loop).
+  alertsOptIn: integer('alerts_opt_in', { mode: 'boolean' }).notNull().default(false),
 }, (t) => ({
   emailUniq: uniqueIndex('idx_users_email').on(t.email),
   // Case-insensitive uniqueness backstop ("CoolGuy" vs "coolguy"). NULLs stay
@@ -213,6 +216,7 @@ export const userRankings = sqliteTable('user_rankings', {
   homeLogo: text('home_logo'),
   date: text('date').notNull(),
   venue: text('venue').notNull(),
+  venueId: text('venue_id'), // the game's venue id — fan scores aggregate by this (name is the legacy fallback)
   city: text('city'),
   fans: real('fans').notNull(),
   food: real('food').notNull(),
@@ -225,6 +229,8 @@ export const userRankings = sqliteTable('user_rankings', {
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.gameId] }),
   byUser: index('idx_user_rankings_user').on(t.userId),
+  byVenueId: index('idx_user_rankings_venue_id').on(t.venueId),
+  byVenue: index('idx_user_rankings_venue').on(t.venue),
 }))
 
 export const tips = sqliteTable('tips', {
@@ -232,6 +238,7 @@ export const tips = sqliteTable('tips', {
   scope: text('scope').notNull(), // 'venue' | 'event'
   targetId: text('target_id').notNull(), // venue id, or 'league:gameId'
   section: text('section').notNull(),
+  title: text('title'), // short headline ("7 train to the stadium") — NULLABLE: legacy tips predate it; the API requires it for new tips
   userId: text('user_id').notNull().references(() => user.id),
   author: text('author').notNull(),
   body: text('body').notNull(),
@@ -294,6 +301,38 @@ export const assistantUsage = sqliteTable('assistant_usage', {
   count: integer('count').notNull().default(0),
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.bucket] }),
+}))
+
+// Stadium checklist — MANUAL "I've been here" marks only. Diary-derived visits
+// (stadiums the user logged games at) are computed at read time from
+// user_rankings and never duplicated here, so un-logging a game un-checks its
+// stadium automatically. Visits are league-agnostic by design: checking MSG
+// marks it for both the NBA and NHL lists.
+export const venueVisits = sqliteTable('venue_visits', {
+  userId: text('user_id').notNull().references(() => user.id),
+  venueId: text('venue_id').notNull(),
+  ts: integer('ts').notNull(), // ms — merge tie-break, mirrors user_rankings.ts
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.venueId] }),
+  byUser: index('idx_venue_visits_user').on(t.userId),
+}))
+
+// Saved venue guides ("plans") — PRIVATE to their owner; the public-profile API
+// never selects them. Multiple named guides per venue are allowed (no unique
+// constraint on user+venue). `items` is a JSON array of
+// {id, section, text, sourceId?, by?} — schema-less in the DB, so the API's
+// sanitizer is the only write gate and reads must parse defensively.
+export const venuePlans = sqliteTable('venue_plans', {
+  id: text('id').primaryKey(), // crypto.randomUUID()
+  userId: text('user_id').notNull().references(() => user.id),
+  venueId: text('venue_id').notNull(),
+  name: text('name').notNull(), // 1-60, trimmed
+  items: text('items').notNull(), // JSON: Array<{id, section, text, sourceId?, by?}>
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+}, (t) => ({
+  byUser: index('idx_venue_plans_user').on(t.userId),
 }))
 
 export const follows = sqliteTable('follows', {

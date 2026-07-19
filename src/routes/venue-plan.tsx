@@ -7,18 +7,28 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { SearchIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { getJSON } from '../lib/dataCache'
 import { cardImg } from '../lib/img'
 import { VenueShareCard, type VenuePlanCard } from '../components/VenueShareCard'
 import { ShareCardModal } from '../components/ShareCardModal'
 import type { Venue } from '../lib/espn'
 import { PageCssGuard } from '../components/PageCssGuard'
+import { useAuth } from '../components/auth/AuthProvider'
 import shareCss from '../pages/share.css?url'
 
 export const Route = createFileRoute('/venue-plan')({
   // Coerce to string: TanStack parses a numeric ?id=209 into a number, which a
-  // string check would drop (same gotcha venue.tsx documents).
-  validateSearch: (s: Record<string, unknown>) => ({ id: s.id != null ? String(s.id) : '' }),
+  // string check would drop (same gotcha venue.tsx documents). `plan` deep-links
+  // a SAVED guide (profile → Open) — conditional key so plain venue links stay
+  // type-valid without it.
+  validateSearch: (s: Record<string, unknown>) => {
+    const out: { id: string; plan?: string } = { id: s.id != null ? String(s.id) : '' }
+    if (s.plan != null && s.plan !== '') out.plan = String(s.plan)
+    return out
+  },
   head: () => ({
     links: [
       // 'build agenda venue-plan': must match agenda.tsx's tag — TanStack dedupes
@@ -54,10 +64,12 @@ const MAXLEN = 120
 const clip = (s: string) => { const t = s.trim().replace(/\s+/g, ' '); return t.length > MAXLEN ? t.slice(0, MAXLEN - 1).trimEnd() + '…' : t }
 
 // A tappable suggestion: an expert note ('note:<id>') or a fan tip ('tip:<id>').
-type Suggestion = { id: string; text: string; by: string; expert: boolean; net: number }
+// Titled tips surface their short headline on the chip; the full body stays in
+// the tooltip. Votes ride along so fans can see how trusted a tip is.
+type Suggestion = { id: string; text: string; title?: string; by: string; expert: boolean; up: number; down: number }
 
 function VenuePlanPage() {
-  const { id } = Route.useSearch()
+  const { id, plan } = Route.useSearch()
   const navigate = useNavigate()
   const [venues, setVenues] = useState<Venue[] | null>(null)
 
@@ -73,10 +85,15 @@ function VenuePlanPage() {
       <main className="min-h-dvh bg-[#f4f4f1] text-[#161616] mx-auto pt-[18px] px-[clamp(18px,4vw,72px)] pb-[64px]">
         <header className="flex items-center justify-between gap-[14px] mb-[20px]">
           <Link to="/" className="flex items-center gap-[12px] font-display uppercase text-[19px] leading-[1.04] tracking-[.5px] text-[#111]" aria-label="Snapback home" style={{ textDecoration: 'none', color: 'inherit' }}><img className="w-[44px] h-[44px] rounded-[9px] shadow-[3px_3px_0_#111]" src="/img/logo.png" alt="" /><span>Snapback<br />Venue plan</span></Link>
-          {v ? <button className="bg-none border-0 font-extrabold uppercase tracking-[.5px] text-[12.5px] text-[#111] cursor-pointer px-[2px] py-[6px]" onClick={() => navigate({ to: '/venue-plan', search: { id: '' } })}>← Change venue</button> : null}
+          {v ? (
+            <div className="flex items-center gap-[14px]">
+              <Link to="/venue" search={{ id: v.id }} className="font-extrabold uppercase tracking-[.5px] text-[12.5px] text-[#111] px-[2px] py-[6px]" style={{ textDecoration: 'none' }}>← Back to {v.name}</Link>
+              <button className="bg-none border-0 font-extrabold uppercase tracking-[.5px] text-[12.5px] text-[#111] cursor-pointer px-[2px] py-[6px]" onClick={() => navigate({ to: '/venue-plan', search: { id: '' } })}>Change venue</button>
+            </div>
+          ) : null}
         </header>
         {!venues ? <div className="py-[70px] text-center text-[#8a8a8a] font-bold">Loading…</div>
-          : v ? <Editor key={v.id} v={v} />
+          : v ? <Editor key={v.id} v={v} planId={plan} />
             : <Picker venues={venues} onPick={(vid) => navigate({ to: '/venue-plan', search: { id: vid } })} />}
       </main>
     </>
@@ -108,7 +125,8 @@ function Picker({ venues, onPick }: { venues: Venue[]; onPick: (id: string) => v
   )
 }
 
-function Editor({ v }: { v: Venue }) {
+function Editor({ v, planId }: { v: Venue; planId?: string }) {
+  const { user, openAuth } = useAuth()
   const loadSaved = (): PlanState => {
     try {
       const s = localStorage.getItem(saveKey(v.id))
@@ -128,10 +146,42 @@ function Editor({ v }: { v: Venue }) {
   // null = idle; when set, ShareCardModal renders the card offscreen and drives
   // the native sheet / copy / download — same flow as the rankings share.
   const [sharing, setSharing] = useState(false)
+  // The saved guide this editor is working on (set by ?plan= hydration or a
+  // successful save) — makes the save dialog offer "Save changes" vs "Save as new".
+  const [savedPlan, setSavedPlan] = useState<{ id: string; name: string } | null>(null)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [saveName, setSaveName] = useState('')
+  const [saveBusy, setSaveBusy] = useState(false)
+  const [saveErr, setSaveErr] = useState<string | null>(null)
+  const [saveDone, setSaveDone] = useState(false)
 
   useEffect(() => {
     try { localStorage.setItem(saveKey(v.id), JSON.stringify(items)) } catch { /* ignore */ }
   }, [items, v.id])
+
+  // Opened from the profile (?plan=): hydrate from the saved guide. Owner-scoped
+  // on the server, and the session cookie rides the fetch — deliberately NOT
+  // gated on client `user` state (avoids the auth-hydration race). Any failure
+  // (signed out, foreign/deleted id, venue mismatch) keeps the local draft.
+  useEffect(() => {
+    if (!planId) return
+    let alive = true
+    fetch('/api/venue-plans?id=' + encodeURIComponent(planId))
+      .then((r) => r.json())
+      .then((j) => {
+        if (!alive || !j?.ok || !j.data || j.data.venueId !== v.id || !Array.isArray(j.data.items)) return
+        const grouped = blank()
+        for (const it of j.data.items) {
+          if (it && typeof it.id === 'string' && typeof it.text === 'string' && typeof it.section === 'string' && it.section in grouped) {
+            grouped[it.section as SectionKey].push({ id: it.id, text: it.text, ...(it.sourceId ? { sourceId: it.sourceId } : {}), ...(it.by ? { by: it.by } : {}) })
+          }
+        }
+        setItems(grouped)
+        setSavedPlan({ id: String(j.data.id), name: String(j.data.name) })
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [planId, v.id])
 
   // Quick-picks: this venue's expert notes + fan tips, grouped by tip section.
   // Raw fetch, not getJSON — tips are no-store and vote counts move (same call
@@ -147,10 +197,10 @@ function Editor({ v }: { v: Venue }) {
     ]).then(([notes, tips]) => {
       if (!alive) return
       const bySec: Record<string, Suggestion[]> = {}
-      for (const n of notes) (bySec[n.section] ||= []).push({ id: 'note:' + n.id, text: n.body, by: 'Snapback', expert: true, net: 0 })
+      for (const n of notes) (bySec[n.section] ||= []).push({ id: 'note:' + n.id, text: n.body, by: 'Snapback', expert: true, up: 0, down: 0 })
       const ranked = [...tips].sort((a, b) =>
         (Number(!!b.verified) - Number(!!a.verified)) || ((b.up - b.down) - (a.up - a.down)) || String(b.createdAt).localeCompare(String(a.createdAt)))
-      for (const t of ranked) (bySec[t.section] ||= []).push({ id: 'tip:' + t.id, text: t.body, by: '@' + t.author, expert: false, net: t.up - t.down })
+      for (const t of ranked) (bySec[t.section] ||= []).push({ id: 'tip:' + t.id, text: t.body, title: t.title || undefined, by: '@' + t.author, expert: false, up: t.up, down: t.down })
       for (const k of Object.keys(bySec)) bySec[k] = bySec[k].slice(0, 4)
       setPicks(bySec)
     })
@@ -161,11 +211,12 @@ function Editor({ v }: { v: Venue }) {
   const editItem = (k: SectionKey, itemId: string, text: string) => setItems((p) => ({ ...p, [k]: p[k].map((x) => (x.id === itemId ? { ...x, text } : x)) }))
   // Tap = toggle: a chip whose item is already on the plan removes it (dedup);
   // otherwise it lands as a normal editable item that remembers its source.
+  // Titled tips land as their short headline — the whole point of tip titles.
   const toggleSuggestion = (k: SectionKey, s: Suggestion) => setItems((p) => {
     const list = p[k]
     return list.some((x) => x.sourceId === s.id)
       ? { ...p, [k]: list.filter((x) => x.sourceId !== s.id) }
-      : { ...p, [k]: [...list, { id: crypto.randomUUID(), text: clip(s.text), sourceId: s.id, by: s.by }] }
+      : { ...p, [k]: [...list, { id: crypto.randomUUID(), text: clip(s.title ?? s.text), sourceId: s.id, by: s.by }] }
   })
   const commitDraft = (k: SectionKey) => {
     const t = clip(drafts[k])
@@ -180,6 +231,39 @@ function Editor({ v }: { v: Venue }) {
     steps: SECTIONS.flatMap((s) => items[s.key].map((it) => ({ label: s.card, name: it.text, by: it.by ? 'via ' + it.by : undefined }))),
   }
   const anyFilled = plan.steps.length > 0
+
+  // The API's flat item shape: section key travels with each item so the guide
+  // can regroup on load.
+  const flatItems = () => SECTIONS.flatMap((s) =>
+    items[s.key].map((it) => ({ id: it.id, section: s.key, text: it.text, ...(it.sourceId ? { sourceId: it.sourceId } : {}), ...(it.by ? { by: it.by } : {}) })))
+
+  const openSaveDialog = () => {
+    setSaveName(savedPlan?.name ?? 'My ' + v.name + ' guide')
+    setSaveErr(null); setSaveDone(false); setSaveOpen(true)
+  }
+  // mode 'update' PUTs over the loaded guide; 'new' POSTs a fresh one (also the
+  // first-save path). Success repoints savedPlan but never rewrites the URL.
+  const savePlan = async (mode: 'new' | 'update') => {
+    const name = saveName.replace(/\s+/g, ' ').trim()
+    if (!name || saveBusy) return
+    setSaveBusy(true); setSaveErr(null)
+    try {
+      const r = await fetch('/api/venue-plans', {
+        method: mode === 'update' ? 'PUT' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(mode === 'update'
+          ? { id: savedPlan!.id, name, items: flatItems() }
+          : { venueId: v.id, name, items: flatItems() }),
+      })
+      const j = await r.json().catch(() => ({}))
+      if (r.ok && j?.ok && j.data?.id) { setSavedPlan({ id: String(j.data.id), name: String(j.data.name) }); setSaveDone(true) }
+      else setSaveErr(j?.error || 'Could not save your guide.')
+    } catch {
+      setSaveErr('Network error. Try again.')
+    } finally {
+      setSaveBusy(false)
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 gap-[24px] min-[900px]:grid-cols-[1fr_400px] min-[900px]:items-start">
@@ -218,8 +302,8 @@ function Editor({ v }: { v: Venue }) {
                       return (
                         <button key={sg.id} className={'inline-flex items-center gap-[8px] max-w-full text-left font-[inherit] text-[12.5px] font-semibold leading-[1.3] text-[#333] border rounded-[18px] px-[12px] py-[6px] cursor-pointer transition-[border-color,background] duration-[.12s] hover:border-[#caa600] ' + (on ? 'bg-[#fff3b0] border-[#ecd96b]' : 'bg-white border-[#e2e0d6]')} title={sg.text} onClick={() => toggleSuggestion(s.key, sg)}>
                           <span className="flex-none font-extrabold text-[#111]">{on ? '✓' : '+'}</span>
-                          <span className="overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">{sg.text}</span>
-                          <span className="flex-none text-[#9a7e00] font-extrabold text-[10.5px] uppercase tracking-[.3px] whitespace-nowrap">{sg.by}{!sg.expert && sg.net > 0 ? ' · ▲' + sg.net : ''}</span>
+                          <span className="overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">{sg.title ?? sg.text}</span>
+                          <span className="flex-none text-[#9a7e00] font-extrabold text-[10.5px] uppercase tracking-[.3px] whitespace-nowrap">{sg.by}{!sg.expert ? ' · ▲' + sg.up + (sg.down > 0 ? ' ▼' + sg.down : '') : ''}</span>
                         </button>
                       )
                     })}
@@ -232,19 +316,71 @@ function Editor({ v }: { v: Venue }) {
         <div className="text-[12px] text-[#9a9a9a] font-semibold mt-[4px]">Saved automatically on this device.</div>
       </div>
 
+      {/* Phones: Save/Share jump ABOVE the tabs + scaled preview (order-first)
+          so the primary actions sit right under the editor instead of below a
+          tall preview card; ≥900px the sticky preview column is unchanged. */}
       <div className="sticky top-[16px] flex flex-col items-center max-[900px]:static">
-        <div className="bld-tabs mb-[12px]">
+        <div className="bld-tabs mb-[12px] max-md:order-2">
           <button className={'bld-tab' + (fmt === 'story' ? ' on' : '')} onClick={() => setFmt('story')}>Story · 9:16</button>
           <button className={'bld-tab' + (fmt === 'square' ? ' on' : '')} onClick={() => setFmt('square')}>Square · 1:1</button>
         </div>
-        <div className="sb-pvbox">
+        <div className="sb-pvbox max-md:order-3">
           <div className="sb-pvcap">{fmt === 'story' ? 'Story · 9:16' : 'Square · 1:1'}</div>
           <div className={fmt === 'story' ? 'sb-scale-story' : 'sb-scale-square'}><VenueShareCard plan={plan} format={fmt} /></div>
         </div>
-        <div className="flex gap-[12px] mt-[16px] justify-center">
+        <div className="flex gap-[12px] mt-[16px] justify-center max-md:order-1 max-md:mt-0 max-md:mb-[16px] max-md:w-full max-md:grid max-md:grid-cols-2">
+          <button className="sb-btn disabled:opacity-[.45] disabled:cursor-not-allowed" disabled={!anyFilled} onClick={() => (user ? openSaveDialog() : openAuth('signin'))}>{user ? 'Save to profile' : 'Sign in to save'}</button>
           <button className="sb-btn dark disabled:opacity-[.45] disabled:cursor-not-allowed" disabled={!anyFilled} onClick={() => setSharing(true)}>Share</button>
         </div>
       </div>
+
+      <Dialog open={saveOpen} onOpenChange={(o) => { if (!saveBusy) setSaveOpen(o) }}>
+        <DialogContent className="max-w-[420px] border-2 border-ink bg-white font-sans">
+          {saveDone ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-display text-[22px] tracking-[.5px] uppercase text-ink">Saved ✓</DialogTitle>
+                <DialogDescription className="text-[13.5px] font-semibold text-[#666]">
+                  "{savedPlan?.name}" is on your profile.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" className="h-auto cursor-pointer px-2.5 py-2 font-sans text-[12.5px] font-bold text-[#888] hover:bg-transparent hover:text-[#141414]" onClick={() => setSaveOpen(false)}>Close</Button>
+                <Button asChild variant="brand" className="h-auto cursor-pointer rounded-[8px] px-4 py-[9px] font-sans text-[12.5px] tracking-[.4px] text-[#111]">
+                  <Link to="/profile">View in your profile →</Link>
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-display text-[22px] tracking-[.5px] uppercase text-ink">{savedPlan ? 'Save your guide' : 'Save to your profile'}</DialogTitle>
+                <DialogDescription className="text-[13.5px] font-semibold text-[#666]">
+                  {savedPlan ? `Update "${savedPlan.name}" or save this as a new guide.` : 'Name this guide — you can keep several per venue.'}
+                </DialogDescription>
+              </DialogHeader>
+              <Input
+                className="h-auto rounded-[8px] border-2 border-[#141414] bg-white px-[11px] py-[9px] font-sans text-[13.5px] font-bold text-[#141414] shadow-none [line-height:normal] focus-visible:border-[#caa800] focus-visible:ring-0 md:text-[13.5px]"
+                maxLength={60} autoFocus aria-label="Guide name"
+                value={saveName} onChange={(e) => setSaveName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') savePlan(savedPlan ? 'update' : 'new') }}
+              />
+              {saveErr ? <div className="text-[12px] font-bold text-[#c0392b]">{saveErr}</div> : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="ghost" className="h-auto cursor-pointer px-2.5 py-2 font-sans text-[12.5px] font-bold text-[#888] hover:bg-transparent hover:text-[#141414]" disabled={saveBusy} onClick={() => setSaveOpen(false)}>Cancel</Button>
+                {savedPlan ? (
+                  <Button variant="outline" className="h-auto cursor-pointer rounded-[8px] border-2 border-ink px-4 py-[9px] font-sans text-[12.5px] font-bold tracking-[.4px] text-ink" disabled={saveBusy || !saveName.trim()} onClick={() => savePlan('new')}>
+                    Save as new
+                  </Button>
+                ) : null}
+                <Button variant="brand" className="h-auto cursor-pointer rounded-[8px] px-4 py-[9px] font-sans text-[12.5px] tracking-[.4px] text-[#111]" disabled={saveBusy || !saveName.trim()} onClick={() => savePlan(savedPlan ? 'update' : 'new')}>
+                  {saveBusy ? 'Saving…' : savedPlan ? 'Save changes' : 'Save'}
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {sharing ? (
         <ShareCardModal

@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { FIELD_PHOTOS, type FieldPhoto } from '../lib/fieldPhotos'
+import { FIELD_PHOTOS, photosForAuthor, type FieldPhoto } from '../lib/fieldPhotos'
 import { PhotoLightbox } from './PhotoLightbox'
 import { useAuth } from './auth/AuthProvider'
 import { ReviewShareCard } from './ReviewShareCard'
@@ -54,7 +54,7 @@ const RATING_PILLARS: { key: keyof VenueRatings; label: string }[] = [
   { key: 'fans', label: 'Fans' },
   { key: 'food', label: 'Food' },
   { key: 'unique', label: 'Unique' },
-  { key: 'stadium', label: 'Stadium' },
+  { key: 'stadium', label: 'Gameday' },
 ]
 const fmtPillar = (n: number) => (Math.round(n * 10) / 10).toString()
 
@@ -67,16 +67,15 @@ const voteBtnCls = (on: boolean, dir: 'up' | 'down') => cn(
   on && dir === 'down' && 'bg-[rgba(226,72,61,.14)] text-danger hover:bg-[rgba(226,72,61,.14)] hover:text-danger',
 )
 
-// Photo tiles: fixed 118x88 thumbs on the horizontal strip; full-width 108px
-// cells inside the 2-up category gallery.
-const photoTileCls = (inGallery: boolean) => cn(
-  'group relative flex-none cursor-pointer overflow-hidden rounded-[8px] border-2 border-[#141414] bg-[#eee] p-0',
-  inGallery ? 'h-[108px] w-full' : 'h-[88px] w-[118px]',
-)
-const moreTileCls = (inGallery: boolean) => cn(
-  'flex flex-none cursor-pointer flex-col items-center justify-center gap-[2px] rounded-[8px] border-2 border-[#141414] bg-[#141414] text-brand hover:bg-black',
-  inGallery ? 'h-[108px] w-full' : 'h-[88px] w-[118px]',
-)
+// Photo tiles, images-first sizing (Jack: photos lead, text supports): the
+// review strip opens with a full-width 16:9 hero shot, then large 4:3 cells;
+// the category gallery uses the same 4:3 cells on a wider track.
+const heroTileCls =
+  'group relative block w-full cursor-pointer overflow-hidden rounded-[8px] border-2 border-[#141414] bg-[#eee] p-0 aspect-[16/9] max-h-[300px]'
+const cellTileCls =
+  'group relative cursor-pointer overflow-hidden rounded-[8px] border-2 border-[#141414] bg-[#eee] p-0 aspect-[4/3] w-full'
+const moreTileCls =
+  'flex cursor-pointer flex-col items-center justify-center gap-[2px] rounded-[8px] border-2 border-[#141414] bg-[#141414] text-brand hover:bg-black aspect-[4/3] w-full'
 
 export function Reviews({
   scope, targetId, gameId, defaultRating, startOpen = false, venueRatings, venueName, venueCity,
@@ -102,8 +101,7 @@ export function Reviews({
   // Pending share hands the card to ShareCardModal (native sheet / copy /
   // download on the pre-rendered PNG).
   const [shareRv, setShareRv] = useState<Review | null>(null)
-  const photosFor = (author: string): FieldPhoto[] | null =>
-    (scope === 'venue' && FIELD_PHOTOS[targetId]?.[author.toLowerCase()]) || null
+  const photosFor = (author: string): FieldPhoto[] | null => photosForAuthor(scope, targetId, author)
 
   const photoImg = (p: FieldPhoto) => (
     // h-full needs `!`: the unlayered global `img { height: auto }` in
@@ -114,24 +112,38 @@ export function Reviews({
     <span className="absolute bottom-[5px] left-[5px] rounded-[3px] border-[1.5px] border-[#141414] bg-brand px-1.5 py-[2px] font-sans text-[8.5px] font-extrabold tracking-[.5px] whitespace-nowrap text-[#141414] uppercase">{p.area}</span>
   )
 
-  // The scrolling thumbnail strip (first 4 + "+N"). Shared by reviews that have
-  // photos AND photo-only field reports (an author with photos but no review).
+  // The review photo block: hero shot first (full card width), then up to
+  // three 4:3 cells — the last cell becomes "+N" when more exist. Lightbox
+  // indexes stay flat across the whole set, so "+N" opens exactly where the
+  // visible tiles stop. Shared by reviews with photos AND photo-only field
+  // reports (an author with photos but no review).
   const strip = (author: string) => {
     const photos = photosFor(author)
     if (!photos?.length) return null
     const openAt = (index: number) => setLbx({ photos, index, credit: author })
+    const [first, ...rest] = photos
+    // With >4 total, the 3rd cell is the "+N" tile — so show 2 photo cells.
+    const cells = photos.length > 4 ? rest.slice(0, 2) : rest.slice(0, 3)
     return (
-      <div className="mt-[11px] flex gap-2 overflow-x-auto pb-[3px] [scrollbar-color:#cdcdcd_transparent] [scrollbar-width:thin]">
-        {photos.slice(0, 4).map((p, i) => (
-          <button key={p.src} type="button" className={photoTileCls(false)} onClick={() => openAt(i)} aria-label={'View photo: ' + p.area}>
-            {photoImg(p)}
-            {photoTag(p)}
-          </button>
-        ))}
-        {photos.length > 4 ? (
-          <button type="button" className={moreTileCls(false)} onClick={() => openAt(4)}>
-            <b className="font-display text-[20px] font-normal">+{photos.length - 4}</b><span className="font-sans text-[8.5px] font-extrabold tracking-[1.2px] uppercase">All photos</span>
-          </button>
+      <div className="mt-[11px]">
+        <button type="button" className={heroTileCls} onClick={() => openAt(0)} aria-label={'View photo: ' + first.area}>
+          {photoImg(first)}
+          {photoTag(first)}
+        </button>
+        {rest.length ? (
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {cells.map((p, i) => (
+              <button key={p.src} type="button" className={cellTileCls} onClick={() => openAt(i + 1)} aria-label={'View photo: ' + p.area}>
+                {photoImg(p)}
+                {photoTag(p)}
+              </button>
+            ))}
+            {photos.length > 4 ? (
+              <button type="button" className={moreTileCls} onClick={() => openAt(cells.length + 1)}>
+                <b className="font-display text-[20px] font-normal">+{photos.length - 1 - cells.length}</b><span className="font-sans text-[8.5px] font-extrabold tracking-[1.2px] uppercase">All photos</span>
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
     )
@@ -140,7 +152,7 @@ export function Reviews({
   // Photo-only field reports render grouped by category (manifest order), each
   // group capped at CAT_MAX thumbs + a "+N" tile that opens the lightbox at
   // that category's first hidden photo. Lightbox indexes span the whole set.
-  const CAT_MAX = 4
+  const CAT_MAX = 8
   const gallery = (author: string) => {
     const photos = photosFor(author)
     if (!photos?.length) return null
@@ -156,15 +168,15 @@ export function Reviews({
         {groups.map((g) => (
           <div key={g.name} className="mt-[13px]">
             <div className="mb-2 flex items-baseline gap-[7px] border-b-2 border-[#141414] pb-[5px] font-display text-[14px] tracking-[.8px] text-[#141414] uppercase">{g.name} <i className="font-sans text-[11px] font-extrabold text-[#9a9a8e] not-italic">{g.items.length}</i></div>
-            <div className="grid grid-cols-2 gap-[7px]">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2 max-[560px]:grid-cols-2">
               {g.items.slice(0, CAT_MAX).map(({ p, flat }) => (
-                <button key={p.src} type="button" className={photoTileCls(true)} onClick={() => openAt(flat)} aria-label={'View photo: ' + p.area}>
+                <button key={p.src} type="button" className={cellTileCls} onClick={() => openAt(flat)} aria-label={'View photo: ' + p.area}>
                   {photoImg(p)}
                   {photoTag(p)}
                 </button>
               ))}
               {g.items.length > CAT_MAX ? (
-                <button type="button" className={moreTileCls(true)} onClick={() => openAt(g.items[CAT_MAX].flat)}>
+                <button type="button" className={moreTileCls} onClick={() => openAt(g.items[CAT_MAX].flat)}>
                   <b className="font-display text-[20px] font-normal">+{g.items.length - CAT_MAX}</b><span className="font-sans text-[8.5px] font-extrabold tracking-[1.2px] uppercase">{g.name}</span>
                 </button>
               ) : null}
@@ -317,9 +329,9 @@ export function Reviews({
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-[15px] pt-3 pb-3.5 max-[980px]:max-h-[440px] max-[980px]:flex-initial">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-start gap-3 px-[15px] pt-3 pb-3.5">
         {photoOnlyAuthors.map((author) => (
-          <div key={'photos:' + author} className="relative rounded-[9px] border-[1.5px] border-[#ecece4] bg-[#faf9f5] py-2.5 pr-[26px] pl-3">
+          <div key={'photos:' + author} className="relative col-span-full rounded-[9px] border-[1.5px] border-[#ecece4] bg-[#faf9f5] py-2.5 pr-3 pl-3">
             <div className="mb-1 flex flex-wrap items-baseline gap-2">
               <span className="text-[12px] font-extrabold tracking-[.3px] text-[#141414] uppercase">{author}</span>
               <span className="ml-auto text-[11px] font-semibold text-[#9a9a9a]">📸 {photosFor(author)?.length} photos · field report</span>

@@ -1,14 +1,21 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { MyRank } from '../../lib/myRankings'
-import { SPORTS } from '../../lib/sports'
+import { SPORTS, RANKABLE_LEAGUES, type League } from '../../lib/sports'
 import { diaryDate } from './types'
 import type { VenueIndex } from './useVenues'
-import { BallotShareCard } from '../BallotShareCard'
+import { BallotShareCard, type BallotCardRow } from '../BallotShareCard'
 import { ShareCardModal } from '../ShareCardModal'
-import { block, blockHead, blockH2, count, empty, editMini } from './ui'
+import { block, blockHead, blockH2, count, empty, editMini, notchButton } from './ui'
+
+// Sport filter chip — pill, brand-yellow when active (mirrors rank.tsx's chips
+// so the diary filter reads the same as the ballot page's).
+const sportChip = (on: boolean) => cn(
+  'h-auto cursor-pointer rounded-full border-2 border-[#111] bg-white px-[15px] py-[6px] font-sans text-[13px] font-bold uppercase tracking-[.4px] text-[#111] shadow-none hover:bg-white hover:text-[#111]',
+  on && 'bg-brand hover:bg-brand',
+)
 
 // Reverse-chronological diary of logged games (Letterboxd diary analog). Each row
 // = date attended + matchup + venue + the score you gave it. The venue links to
@@ -25,12 +32,54 @@ export function Diary({ rankings, venues, mine, handle }: { rankings: MyRank[]; 
   // download on the pre-rendered PNG).
   const [share, setShare] = useState<MyRank | null>(null)
 
+  // Sport filter chips: shown with rankings in >1 league, they filter BOTH the
+  // visible diary rows and the ballot export (a per-sport leaderboard, like
+  // /rank's). Reset if the active sport's last game disappears.
+  const [sport, setSport] = useState<'all' | League>('all')
+  const sportsPresent = useMemo(
+    () => RANKABLE_LEAGUES.filter((l) => rankings.some((r) => r.league === l)),
+    [rankings],
+  )
+  useEffect(() => {
+    if (sport !== 'all' && !sportsPresent.includes(sport)) setSport('all')
+  }, [sportsPresent, sport])
+  const shownRows = useMemo(() => (sport === 'all' ? rows : rows.filter((r) => r.league === sport)), [rows, sport])
+
+  // Whole-ballot export (own profile only). The CARD ranks by score — it's a
+  // ballot — while the visible diary stays by date. Title/filename mirror /rank.
+  const [ballot, setBallot] = useState<{ rows: BallotCardRow[]; total: number; title: string; filename: string } | null>(null)
+  const shareBallot = () => {
+    const list = [...(sport === 'all' ? rankings : rankings.filter((r) => r.league === sport))].sort((a, b) => b.score - a.score)
+    setBallot({
+      rows: list.map((r) => ({ away: r.away, home: r.home, awayLogo: r.awayLogo, homeLogo: r.homeLogo, venue: r.venue, league: SPORTS[r.league]?.label ?? '', date: r.date, score: r.score })),
+      total: list.length,
+      title: sport === 'all' ? 'My Gameday Ballot' : `My ${SPORTS[sport].label} Ballot`,
+      filename: sport === 'all' ? 'snapback-rankings.png' : `snapback-rankings-${sport}.png`,
+    })
+  }
+
   return (
     <section className={block}>
       <div className={blockHead}>
         <h2 className={blockH2}>Diary <span className={count}>{rows.length}</span></h2>
-        {mine ? <Button asChild variant="link" className={editMini}><Link to="/rank">+ Log a game</Link></Button> : null}
+        {mine ? (
+          <div className="flex flex-wrap items-center gap-[14px]">
+            {rows.length ? <Button variant="link" className={editMini} onClick={shareBallot}>↓ Share ballot</Button> : null}
+            {/* THE profile CTA — the brand notch button (same chrome as "Edit
+                profile"), not an editMini text link: logging games is the loop. */}
+            <Button asChild variant="brand" className={cn(notchButton(), 'uppercase')}><Link to="/rank">+ Log a game</Link></Button>
+          </div>
+        ) : null}
       </div>
+
+      {sportsPresent.length > 1 ? (
+        <div className="mb-[14px] flex flex-wrap gap-2">
+          <Button type="button" variant="outline" aria-pressed={sport === 'all'} onClick={() => setSport('all')} className={sportChip(sport === 'all')}>All <b className="ml-[5px] font-display text-[15px]">{rankings.length}</b></Button>
+          {sportsPresent.map((l) => (
+            <Button key={l} type="button" variant="outline" aria-pressed={sport === l} onClick={() => setSport(l)} className={sportChip(sport === l)}>{SPORTS[l].label} <b className="ml-[5px] font-display text-[15px]">{rankings.filter((r) => r.league === l).length}</b></Button>
+          ))}
+        </div>
+      ) : null}
 
       {rows.length === 0 ? (
         <div className={empty}>
@@ -38,7 +87,7 @@ export function Diary({ rankings, venues, mine, handle }: { rankings: MyRank[]; 
         </div>
       ) : (
         <div className="flex flex-col gap-[11px]">
-          {rows.map((r) => <DiaryRow key={r.gameId} r={r} venues={venues} mine={mine} onShare={() => setShare(r)} sharing={share?.gameId === r.gameId} />)}
+          {shownRows.map((r) => <DiaryRow key={r.gameId} r={r} venues={venues} mine={mine} onShare={() => setShare(r)} sharing={share?.gameId === r.gameId} />)}
         </div>
       )}
 
@@ -50,11 +99,22 @@ export function Diary({ rankings, venues, mine, handle }: { rankings: MyRank[]; 
           onClose={() => setShare(null)}
         >
           <BallotShareCard
-            rows={[{ away: share.away, home: share.home, venue: share.venue, league: SPORTS[share.league]?.label ?? '', date: share.date, score: share.score }]}
+            rows={[{ away: share.away, home: share.home, awayLogo: share.awayLogo, homeLogo: share.homeLogo, venue: share.venue, league: SPORTS[share.league]?.label ?? '', date: share.date, score: share.score }]}
             total={1}
             title="My Gameday Rating"
             handle={handle ?? null}
           />
+        </ShareCardModal>
+      ) : null}
+
+      {ballot ? (
+        <ShareCardModal
+          filename={ballot.filename}
+          title="Snapback"
+          text="My gameday rankings on Snapback"
+          onClose={() => setBallot(null)}
+        >
+          <BallotShareCard rows={ballot.rows} total={ballot.total} title={ballot.title} handle={handle ?? null} />
         </ShareCardModal>
       ) : null}
     </section>

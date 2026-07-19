@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { container } from '../lib/ui'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
 import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { Badge } from '@/components/ui/badge'
@@ -9,14 +9,19 @@ import { cn } from '@/lib/utils'
 import { getJSON, getJSONFresh, warmImage } from '../lib/dataCache'
 import { SPORTS } from '../lib/sports'
 import type { Venue, Game } from '../lib/espn'
+import { heroPhotoForVenue } from '../lib/fieldPhotos'
 import { WhatToKnow, AddTipButton } from '../components/WhatToKnow'
+import { VenueMap } from '../components/VenueMap'
+import { useLeagueRecords, fmtRecord } from '../components/TeamRecord'
+import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
+import { LeaveTipPrompt } from '../components/LeaveTipPrompt'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
 import { useAuth } from '../components/auth/AuthProvider'
 import { loadMyRankings } from '../lib/myRankings'
 import type { Experience } from '../lib/experiences'
 import { matchExperienceForVenue } from '../lib/experienceMatch'
-import { GamesThatWeekend, NearbyVenues } from '../components/NextHops'
+import { NearbyVenues } from '../components/NextHops'
 
 // The fan ranking for this venue: averaged across every signed-in fan who ranked
 // a game here (served by /api/venue-stats). `count` is 0 until anyone has.
@@ -26,13 +31,19 @@ export const Route = createFileRoute('/venue')({
   // Coerce to string: TanStack's default parser turns a numeric ?id=3687 into the
   // number 3687, which a `typeof === 'string'` check would drop (breaks direct
   // loads / shared links to venues whose ESPN id is all digits).
-  // `?tip=1` is the post-rank handoff from /rank: open the tip composer + scroll
-  // (`?review=1` is the older review handoff, kept working for old links).
-  // Kept optional so every existing `<Link to="/venue" search={{ id }}>` stays valid.
+  // `?logged=1` is the post-log handoff from EVERY log entry point: opens the
+  // "Leave a tip?" dialog, then gets stripped from the URL on close (replace) so
+  // refresh/back can't re-fire it. `?intel=1` just scrolls to the "What do I
+  // need to know?" section (tips + reviews) — nothing force-opened. `?tip=1` /
+  // `?review=1` additionally auto-open a composer (older handoffs, kept working for
+  // existing links). Kept optional so every plain `<Link to="/venue" search={{ id }}>`
+  // stays valid.
   validateSearch: (s: Record<string, unknown>) => {
-    const out: { id: string; review?: 1; tip?: 1 } = { id: s.id != null ? String(s.id) : '' }
+    const out: { id: string; review?: 1; tip?: 1; intel?: 1; logged?: 1 } = { id: s.id != null ? String(s.id) : '' }
     if (s.review === '1' || s.review === 1) out.review = 1
     if (s.tip === '1' || s.tip === 1) out.tip = 1
+    if (s.intel === '1' || s.intel === 1) out.intel = 1
+    if (s.logged === '1' || s.logged === 1) out.logged = 1
     return out
   },
   head: () => ({
@@ -66,10 +77,14 @@ const vscoreValCls = 'mt-[6px] font-display text-[34px] leading-none tracking-[.
 const vscoreSubCls = 'mt-[5px] text-[11px] font-semibold tracking-[.2px] text-[#9a9a92]'
 
 function VenuePage() {
-  const { id: rawId, review, tip } = Route.useSearch()
+  const { id: rawId, review, tip, intel, logged } = Route.useSearch()
   const id = (rawId || '').replace(/[^a-z0-9_-]/gi, '')
   const [venue, setVenue] = useState<Venue | null | undefined>(undefined) // undefined = loading
   const [games, setGames] = useState<Game[] | null>(null)
+  // This venue's game HISTORY (desc, all seasons) for the log picker — the
+  // unfiltered /api/games call below is a near-term "what's on" window and
+  // holds almost no past games.
+  const [past, setPast] = useState<Game[] | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -78,12 +93,17 @@ function VenuePage() {
     getJSON('/api/venues')
       .then((r: any) => {
         const v = (Array.isArray(r?.data) ? r.data : []).find((x: Venue) => x.id === id) ?? null
-        if (alive) { setVenue(v); if (v) { document.title = 'Snapback · ' + v.name; if (v.image) warmImage(v.image); v.teams.forEach((t: any) => t.logo && warmImage(t.logo)) } }
+        if (alive) { setVenue(v); if (v) { document.title = 'Snapback · ' + v.name; const hp = v.image || heroPhotoForVenue(v.id)?.src; if (hp) warmImage(hp); v.teams.forEach((t: any) => t.logo && warmImage(t.logo)) } }
       })
       .catch(() => { if (alive) setVenue(null) })
     getJSON('/api/games')
       .then((r: any) => { if (alive) setGames(Array.isArray(r?.data) ? r.data : []) })
       .catch(() => { if (alive) setGames([]) })
+    // limit 600 > five MLB seasons of home games (~490); most-recent-first, so
+    // a cap hit only ever drops the oldest.
+    getJSON('/api/games?venueId=' + encodeURIComponent(id) + '&limit=600')
+      .then((r: any) => { if (alive) setPast(Array.isArray(r?.data) ? r.data : []) })
+      .catch(() => { if (alive) setPast([]) })
     return () => { alive = false }
   }, [id])
 
@@ -104,12 +124,15 @@ function VenuePage() {
     if (!id) return <div className={loadwrap}>No venue selected. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
     if (venue === undefined) return <div className={loadwrap}>Loading venue…</div>
     if (venue === null) return <div className={loadwrap}>Couldn't load this venue. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
-    return <VenueContent v={venue} games={games} review={review === 1} tip={tip === 1} />
+    return <VenueContent v={venue} games={games} past={past} review={review === 1} tip={tip === 1} intel={intel === 1} logged={logged === 1} />
   }
 }
 
-function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | null; review: boolean; tip: boolean }) {
-  const { user } = useAuth()
+function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue; games: Game[] | null; past: Game[] | null; review: boolean; tip: boolean; intel: boolean; logged: boolean }) {
+  const { user, openAuth } = useAuth()
+  const navigate = useNavigate()
+  const router = useRouter()
+  const canGoBack = useCanGoBack()
   const forumRef = useRef<HTMLElement>(null)
   const [tipOpen, setTipOpen] = useState(false)
   // The fan's own pillar scores for THIS venue (matched by name — a ranked game
@@ -129,7 +152,7 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
     // Fan stats are LIVE (they change the moment a fan submits a score), so bypass
     // the session-forever getJSON memo — otherwise the Fan Score shows a stale value
     // after you rank a game until a full reload.
-    getJSONFresh('/api/venue-stats?venue=' + encodeURIComponent(v.name)).then((r: any) => { if (alive) setFan(r?.ok ? r.data : null) }).catch(() => { if (alive) setFan(null) })
+    getJSONFresh('/api/venue-stats?venueId=' + encodeURIComponent(v.id) + '&venue=' + encodeURIComponent(v.name)).then((r: any) => { if (alive) setFan(r?.ok ? r.data : null) }).catch(() => { if (alive) setFan(null) })
     return () => { alive = false }
   }, [v.name])
 
@@ -138,15 +161,52 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
   const snap = useMemo(() => (exps ? matchExperienceForVenue(v, exps) : null), [exps, v])
   const hasFan = !!fan && fan.count > 0
 
-  // Post-rank handoff (?tip=1 / ?review=1): land on the open form by scrolling
-  // the forum in. The tip composer only auto-opens for signed-in fans (posting
-  // is auth-gated); signed-out fans land at the forum's sign-in button.
+  // Post-rank handoff (?intel=1 / ?tip=1 / ?review=1): scroll the "What do I need
+  // to know?" forum into view. `?intel=1` stops there (just lands them on the tips
+  // + reviews section); `?tip=1` additionally auto-opens the tip composer below.
   useEffect(() => {
-    if ((review || tip) && forumRef.current) forumRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [review, tip])
+    if ((review || tip || intel) && forumRef.current) forumRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [review, tip, intel])
   useEffect(() => {
     if (tip && user) setTipOpen(true)
   }, [tip, user])
+
+  // `?logged=1` — the post-log handoff (LogGameButton / LogAtVenueButton /
+  // rank): open the "Leave a tip?" dialog. An effect on the flag, NOT a
+  // consume-once ref: logging from THIS venue's hero only changes the search
+  // param (the component stays mounted), and since every close path strips the
+  // flag below, the false→true transition re-arms for each new log.
+  const [tipPrompt, setTipPrompt] = useState(false)
+  const [fromLog, setFromLog] = useState(false) // composer opened via the dialog → its cancel reads "Skip"
+  useEffect(() => { if (logged) setTipPrompt(true) }, [logged])
+  // Strip ?logged from the URL (replace) so refresh/back can't re-fire the
+  // dialog. `extra` lets the signed-out accept hand off to the long-lived
+  // ?tip=1 link — its existing `tip && user` effect opens the composer the
+  // moment sign-in completes.
+  const stripLogged = (extra?: { tip: 1 }) =>
+    navigate({
+      to: '/venue',
+      search: (s: Record<string, unknown>) => {
+        const { logged: _logged, ...rest } = s
+        return { ...rest, ...extra } as any
+      },
+      replace: true,
+    })
+  // "Maybe later" returns them to the page they logged FROM (game page, /rank,
+  // or this venue pre-flag) — the handoff PUSHED onto history, so back is
+  // exactly that page. A direct load of a ?logged=1 link has no back entry:
+  // strip the flag and stay instead.
+  const dismissTipPrompt = () => {
+    setTipPrompt(false)
+    if (canGoBack) router.history.back()
+    else stripLogged()
+  }
+  const acceptTipPrompt = () => {
+    setTipPrompt(false)
+    forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (user) { setFromLog(true); setTipOpen(true); stripLogged() }
+    else { stripLogged({ tip: 1 }); openAuth('signin') }
+  }
 
   const tenantAbbrs = new Set(v.teams.map((t) => t.abbr))
   const here = useMemo(() => {
@@ -157,17 +217,24 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
   }, [games, v.name])
 
   const accent = (v.teams[0] as any)?.color
-  const hasPhoto = !!v.image
-  const leanStyle = accent ? { background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 70%)` } : undefined
+  // Hero background: the venue's DB photo → a fan field photo → accent gradient.
+  const fanHero = heroPhotoForVenue(v.id)
+  const heroSrc = v.image || fanHero?.src || null
+  const isFanPhoto = !v.image && !!fanHero
+  const leanStyle = accent ? { background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 78%)` } : undefined
+  // Records for every league hosted here — the team page redirects to this
+  // venue, so "Home of <team>" is where a fan reads how the team is doing.
+  const leagueRecords = useLeagueRecords(v.teams.map((t) => t.league))
 
   return (
     <>
-      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white" style={hasPhoto ? undefined : leanStyle}>
-        {hasPhoto ? <div className="absolute inset-0 z-0 bg-cover bg-center after:absolute after:inset-0 after:content-[''] after:bg-[linear-gradient(180deg,rgba(20,20,20,.35)_0%,rgba(20,20,20,.72)_55%,rgba(20,20,20,.95)_100%)]" style={{ backgroundImage: `url('${v.image}')` }} /> : null}
+      <section className="relative flex min-h-[420px] items-end overflow-hidden bg-ink-soft text-white max-md:min-h-[340px]" style={heroSrc ? undefined : leanStyle}>
+        {heroSrc ? <div className="absolute inset-0 z-0 bg-cover bg-center saturate-[1.15] after:absolute after:inset-0 after:content-[''] after:bg-[linear-gradient(180deg,rgba(20,20,20,.18)_0%,rgba(20,20,20,.55)_55%,rgba(20,20,20,.92)_100%)]" style={{ backgroundImage: `url('${heroSrc}')` }} /> : null}
+        {isFanPhoto ? <span className="absolute right-3 bottom-2.5 z-[3] rounded-[4px] bg-[rgba(0,0,0,.45)] px-2 py-[3px] text-[10px] font-extrabold tracking-[.6px] text-[rgba(255,255,255,.75)] uppercase">📷 Fan photo</span> : null}
         <Link className="absolute top-0 left-0 z-[5] inline-flex items-center gap-[7px] px-[18px] py-[14px] text-[13px] font-bold tracking-[.6px] text-white uppercase [text-shadow:0_1px_4px_rgba(0,0,0,.7)] hover:text-brand!" to="/venues">← All venues</Link>
         <div className={cn(container, 'relative z-[2] w-full pt-[34px] pb-[30px]')}>
           <div className="mb-[18px] flex flex-wrap items-center gap-[18px]">
-            {v.teams.map((t) => (t.logo ? <img key={t.id} className="object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,.55)]" src={t.logo} alt={t.displayName} width={72} height={72} /> : null))}
+            {v.teams.map((t) => (t.logo ? <img key={t.id} className="object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,.55)] max-md:h-[48px] max-md:w-[48px]" src={t.logo} alt={t.displayName} width={72} height={72} /> : null))}
           </div>
           <div className="mb-[14px] inline-flex flex-wrap items-center gap-[10px]">
             <Badge variant="ghost" className="gap-[7px] rounded-[3px] border-0 bg-[rgba(255,255,255,.12)] px-[11px] py-[5px] text-[12px] font-bold tracking-[.6px] whitespace-normal text-white uppercase">{[v.city, v.state].filter(Boolean).join(', ')}</Badge>
@@ -175,23 +242,54 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
           <div className="flex flex-wrap items-end justify-between gap-[32px]">
             <div className="min-w-0">
               <h1 className="max-w-[16ch] font-display text-[clamp(40px,7vw,86px)] leading-[.95] tracking-[1px] text-white uppercase">{v.name}</h1>
-              {v.teams.length ? <div className="mt-[10px] text-[15px] font-semibold tracking-[.3px] text-[#bdbdbd]">Home of <b className="text-white">{v.teams.map((t) => t.displayName).join(' · ')}</b></div> : null}
-              <Button asChild variant="brand" className="mt-[16px] h-auto rounded-[8px] px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-[#111]! shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px]">
-                <Link to="/venue-plan" search={{ id: v.id }}>Plan your visit →</Link>
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-[12px]">
-              {snap ? (
-                <div className={cn(vscoreCls, 'border-2 border-brand shadow-[0_8px_22px_rgba(247,223,2,.34)]')}>
-                  <div className={cn(vscoreLabCls, 'text-[#16160f]')}><img className="h-[18px] w-[18px] flex-none rounded-[4px]" src="/img/logo.png" alt="" width={18} height={18} /> Snapback Score</div>
-                  <div className={vscoreValCls}>{snap.final.toFixed(1)}</div>
-                  <div className={vscoreSubCls}>Expert-rated · #{snap.rank}</div>
+              {v.teams.length ? (
+                <div className="mt-[10px] text-[15px] font-semibold tracking-[.3px] text-[#bdbdbd]">
+                  Home of{' '}
+                  {v.teams.map((t, i) => {
+                    const rec = leagueRecords[t.league]?.records[t.id]
+                    return (
+                      <span key={`${t.league}:${t.id}`}>
+                        {i > 0 ? ' · ' : ''}
+                        <b className="text-white">{t.displayName}</b>
+                        {rec ? (
+                          <b className="ml-[6px] font-display text-[15px] font-normal tracking-[.5px] text-brand" title={`${leagueRecords[t.league]?.season ?? ''} regular season · #${rec.rank} of ${rec.teams} by win %`}>
+                            {fmtRecord(rec)}
+                          </b>
+                        ) : null}
+                      </span>
+                    )
+                  })}
                 </div>
               ) : null}
-              <div className={cn(vscoreCls, 'border border-[#e6e6e0] shadow-[0_8px_22px_rgba(0,0,0,.32)]')}>
-                <div className={cn(vscoreLabCls, 'text-[#8a8a82]')}>Fan Score</div>
-                <div className={vscoreValCls}>{hasFan ? fan!.score.toFixed(1) : '–'}</div>
-                <div className={vscoreSubCls}>{hasFan ? `${fan!.count} fan ${fan!.count === 1 ? 'rating' : 'ratings'}` : 'Be the first to rank it'}</div>
+              <div className="mt-[16px] flex flex-wrap gap-[12px] max-md:flex-col max-md:items-stretch">
+                <LogAtVenueButton games={past ?? here} venueName={v.name} venueId={v.id} className="shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px] max-md:w-full" />
+                <Button asChild variant="brand" className="h-auto rounded-[8px] px-[20px] py-[12px] font-display text-[15px] font-normal tracking-[.5px] text-[#111]! shadow-[0_6px_18px_rgba(0,0,0,.1)] transition-[filter,translate] duration-[120ms,80ms] ease-[ease] hover:brightness-[.96] active:translate-y-[1px] max-md:w-full">
+                  <Link to="/venue-plan" search={{ id: v.id }}>Plan your visit →</Link>
+                </Button>
+              </div>
+            </div>
+            {/* Location header (map) stacked above the score cards — Phase 5.
+                VenueMap renders null while loading / when a venue has no
+                coordinates, so the column collapses to just the cards.
+                Phones (mobile decongestion): this whole column reads as its own
+                band under the hero copy — divider on top, score cards FIRST as
+                a 2-up grid (flex-col-reverse), then the map. Desktop layout is
+                untouched. */}
+            <div className="flex w-full flex-col gap-[14px] min-[900px]:w-[420px] max-md:flex-col-reverse max-md:border-t-2 max-md:border-white/15 max-md:pt-[18px]">
+              <VenueMap venueId={v.id} name={v.name} city={v.city} state={v.state} />
+              <div className="flex flex-wrap gap-[12px] max-md:grid max-md:grid-cols-2">
+                {snap ? (
+                  <div className={cn(vscoreCls, 'border-2 border-brand shadow-[0_8px_22px_rgba(247,223,2,.34)]')}>
+                    <div className={cn(vscoreLabCls, 'text-[#16160f]')}><img className="h-[18px] w-[18px] flex-none rounded-[4px]" src="/img/logo.png" alt="" width={18} height={18} /> Snapback Score</div>
+                    <div className={vscoreValCls}>{snap.final.toFixed(1)}</div>
+                    <div className={vscoreSubCls}>Expert-rated · #{snap.rank}</div>
+                  </div>
+                ) : null}
+                <div className={cn(vscoreCls, 'border border-[#e6e6e0] shadow-[0_8px_22px_rgba(0,0,0,.32)]')}>
+                  <div className={cn(vscoreLabCls, 'text-[#8a8a82]')}>Fan Score</div>
+                  <div className={vscoreValCls}>{hasFan ? fan!.score.toFixed(1) : '–'}</div>
+                  <div className={vscoreSubCls}>{hasFan ? `${fan!.count} fan ${fan!.count === 1 ? 'rating' : 'ratings'}` : 'Be the first to rank it'}</div>
+                </div>
               </div>
             </div>
           </div>
@@ -210,8 +308,8 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
         </div>
         <div className={ssubCls}>Insider tips &amp; reviews from fans who've actually been to {v.name}</div>
         <ExpertNotes scope="venue" targetId={v.id} />
-        <div className="wtk-layout mt-2 grid grid-cols-[minmax(0,1fr)_clamp(300px,28%,380px)] items-stretch gap-[18px] max-[980px]:grid-cols-1">
-          <WhatToKnow scope="venue" targetId={v.id} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip ? 'Skip' : 'Cancel'} />
+        <WhatToKnow scope="venue" targetId={v.id} leagues={v.teams.map((t) => t.league)} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
+        <div className="mt-8">
           <Reviews
             scope="venue"
             targetId={v.id}
@@ -232,21 +330,27 @@ function VenueContent({ v, games, review, tip }: { v: Venue; games: Game[] | nul
         {here && !here.length ? <div className={eleadCls}>No games on the schedule here right now.</div> : null}
         {here && here.length ? (
           <div className="mt-[6px] flex flex-col gap-[10px]">
+            {/* Phones: the log button drops UNDER each game row full-width —
+                side-by-side left two small targets 10px apart. */}
             {here.slice(0, 20).map((g) => (
-              <Link key={g.id} to="/game" search={{ id: g.id, league: g.league }} className="grid grid-cols-[auto_1fr_auto] items-center gap-[14px] rounded-[8px] border-2 border-ink-soft bg-white px-[16px] py-[13px] [transition:translate_.12s,filter_.12s] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:drop-shadow-[7px_7px_0_#222] max-[560px]:grid-cols-[auto_1fr]">
-                <Badge variant="ghost" className="rounded-[4px] border-0 bg-ink-soft px-[8px] py-[4px] text-[11px] font-extrabold tracking-[.6px] whitespace-normal text-white">{SPORTS[g.league].label}</Badge>
-                <span className="text-[16px] font-extrabold text-ink-soft">{g.away.location || g.away.displayName} <span className="font-bold text-muted">@</span> {g.home.location || g.home.displayName}</span>
-                <span className="text-[12.5px] font-bold tracking-[.4px] whitespace-nowrap text-muted uppercase max-[560px]:col-start-2 max-[560px]:justify-self-start">{g.state === 'post' ? 'Final' : g.state === 'in' ? (g.detail || 'Live') : `${fmt(g.date)} · ${kickoff(g.date)}`}</span>
-              </Link>
+              <div key={g.id} className="flex items-stretch gap-[10px] max-md:flex-col max-md:gap-[6px]">
+                <Link to="/game" search={{ id: g.id, league: g.league }} className="grid min-w-0 flex-1 grid-cols-[auto_1fr_auto] items-center gap-[14px] rounded-[8px] border-2 border-ink-soft bg-white px-[16px] py-[13px] [transition:translate_.12s,filter_.12s] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:drop-shadow-[7px_7px_0_#222] active:translate-x-[1px] active:translate-y-[1px] max-md:grid-cols-[auto_1fr]">
+                  <Badge variant="ghost" className="rounded-[4px] border-0 bg-ink-soft px-[8px] py-[4px] text-[11px] font-extrabold tracking-[.6px] whitespace-normal text-white">{SPORTS[g.league].label}</Badge>
+                  <span className="text-[16px] font-extrabold text-ink-soft">{g.away.location || g.away.displayName} <span className="font-bold text-muted">@</span> {g.home.location || g.home.displayName}</span>
+                  <span className="text-[12.5px] font-bold tracking-[.4px] whitespace-nowrap text-muted uppercase max-md:col-start-2 max-md:justify-self-start">{g.state === 'post' ? 'Final' : g.state === 'in' ? (g.detail || 'Live') : `${fmt(g.date)} · ${kickoff(g.date)}`}</span>
+                </Link>
+                <LogGameButton game={g} venueId={v.id} compact className="flex-none self-center max-md:w-full max-md:self-stretch max-md:py-[10px]" />
+              </div>
             ))}
           </div>
         ) : null}
       </div></section>
 
-      {/* Next hops — the journey continues from here (other games nearby that
-          weekend + venues worth adding to the same trip). */}
-      <GamesThatWeekend city={v.city} excludeVenueName={v.name} />
+      {/* Next hops — the journey continues from here (venues worth adding to the
+          same trip). */}
       <NearbyVenues city={v.city} state={v.state} excludeId={v.id} />
+
+      <LeaveTipPrompt open={tipPrompt} venueName={v.name} onAccept={acceptTipPrompt} onDismiss={dismissTipPrompt} />
     </>
   )
 }

@@ -41,12 +41,14 @@ export const Route = createFileRoute('/api/games')({
         const from = url.searchParams.get('from') || undefined;
         const to = url.searchParams.get('to') || undefined;
         const team = url.searchParams.get('team') || undefined;
+        const venueId = url.searchParams.get('venueId') || undefined;
         const limit = Number(url.searchParams.get('limit')) || undefined;
 
-        const opts: GamesQuery = { league, from, to, team, limit };
+        const opts: GamesQuery = { league, from, to, team, venueId, limit };
         if (!from && !to) {
-          if (league) {
-            // A single league: show its most-recent games (its season may be over).
+          if (league || venueId) {
+            // A single league (or a single venue's history): most-recent games
+            // first — the season may be over, the history runs years deep.
             opts.order = 'desc';
             opts.limit = limit ?? 150;
           } else {

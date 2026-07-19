@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getUserFromRequest } from '@/lib/auth.functions'
-import { dbGetProfileFields, dbUpdateProfile, dbFollowCounts } from '../../server/queries'
+import { dbGetProfileFields, dbUpdateProfile, dbFollowCounts, dbVisitedCounts } from '../../server/queries'
 
 const noStore = { 'Cache-Control': 'no-store' }
 
@@ -12,9 +12,9 @@ export const Route = createFileRoute('/api/profile')({
       GET: async ({ request }) => {
         const user = await getUserFromRequest(request)
         if (!user) return Response.json({ ok: false, error: 'Not signed in' }, { status: 401, headers: noStore })
-        const [fields, counts] = await Promise.all([dbGetProfileFields(user.id), dbFollowCounts(user.id)])
+        const [fields, counts, stadiums] = await Promise.all([dbGetProfileFields(user.id), dbFollowCounts(user.id), dbVisitedCounts(user.id)])
         return Response.json(
-          { ok: true, profile: { username: user.username, email: user.email, ...fields, ...counts } },
+          { ok: true, profile: { username: user.username, email: user.email, ...fields, ...counts, stadiums } },
           { headers: noStore },
         )
       },
@@ -24,7 +24,9 @@ export const Route = createFileRoute('/api/profile')({
         let body: any
         try { body = await request.json() } catch { return Response.json({ ok: false, error: 'Invalid request.' }, { status: 400, headers: noStore }) }
 
-        const patch: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[] } = {}
+        const patch: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[]; alertsOptIn?: boolean } = {}
+
+        if ('alertsOptIn' in body) patch.alertsOptIn = !!body.alertsOptIn
 
         if ('displayName' in body) {
           const dn = String(body.displayName ?? '').trim()

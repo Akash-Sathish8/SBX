@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { container } from '../lib/ui'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { SiteNav } from '../components/SiteNav'
@@ -8,6 +8,7 @@ import { PageCssGuard } from '../components/PageCssGuard'
 import { GameRow } from '../components/GameRow'
 import { getJSON, warmImage } from '../lib/dataCache'
 import { SPORTS, isLeague, type League } from '../lib/sports'
+import { useTeamRecords, TeamRecordLine } from '../components/TeamRecord'
 import type { TeamInfo, Venue, Game } from '../lib/espn'
 import type { Experience } from '../lib/experiences'
 import { matchExperienceForVenue, matchExperienceForTeam } from '../lib/experienceMatch'
@@ -48,6 +49,7 @@ const hoplab = 'flex items-center gap-[7px] text-[11px] font-extrabold uppercase
 const hopsub = 'mt-1 text-[12.5px] font-semibold text-[#d9d9d0]'
 
 function TeamPage() {
+  const navigate = useNavigate()
   const { league: rawLeague, id: rawId } = Route.useSearch()
   const league = isLeague(rawLeague) ? (rawLeague as League) : null
   const id = (rawId || '').replace(/[^a-z0-9_-]/gi, '')
@@ -55,6 +57,14 @@ function TeamPage() {
   const [venue, setVenue] = useState<Venue | null | undefined>(undefined)
   const [games, setGames] = useState<Game[] | null>(null)
   const [exps, setExps] = useState<Experience[] | null>(null)
+
+  // The team page is a pass-through to its home venue: as soon as the venue
+  // resolves, redirect to that venue's review section (`intel=1` scrolls to "What
+  // do I need to know?"). `replace` keeps it out of history. Teams with no D1
+  // venue (many college programs) get no redirect and fall back to this page.
+  useEffect(() => {
+    if (venue) navigate({ to: '/venue', search: { id: venue.id, intel: 1 }, replace: true })
+  }, [venue, navigate])
 
   useEffect(() => {
     if (!league || !id) return
@@ -116,6 +126,8 @@ function TeamPage() {
 
 function TeamContent({ league, t, venue, games, snap }: { league: League; t: TeamInfo; venue: Venue | null; games: Game[] | null; snap: Experience | null }) {
   const accent = t.color ? (t.color.startsWith('#') ? t.color : '#' + t.color) : '#333'
+  const teamRecords = useTeamRecords(league)
+  const rec = teamRecords?.records[t.id]
   return (
     <>
       <section className="relative overflow-hidden pt-[30px] pb-[34px] text-white" style={{ background: `radial-gradient(120% 140% at 50% -10%, ${accent}, #0a0a0a 70%)` }}>
@@ -127,6 +139,12 @@ function TeamContent({ league, t, venue, games, snap }: { league: League; t: Tea
             {t.location ? <Badge className={cn(pill, 'bg-white')}>{t.location}</Badge> : null}
           </div>
           <h1 className="font-display text-[clamp(32px,8vw,64px)] uppercase leading-none tracking-[1px] text-white [text-shadow:3px_3px_0_rgba(0,0,0,.35)]">{t.displayName}</h1>
+          {rec ? (
+            <div className="mt-[10px] flex items-center gap-[8px]">
+              <TeamRecordLine rec={rec} season={teamRecords?.season} className="[&>b]:text-[22px] text-[14px]" />
+              <span className="text-[13px] font-bold tracking-[.4px] text-[rgba(255,255,255,.55)] uppercase">in the {SPORTS[league].label}{teamRecords?.season ? ` · ${teamRecords.season}` : ''}</span>
+            </div>
+          ) : null}
         </div>
       </section>
 

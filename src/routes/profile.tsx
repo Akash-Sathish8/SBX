@@ -4,11 +4,16 @@ import { SiteNav } from '../components/SiteNav'
 import { PageCssGuard } from '../components/PageCssGuard'
 import { useAuth } from '../components/auth/AuthProvider'
 import { loadMyRankings, type MyRank } from '../lib/myRankings'
+import { loadMyVisits } from '../lib/myVisits'
+import { LEAGUES } from '../lib/sports'
+import { getJSON } from '../lib/dataCache'
+import { visitedInLeague } from '../components/checklist/StadiumChecklist'
+import type { Venue } from '../lib/espn'
 import { Button } from '@/components/ui/button'
 import { ProfileView } from '../components/profile/ProfileView'
 import { EditProfileModal } from '../components/profile/EditProfileModal'
 import { useVenues } from '../components/profile/useVenues'
-import type { ProfileData, ProfileReview } from '../components/profile/types'
+import type { ProfileData, ProfilePlan, ProfileReview } from '../components/profile/types'
 import { container, notchButton } from '../components/profile/ui'
 
 // "My Profile" — a Letterboxd-style fan profile: identity (avatar, bio, stats),
@@ -22,7 +27,7 @@ export const Route = createFileRoute('/profile')({
   component: ProfilePage,
 })
 
-interface SelfFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; followers?: number; following?: number }
+interface SelfFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; followers?: number; following?: number; stadiums?: ProfileData['stadiums'] }
 const EMPTY: SelfFields = { displayName: null, bio: null, avatar: null, favorites: [], createdAt: null }
 
 function ProfilePage() {
@@ -31,6 +36,7 @@ function ProfilePage() {
   const [rankings, setRankings] = useState<MyRank[]>([])
   const [fields, setFields] = useState<SelfFields>(EMPTY)
   const [reviews, setReviews] = useState<ProfileReview[]>([])
+  const [plans, setPlans] = useState<ProfilePlan[]>([]) // saved venue guides (private)
   const [hydrated, setHydrated] = useState(false)
   const [editing, setEditing] = useState(false)
 
@@ -40,19 +46,54 @@ function ProfilePage() {
     setHydrated(true)
   }, [])
 
+  // Signed-out fallback for the Stats stadium card: /api/profile only answers
+  // with a session, but this device already knows enough — local checkmarks
+  // (myVisits) ∪ logged-game venues, against the cached per-league venue lists
+  // (the same math dbVisitedCounts does server-side). Server counts replace
+  // these the moment the fan signs in.
+  const [localStadiums, setLocalStadiums] = useState<ProfileData['stadiums']>()
+  useEffect(() => {
+    if (user) return
+    let alive = true
+    Promise.all(
+      LEAGUES.map((l) => getJSON(`/api/venues?league=${l}`).then((r: any) => [l, Array.isArray(r?.data) ? (r.data as Venue[]) : []] as const)),
+    )
+      .then((pairs) => {
+        if (!alive) return
+        const visited = new Set([
+          ...loadMyVisits().map((v) => v.venueId),
+          ...loadMyRankings().flatMap((r) => (r.venueId ? [r.venueId] : [])),
+        ])
+        setLocalStadiums(Object.fromEntries(pairs.map(([l, vs]) => [l, { visited: visitedInLeague(vs, visited), total: vs.length }])))
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [user])
+
   // Signed in: D1 is authoritative for rankings, and the source of bio/avatar/
   // favorites/reviews. Signed out: clear back to local-only.
   useEffect(() => {
     if (!hydrated) return
-    if (!user) { setFields(EMPTY); setReviews([]); setRankings(loadMyRankings()); return }
+    if (!user) { setFields(EMPTY); setReviews([]); setPlans([]); setRankings(loadMyRankings()); return }
     let alive = true
     fetch('/api/rankings').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setRankings(j.data) }).catch(() => {})
     fetch('/api/profile').then((r) => r.json()).then((j) => {
-      if (alive && j?.ok && j.profile) setFields({ displayName: j.profile.displayName ?? null, bio: j.profile.bio ?? null, avatar: j.profile.avatar ?? null, favorites: j.profile.favorites ?? [], createdAt: j.profile.createdAt ?? null, followers: j.profile.followers, following: j.profile.following })
+      if (alive && j?.ok && j.profile) setFields({ displayName: j.profile.displayName ?? null, bio: j.profile.bio ?? null, avatar: j.profile.avatar ?? null, favorites: j.profile.favorites ?? [], createdAt: j.profile.createdAt ?? null, followers: j.profile.followers, following: j.profile.following, stadiums: j.profile.stadiums })
     }).catch(() => {})
     fetch('/api/reviews?by=mine').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setReviews(j.data) }).catch(() => {})
+    fetch('/api/venue-plans').then((r) => r.json()).then((j) => { if (alive && j?.ok && Array.isArray(j.data)) setPlans(j.data) }).catch(() => {})
     return () => { alive = false }
   }, [hydrated, user])
+
+  // Optimistic delete; the DELETE response returns the refreshed list, which we
+  // adopt (same convention as tips/reviews removal).
+  const deletePlan = (id: string) => {
+    setPlans((prev) => prev.filter((p) => p.id !== id))
+    fetch('/api/venue-plans?id=' + encodeURIComponent(id), { method: 'DELETE' })
+      .then((r) => r.json())
+      .then((j) => { if (j?.ok && Array.isArray(j.data)) setPlans(j.data) })
+      .catch(() => {})
+  }
 
   const data: ProfileData = {
     username: user ? (user.username || user.email.split('@')[0]) : null,
@@ -63,6 +104,7 @@ function ProfilePage() {
     createdAt: fields.createdAt,
     followers: fields.followers,
     following: fields.following,
+    stadiums: fields.stadiums ?? localStadiums,
     rankings,
     reviews,
   }
@@ -90,6 +132,8 @@ function ProfilePage() {
         venues={venues}
         onEdit={() => (user ? setEditing(true) : openAuth('register'))}
         headerAction={user ? <Button variant="brand" className={notchButton({ tone: 'dark' })} onClick={() => logout()}>Sign out</Button> : null}
+        plans={user ? plans : undefined}
+        onDeletePlan={user ? deletePlan : undefined}
       />
 
       {editing && user ? (

@@ -1,11 +1,14 @@
 import { useMemo, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
+import { SPORTS, LEAGUES } from '../../lib/sports'
 import { Avatar } from './Avatar'
 import { FavoritesRow } from './FavoritesRow'
 import { Diary } from './Diary'
+import { MyGuides } from './MyGuides'
 import { ProfileStats } from './ProfileStats'
 import { MyReviews } from './MyReviews'
-import type { ProfileData } from './types'
+import type { ProfileData, ProfilePlan } from './types'
 import type { VenueIndex } from './useVenues'
 import { container, notchButton } from './ui'
 
@@ -14,12 +17,16 @@ const statB = 'mr-[4px] font-display text-[18px] tracking-[.5px] text-brand'
 // The whole profile body — shared by the signed-in self view (/profile) and the
 // public view (/u/$username). `mine` toggles the edit affordances; `headerAction`
 // is where the public view slots its Follow button.
-export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
+export function ProfileView({ data, mine, venues, onEdit, headerAction, plans, onDeletePlan }: {
   data: ProfileData
   mine: boolean
   venues: VenueIndex
   onEdit?: () => void
   headerAction?: ReactNode
+  // Saved venue guides — PRIVATE: only /profile passes these; the public view
+  // (/u/$username) never does, so the section can't render there.
+  plans?: ProfilePlan[]
+  onDeletePlan?: (id: string) => void
 }) {
   const summary = useMemo(() => {
     const games = data.rankings.length
@@ -52,6 +59,34 @@ export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
                 </>
               ) : null}
             </div>
+            {/* Stadium-checklist chips — one per pro league the fan has visited
+                stadiums in; the owner with none gets the start nudge instead. */}
+            {data.stadiums ? (
+              <div className="mt-[12px] flex flex-wrap gap-[8px]">
+                {LEAGUES.filter((l) => (data.stadiums?.[l]?.visited ?? 0) > 0).map((l) => {
+                  const s = data.stadiums![l]!
+                  return (
+                    <Link
+                      key={l}
+                      to="/stadiums"
+                      search={{ league: l }}
+                      className="inline-flex items-center gap-[6px] rounded-[4px] border-2 border-black bg-brand px-[9px] py-[4px] text-[11px] font-extrabold tracking-[.5px] !text-[#111] uppercase no-underline shadow-[3px_3px_0_#000] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000]"
+                      title={`${s.visited} of ${s.total} ${SPORTS[l].label} venues visited`}
+                    >
+                      🏟 {SPORTS[l].label} {s.visited}/{s.total}
+                    </Link>
+                  )
+                })}
+                {mine && !LEAGUES.some((l) => (data.stadiums?.[l]?.visited ?? 0) > 0) ? (
+                  <Link
+                    to="/stadiums"
+                    className="inline-flex items-center gap-[6px] rounded-[4px] border-2 border-[#4a4a4a] bg-transparent px-[9px] py-[4px] text-[11px] font-extrabold tracking-[.5px] !text-[#d9d9d2] uppercase no-underline duration-100 hover:border-brand hover:!text-brand"
+                  >
+                    🏟 Start your stadium checklist →
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
             {sinceYear ? <div className="mt-[9px] text-[12px] font-bold uppercase tracking-[.6px] text-[#8f8f8f]">Member since {sinceYear}</div> : null}
           </div>
           <div className="flex flex-wrap items-center gap-[10px] max-[760px]:ml-0 max-[760px]:w-full ml-auto">
@@ -64,8 +99,10 @@ export function ProfileView({ data, mine, venues, onEdit, headerAction }: {
       <div className="pt-[30px] pb-[70px]">
         <div className={container}>
           <FavoritesRow favorites={data.favorites} venues={venues} mine={mine} onEdit={onEdit} />
+          {mine && plans && onDeletePlan ? <MyGuides plans={plans} venues={venues} onDelete={onDeletePlan} /> : null}
           <Diary rankings={data.rankings} venues={venues} mine={mine} handle={data.username} />
-          <ProfileStats rankings={data.rankings} />
+          {/* The stadium checklist lives inside Stats (third card) per Akash's call */}
+          <ProfileStats rankings={data.rankings} stadiums={data.stadiums} mine={mine} />
           <MyReviews reviews={data.reviews} venues={venues} mine={mine} />
         </div>
       </div>

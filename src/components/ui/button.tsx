@@ -20,13 +20,14 @@ const buttonVariants = cva(
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
         // Snapback yellow CTA (the .sbx-auth-submit look): brand fill, ink
-        // text, shouty Barlow.
+        // text, shouty Barlow. active: is the touch press (hover: never fires
+        // on touch — Tailwind v4 gates it behind (hover:hover)).
         brand:
-          "bg-brand text-ink font-extrabold uppercase tracking-[.6px] hover:brightness-105",
+          "bg-brand text-ink font-extrabold uppercase tracking-[.6px] hover:brightness-105 active:brightness-95 active:scale-[.98]",
         // Ticket-language CTA: brand fill, hard ink border + punch shadow that
-        // presses flat on hover.
+        // presses flat on hover AND on touch press.
         punch:
-          "bg-brand text-ink border-2 border-ink rounded-[9px] font-extrabold uppercase tracking-[.5px] shadow-punch hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-[box-shadow,transform]",
+          "bg-brand text-ink border-2 border-ink rounded-[9px] font-extrabold uppercase tracking-[.5px] shadow-punch hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-[box-shadow,transform]",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

@@ -305,6 +305,11 @@ async function wikiVenueImage(venueName, schoolHint) {
 // last so it wins over the auto pass. (Atlantic Union Bank Center / JMU id 7107 has
 // NO correct free photo on Commons — stays on the honest logo card, not faked.)
 const CURATED_VENUE_IMAGES = {
+  // State Farm Arena (NBA · Hawks): ESPN's nba/day shot exists and is verified-
+  // correct, but the Jets/1827 id collision lets the NHL pass NULL the row —
+  // pin it so a re-ingest can't drop the photo again (repair-venue-links.mjs
+  // fixes the checked-in seed the same way).
+  '1827': 'https://a.espncdn.com/i/venues/nba/day/1827.jpg',
   '2168': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Northern_Colorado_Bears_-_Bank_of_Colorado_Arena.JPG/960px-Northern_Colorado_Bears_-_Bank_of_Colorado_Arena.JPG', // Bank of Colorado Arena — Northern Colorado
   '2048': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Devlin_Fieldhouse-Tulane_Green_Wave_men%27s_basketball.jpg/960px-Devlin_Fieldhouse-Tulane_Green_Wave_men%27s_basketball.jpg', // Avron B. Fogelman Arena in the Devlin Fieldhouse — Tulane
   '2216': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Ocean_Bank_Convocation_Center_from_front.jpg/960px-Ocean_Bank_Convocation_Center_from_front.jpg', // Ocean Bank Convocation Center — FIU

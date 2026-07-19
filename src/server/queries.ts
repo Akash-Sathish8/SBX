@@ -3,11 +3,11 @@
 // All queries go through Drizzle (drizzle-orm/d1); the shared client + unified
 // schema live in ./db/. Public function names/signatures are unchanged so the
 // /api/* routes that import them keep working.
-import { and, asc, avg, count, desc, eq, gte, inArray, lt, lte, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql, type SQL } from 'drizzle-orm'
 import { db } from './db/client'
 import {
   games, teams, venues, venueTeams, conferences, conferenceTeams,
-  user, userRankings, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
+  user, userRankings, venueVisits, venuePlans, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
 } from './db/schema'
 import type { Game, GameTeam, Venue, TeamInfo } from '../lib/espn'
 import type { League } from '../lib/sports'
@@ -56,6 +56,7 @@ export interface GamesQuery {
   from?: string // ISO date lower bound (inclusive)
   to?: string // ISO date upper bound (inclusive)
   team?: string // team abbr (home or away)
+  venueId?: string // games AT a venue (the venue log-picker's 5-year history)
   limit?: number
   order?: 'asc' | 'desc'
 }
@@ -66,6 +67,7 @@ export async function dbGames(opts: GamesQuery = {}): Promise<Game[]> {
   if (opts.from) conds.push(gte(games.date, opts.from))
   if (opts.to) conds.push(lte(games.date, opts.to))
   if (opts.team) conds.push(or(eq(games.homeAbbr, opts.team), eq(games.awayAbbr, opts.team))!)
+  if (opts.venueId) conds.push(eq(games.venueId, opts.venueId))
   const rows = await db()
     .select().from(games)
     .where(conds.length ? and(...conds) : undefined)
@@ -280,6 +282,7 @@ export interface UserRanking {
   homeLogo?: string
   date: string
   venue: string
+  venueId?: string
   city?: string
   fans: number
   food: number
@@ -288,6 +291,11 @@ export interface UserRanking {
   score: number
   ts: number
 }
+
+// Server-verified composite: the fan score is always the mean of the four pillars,
+// rounded to 1 decimal — never trust the client-sent `score`.
+const rankScore = (r: { fans: number; food: number; unique: number; stadium: number }) =>
+  Math.round(((r.fans + r.food + r.unique + r.stadium) / 4) * 10) / 10
 
 function toUserRanking(r: typeof userRankings.$inferSelect): UserRanking {
   return {
@@ -299,6 +307,7 @@ function toUserRanking(r: typeof userRankings.$inferSelect): UserRanking {
     homeLogo: r.homeLogo ?? undefined,
     date: r.date,
     venue: r.venue,
+    venueId: r.venueId ?? undefined,
     city: r.city ?? undefined,
     fans: Number(r.fans),
     food: Number(r.food),
@@ -324,23 +333,24 @@ export async function dbGetUserRankings(userId: string, order: 'score' | 'recent
 export async function dbUpsertUserRankings(userId: string, ranks: UserRanking[]): Promise<void> {
   if (!ranks.length) return
   const now = new Date().toISOString()
-  const stmts = ranks.map((r) =>
-    db()
+  const stmts = ranks.map((r) => {
+    const score = rankScore(r) // ignore client score; recompute from the pillars
+    return db()
       .insert(userRankings)
       .values({
         userId, gameId: r.gameId, league: r.league, away: r.away, home: r.home,
-        awayLogo: r.awayLogo ?? null, homeLogo: r.homeLogo ?? null, date: r.date, venue: r.venue, city: r.city ?? null,
-        fans: r.fans, food: r.food, unique_: r.unique, stadium: r.stadium, score: r.score, ts: r.ts, createdAt: now, updatedAt: now,
+        awayLogo: r.awayLogo ?? null, homeLogo: r.homeLogo ?? null, date: r.date, venue: r.venue, venueId: r.venueId ?? null, city: r.city ?? null,
+        fans: r.fans, food: r.food, unique_: r.unique, stadium: r.stadium, score, ts: r.ts, createdAt: now, updatedAt: now,
       })
       .onConflictDoUpdate({
         target: [userRankings.userId, userRankings.gameId],
         set: {
           league: r.league, away: r.away, home: r.home, awayLogo: r.awayLogo ?? null, homeLogo: r.homeLogo ?? null,
-          date: r.date, venue: r.venue, city: r.city ?? null, fans: r.fans, food: r.food, unique_: r.unique,
-          stadium: r.stadium, score: r.score, ts: r.ts, updatedAt: now,
+          date: r.date, venue: r.venue, venueId: r.venueId ?? null, city: r.city ?? null, fans: r.fans, food: r.food, unique_: r.unique,
+          stadium: r.stadium, score, ts: r.ts, updatedAt: now,
         },
-      }),
-  )
+      })
+  })
   await db().batch(stmts as [(typeof stmts)[number], ...(typeof stmts)[number][]])
 }
 
@@ -348,10 +358,210 @@ export async function dbDeleteUserRanking(userId: string, gameId: string): Promi
   await db().delete(userRankings).where(and(eq(userRankings.userId, userId), eq(userRankings.gameId, gameId)))
 }
 
+// ---- Stadium checklist. venue_visits holds MANUAL "I've been here" marks; the
+// diary side of "visited" (stadiums from logged games) is computed from
+// user_rankings at read time so the two never drift. ----
+export interface VenueVisit { venueId: string; ts: number }
+
+export async function dbGetVisits(userId: string): Promise<VenueVisit[]> {
+  const rows = await db()
+    .select({ venueId: venueVisits.venueId, ts: venueVisits.ts })
+    .from(venueVisits)
+    .where(eq(venueVisits.userId, userId))
+  return rows.map((r) => ({ venueId: String(r.venueId), ts: Number(r.ts) }))
+}
+
+// Upsert-all: serves both the post-login bulk merge (whole local list) and
+// incremental single-stadium toggles. Newer ts wins on conflict (cross-device).
+export async function dbUpsertVisits(userId: string, visits: VenueVisit[]): Promise<void> {
+  if (!visits.length) return
+  const now = new Date().toISOString()
+  const stmts = visits.map((v) =>
+    db()
+      .insert(venueVisits)
+      .values({ userId, venueId: v.venueId, ts: v.ts, createdAt: now })
+      .onConflictDoUpdate({ target: [venueVisits.userId, venueVisits.venueId], set: { ts: v.ts } }),
+  )
+  await db().batch(stmts as [(typeof stmts)[number], ...(typeof stmts)[number][]])
+}
+
+export async function dbDeleteVisit(userId: string, venueId: string): Promise<void> {
+  await db().delete(venueVisits).where(and(eq(venueVisits.userId, userId), eq(venueVisits.venueId, venueId)))
+}
+
+// Venue ids the user has logged games at — the locked, diary-derived checks on
+// the checklist. New rankings carry venue_id; legacy rows only the venue name,
+// so fold those onto their id via the same name join dbAllVenueFanStats uses.
+export async function dbDiaryVenueIds(userId: string): Promise<string[]> {
+  const vidExpr = sql<string | null>`coalesce(${userRankings.venueId}, ${venues.id})`
+  const rows = await db()
+    .selectDistinct({ vid: sql<string | null>`${vidExpr}`.as('vid') })
+    .from(userRankings)
+    .leftJoin(venues, eq(venues.name, userRankings.venue))
+    .where(eq(userRankings.userId, userId))
+  return rows.flatMap((r) => (r.vid ? [String(r.vid)] : []))
+}
+
+// ---- saved venue guides ("plans") — PRIVATE per-user, multiple named guides
+// per venue. `items` is stored as JSON text; the API sanitizes writes, and the
+// read-side parse below is defensive so one bad row can never crash a page. ----
+export interface VenuePlanItem { id: string; section: string; text: string; sourceId?: string; by?: string }
+export interface VenuePlan {
+  id: string
+  userId: string // internal — the API strips it before responding
+  venueId: string
+  name: string
+  items: VenuePlanItem[]
+  createdAt: string
+  updatedAt: string
+}
+
+function parsePlanItems(raw: string): VenuePlanItem[] {
+  try {
+    const arr = JSON.parse(raw)
+    if (!Array.isArray(arr)) return []
+    return arr.filter((it: any): it is VenuePlanItem =>
+      it && typeof it.id === 'string' && typeof it.section === 'string' && typeof it.text === 'string')
+  } catch { return [] }
+}
+
+type VenuePlanRow = typeof venuePlans.$inferSelect
+const toVenuePlan = (r: VenuePlanRow): VenuePlan => ({
+  id: String(r.id),
+  userId: String(r.userId),
+  venueId: String(r.venueId),
+  name: r.name,
+  items: parsePlanItems(r.items),
+  createdAt: r.createdAt,
+  updatedAt: r.updatedAt,
+})
+
+export async function dbListVenuePlans(userId: string, venueId?: string): Promise<VenuePlan[]> {
+  const where = venueId ? and(eq(venuePlans.userId, userId), eq(venuePlans.venueId, venueId)) : eq(venuePlans.userId, userId)
+  const rows = await db().select().from(venuePlans).where(where).orderBy(desc(venuePlans.updatedAt))
+  return rows.map(toVenuePlan)
+}
+
+export async function dbGetVenuePlan(userId: string, id: string): Promise<VenuePlan | null> {
+  const rows = await db().select().from(venuePlans).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId))).limit(1)
+  return rows.length ? toVenuePlan(rows[0]) : null
+}
+
+export async function dbCreateVenuePlan(userId: string, venueId: string, name: string, items: VenuePlanItem[]): Promise<VenuePlan> {
+  const now = new Date().toISOString()
+  const row = { id: crypto.randomUUID(), userId, venueId, name, items: JSON.stringify(items), createdAt: now, updatedAt: now }
+  await db().insert(venuePlans).values(row)
+  return toVenuePlan(row)
+}
+
+export async function dbUpdateVenuePlan(userId: string, id: string, patch: { name?: string; items?: VenuePlanItem[] }): Promise<VenuePlan | null> {
+  const set: Record<string, string> = { updatedAt: new Date().toISOString() }
+  if (patch.name !== undefined) set.name = patch.name
+  if (patch.items !== undefined) set.items = JSON.stringify(patch.items)
+  const rows = await db().update(venuePlans).set(set).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId))).returning()
+  return rows.length ? toVenuePlan(rows[0]) : null // null = missing or not the caller's plan
+}
+
+export async function dbDeleteVenuePlan(userId: string, id: string): Promise<void> {
+  await db().delete(venuePlans).where(and(eq(venuePlans.id, id), eq(venuePlans.userId, userId)))
+}
+
+// Per-league checklist counts for profile chips: |(manual ∪ diary) ∩ league
+// venues| against the league's venue total. Pro leagues only (the checklist's
+// scope) — college's 500+ venues are deliberately not a checklist.
+const PRO_LEAGUES: League[] = ['mlb', 'nfl', 'nba', 'nhl']
+export type StadiumCounts = Record<string, { visited: number; total: number }>
+
+export async function dbVisitedCounts(userId: string): Promise<StadiumCounts> {
+  const [links, manual, diary] = await Promise.all([
+    db()
+      .selectDistinct({ league: venueTeams.league, venueId: venueTeams.venueId })
+      .from(venueTeams)
+      .where(inArray(venueTeams.league, PRO_LEAGUES)),
+    dbGetVisits(userId),
+    dbDiaryVenueIds(userId),
+  ])
+  const visited = new Set<string>([...manual.map((v) => v.venueId), ...diary])
+  const out: StadiumCounts = Object.fromEntries(PRO_LEAGUES.map((l) => [l, { visited: 0, total: 0 }]))
+  const seen = new Set<string>() // league|venue — selectDistinct already dedupes, belt+braces
+  for (const r of links) {
+    const key = `${r.league}|${r.venueId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const e = out[r.league]
+    if (!e) continue
+    e.total++
+    if (visited.has(String(r.venueId))) e.visited++
+  }
+  return out
+}
+
+// ---- Team records: W-L(-T) computed straight from completed regular-season
+// games in the league's LATEST season (no external standings feed; the same
+// rows the live-score cron maintains). "Standings placement" is the honest
+// version available from this data: rank by win % across the league — the DB
+// has no pro division/conference membership to group by. ----
+export interface TeamRecord { w: number; l: number; t: number; rank: number; teams: number }
+export interface TeamRecordsPayload { season: number | null; records: Record<string, TeamRecord> }
+
+export async function dbTeamRecords(league: League): Promise<TeamRecordsPayload> {
+  // Latest season WITH completed regular-season games — a bare max(season)
+  // would pick a published-but-unplayed schedule (e.g. NFL/CFB 2026 in the
+  // summer, all state='pre') and blank every record out.
+  const seasonRow = await db()
+    .select({ season: sql<number | null>`max(${games.season})` })
+    .from(games)
+    .where(and(eq(games.league, league), eq(games.seasonType, 2), eq(games.completed, 1)))
+  const season = seasonRow[0]?.season ?? null
+  if (!season) return { season: null, records: {} }
+  const rows = await db()
+    .select({ home: games.homeTeamId, away: games.awayTeamId, hw: games.homeWinner, aw: games.awayWinner })
+    .from(games)
+    .where(and(eq(games.league, league), eq(games.season, season), eq(games.seasonType, 2), eq(games.completed, 1)))
+  const acc: Record<string, { w: number; l: number; t: number }> = {}
+  const bump = (id: string | null, k: 'w' | 'l' | 't') => { if (id) (acc[id] ??= { w: 0, l: 0, t: 0 })[k]++ }
+  for (const g of rows) {
+    if (g.hw === 1) { bump(g.home, 'w'); bump(g.away, 'l') }
+    else if (g.aw === 1) { bump(g.away, 'w'); bump(g.home, 'l') }
+    else if (g.hw === 0 && g.aw === 0) { bump(g.home, 't'); bump(g.away, 't') } // NFL ties
+    // winner flags missing entirely -> skip the row rather than guess
+  }
+  // Rank by win % (ties count half, the NFL convention); more wins breaks ties.
+  const pct = (r: { w: number; l: number; t: number }) => { const n = r.w + r.l + r.t; return n ? (r.w + r.t / 2) / n : 0 }
+  const ids = Object.keys(acc).sort((a, b) => pct(acc[b]!) - pct(acc[a]!) || acc[b]!.w - acc[a]!.w)
+  const records: Record<string, TeamRecord> = {}
+  ids.forEach((id, i) => { records[id] = { ...acc[id]!, rank: i + 1, teams: ids.length } })
+  return { season, records }
+}
+
+// Next upcoming game per venue for a league — the "Plan this trip" hook on
+// unvisited checklist cards. SQLite bare-column semantics: alongside min(date),
+// short_name is taken from that same earliest row.
+export interface NextGame { date: string; shortName: string }
+
+export async function dbNextHomeGames(league: League): Promise<Record<string, NextGame>> {
+  const nowIso = new Date().toISOString()
+  const rows = await db()
+    .select({
+      venueId: games.venueId,
+      date: sql<string>`min(${games.date})`.as('date'),
+      shortName: games.shortName,
+    })
+    .from(games)
+    .where(and(eq(games.league, league), eq(games.state, 'pre'), gte(games.date, nowIso), isNotNull(games.venueId)))
+    .groupBy(games.venueId)
+  const out: Record<string, NextGame> = {}
+  for (const r of rows) {
+    if (!r.venueId) continue
+    out[String(r.venueId)] = { date: r.date, shortName: r.shortName ?? '' }
+  }
+  return out
+}
+
 // ---- editable profile fields on the users row (bio + avatar + favorite venue
 // ids). avatar is a small data: URL (128px webp), a 'preset:N' key, or NULL.
 // favorites is a JSON array of up to 4 venue ids the user pinned. ----
-export interface ProfileFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null }
+export interface ProfileFields { displayName: string | null; bio: string | null; avatar: string | null; favorites: string[]; createdAt: string | null; alertsOptIn: boolean }
 
 function parseFavorites(raw: string | null | undefined): string[] {
   if (!raw) return []
@@ -363,7 +573,7 @@ function parseFavorites(raw: string | null | undefined): string[] {
 
 export async function dbGetProfileFields(userId: string): Promise<ProfileFields> {
   const rows = await db()
-    .select({ displayName: user.name, bio: user.bio, avatar: user.image, favorites: user.favorites, createdAt: user.createdAt })
+    .select({ displayName: user.name, bio: user.bio, avatar: user.image, favorites: user.favorites, createdAt: user.createdAt, alertsOptIn: user.alertsOptIn })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1)
@@ -374,17 +584,19 @@ export async function dbGetProfileFields(userId: string): Promise<ProfileFields>
     avatar: row?.avatar ?? null,
     favorites: parseFavorites(row?.favorites),
     createdAt: row?.createdAt ? row.createdAt.toISOString() : null,
+    alertsOptIn: !!row?.alertsOptIn,
   }
 }
 
 // Dynamic partial update — only the keys present in `f` are written. favorites is
 // serialized to JSON (capped at 4). Caller validates sizes/shape before this.
-export async function dbUpdateProfile(userId: string, f: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[] }): Promise<void> {
+export async function dbUpdateProfile(userId: string, f: { displayName?: string | null; bio?: string | null; avatar?: string | null; favorites?: string[]; alertsOptIn?: boolean }): Promise<void> {
   const set: Partial<typeof user.$inferInsert> = {}
   if ('displayName' in f) set.name = f.displayName ?? null // display_name column
   if ('bio' in f) set.bio = f.bio ?? null
   if ('avatar' in f) set.image = f.avatar ?? null // avatar column
   if ('favorites' in f) set.favorites = JSON.stringify((f.favorites ?? []).slice(0, 4))
+  if ('alertsOptIn' in f) set.alertsOptIn = !!f.alertsOptIn
   if (!Object.keys(set).length) return
   await db().update(user).set(set).where(eq(user.id, userId))
 }
@@ -393,7 +605,18 @@ export async function dbUpdateProfile(userId: string, f: { displayName?: string 
 // game at that venue (user_rankings stores the venue name on each row, so no game
 // join is needed). Real, cross-user data — `count` is 0 until fans rank here. ----
 export interface VenueFanStats { count: number; fans: number; food: number; unique: number; stadium: number; score: number }
-export async function dbVenueFanStats(venue: string): Promise<VenueFanStats> {
+const r1 = (n: number | string | null | undefined) => Math.round(Number(n ?? 0) * 10) / 10
+
+// Aggregate a venue's fan ratings. New rows are keyed by `venue_id`; legacy rows
+// only carry the venue name, so match on either (pass both the id and the venue's
+// canonical name). Either may be omitted.
+export async function dbVenueFanStats(opts: { venueId?: string; name?: string }): Promise<VenueFanStats> {
+  const conds = [
+    opts.venueId ? eq(userRankings.venueId, opts.venueId) : undefined,
+    opts.name ? eq(userRankings.venue, opts.name) : undefined,
+  ].filter(Boolean) as SQL[]
+  const empty: VenueFanStats = { count: 0, fans: 0, food: 0, unique: 0, stadium: 0, score: 0 }
+  if (!conds.length) return empty
   const rows = await db()
     .select({
       n: count(),
@@ -404,13 +627,31 @@ export async function dbVenueFanStats(venue: string): Promise<VenueFanStats> {
       score: avg(userRankings.score),
     })
     .from(userRankings)
-    .where(eq(userRankings.venue, venue))
+    .where(conds.length === 1 ? conds[0] : or(...conds))
   const row = rows[0]
-  const r1 = (n: number | string | null | undefined) => Math.round(Number(n ?? 0) * 10) / 10
   return {
     count: Number(row?.n ?? 0),
     fans: r1(row?.fans), food: r1(row?.food), unique: r1(row?.uniq), stadium: r1(row?.stadium), score: r1(row?.score),
   }
+}
+
+// Every venue's fan score in one query — for listing cards (avoids an N+1 of
+// per-venue calls). Folds legacy name-only rows onto their venue id via a name
+// join, so a venue's ratings unify under its id regardless of how they were keyed.
+export type FanScoreMap = Record<string, { score: number; count: number }>
+export async function dbAllVenueFanStats(): Promise<FanScoreMap> {
+  const vidExpr = sql<string | null>`coalesce(${userRankings.venueId}, ${venues.id})`
+  const rows = await db()
+    .select({ vid: sql<string | null>`${vidExpr}`.as('vid'), n: count(), score: avg(userRankings.score) })
+    .from(userRankings)
+    .leftJoin(venues, eq(venues.name, userRankings.venue))
+    .groupBy(vidExpr)
+  const out: FanScoreMap = {}
+  for (const r of rows) {
+    if (!r.vid) continue // no id and no name-match — can't attach to a venue card
+    out[String(r.vid)] = { score: r1(r.score), count: Number(r.n ?? 0) }
+  }
+  return out
 }
 
 // The official Snapback account. Tips authored by this user id are editorial,
@@ -429,6 +670,7 @@ export interface Tip {
   scope: string
   targetId: string
   section: string
+  title?: string | null // short headline — null on legacy tips that predate the field
   author: string
   avatar?: string | null // author's avatar (joined from users) — used for verified voices
   body: string
@@ -445,6 +687,7 @@ function toTip(r: TipRow, avatar: string | null, up: number, down: number): Tip 
     scope: r.scope,
     targetId: String(r.targetId),
     section: r.section,
+    title: r.title ?? null,
     author: r.author,
     avatar: avatar ?? undefined,
     body: r.body,
@@ -467,8 +710,8 @@ export async function dbGetTips(scope: string, targetId: string): Promise<Tip[]>
   return rows.map((r) => toTip(r, r.authorUser?.image ?? null, upCount(r.votes), downCount(r.votes)))
 }
 
-export async function dbAddTip(userId: string, author: string, scope: string, targetId: string, section: string, body: string): Promise<void> {
-  await db().insert(tips).values({ id: crypto.randomUUID(), scope, targetId, section, userId, author, body, createdAt: new Date().toISOString() })
+export async function dbAddTip(userId: string, author: string, scope: string, targetId: string, section: string, title: string | null, body: string): Promise<void> {
+  await db().insert(tips).values({ id: crypto.randomUUID(), scope, targetId, section, title, userId, author, body, createdAt: new Date().toISOString() })
 }
 
 export async function dbDeleteTip(userId: string, id: string): Promise<void> {
