@@ -79,6 +79,24 @@ npm run maps:extract        # cut a North-America pmtiles from the public Protom
 npm run maps:upload:local   # put it in wrangler's local R2 simulator
 ```
 
+To push tiles to the **production** bucket, use `npm run maps:upload:remote`
+(`scripts/upload-tiles-remote.mjs`). It goes through the pmtiles CLI's S3
+multipart upload, not wrangler — `wrangler r2 object put` rejects files over
+300 MiB and the extract is ~2.4 GiB. It authenticates with an R2 API token,
+which wrangler's OAuth login can't create: in the Cloudflare dashboard go to
+**R2 → Manage API Tokens → Create API Token**, scope it to **Object Read &
+Write** on `sbx-tiles`, and paste the two keys it shows you into `.env.local`
+(gitignored; the script also accepts them from the environment):
+
+```bash
+# .env.local
+AWS_ACCESS_KEY_ID=<token access key id>
+AWS_SECRET_ACCESS_KEY=<token secret access key>
+```
+
+Then `npm run maps:upload:remote`. Note `.env.local` is for dev-tooling
+credentials only — Worker runtime secrets still belong in `.dev.vars`.
+
 ## 5. Run
 
 ```bash
