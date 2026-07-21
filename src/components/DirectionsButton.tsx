@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { NavigationIcon } from 'lucide-react'
-import { googleDirections, appleDirections, isAppleDevice } from '../lib/maps'
+import { googleDirections, appleDirections, isIosDevice } from '../lib/maps'
 
-// One-tap "Get directions" to a venue. Opens Apple Maps on Apple devices and
-// Google Maps everywhere else; the maps app routes from the user's current
-// location, so no geolocation permission is requested here.
+// One-tap "Get directions" to a venue. Opens Apple Maps on iOS/iPadOS and
+// Google Maps everywhere else (including Mac browsers); the maps app routes
+// from the user's current location, so no geolocation permission is requested.
 //
 // SSR and the first client render both use the Google URL so the markup is
-// deterministic; after mount we upgrade to Apple Maps on Apple devices, which
+// deterministic; after mount we upgrade to Apple Maps on iOS devices, which
 // avoids a React hydration mismatch.
 export function DirectionsButton({ lat, lng, label }: { lat: number; lng: number; label?: string }) {
   const [href, setHref] = useState(() => googleDirections(lat, lng))
   useEffect(() => {
-    if (isAppleDevice()) setHref(appleDirections(lat, lng, label))
+    if (isIosDevice()) setHref(appleDirections(lat, lng, label))
   }, [lat, lng, label])
   return (
     <a className="dir-btn" href={href} target="_blank" rel="noopener noreferrer" aria-label="Get directions to the stadium">
