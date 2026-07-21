@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { getJSON } from '../lib/dataCache'
-import { cityKey, fmtMiles, haversineMiles, loadCityCoords, type LatLng } from '../lib/geo'
+import { cityKey, downtownFor, fmtMiles, haversineMiles, loadCityCoords, type LatLng } from '../lib/geo'
 import { nearestAirport, type Airport } from '../lib/airports'
 import { probeBasemap } from '../lib/basemap'
-import { googleDirections, appleDirections, isAppleDevice } from '../lib/maps'
+import { googleDirections, appleDirections, isIosDevice } from '../lib/maps'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 // The venue-page location header (Phase 5): an interactive-but-calm MapLibre
@@ -208,10 +208,13 @@ export function VenueMap({ venueId, name, city, state, className }: {
       const centroid = cc[cityKey(city, state)] ?? null
       const anchor = precise ?? (centroid ? { ...centroid, precise: false } : null)
       if (!anchor) { setSpots(null); return }
+      // Curated metro-downtown point beats the raw city centroid (boroughs and
+      // suburb-named venues would otherwise mark their own centroid "Downtown").
       let downtown: Spots['downtown'] = null
-      if (centroid && precise?.precise) {
-        const mi = haversineMiles(anchor, centroid)
-        downtown = mi >= 0.8 ? { ...centroid, miles: mi } : null
+      const dtPoint = downtownFor(city, state) ?? centroid
+      if (dtPoint && precise?.precise) {
+        const mi = haversineMiles(anchor, dtPoint)
+        downtown = mi >= 0.8 ? { ...dtPoint, miles: mi } : null
       }
       // Campus point (college venues only) — the build script already applied
       // the ≥0.8mi redundancy gate, so anything stored is worth showing.
@@ -228,7 +231,7 @@ export function VenueMap({ venueId, name, city, state, className }: {
   if (!spots) return null // loading (brief) or genuinely nothing to anchor to
   const { anchor, airport, downtown, campus } = spots
 
-  const dirUrl = isAppleDevice() ? appleDirections(anchor.lat, anchor.lng, name) : googleDirections(anchor.lat, anchor.lng)
+  const dirUrl = isIosDevice() ? appleDirections(anchor.lat, anchor.lng, name) : googleDirections(anchor.lat, anchor.lng)
   const caption = (
     <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[4px] text-[12px] font-bold tracking-[.3px] text-[#cfcfc6]">
       {airport ? <span title={airport.name}>✈️ {airport.code} · {fmtMiles(airport.miles)}</span> : null}
