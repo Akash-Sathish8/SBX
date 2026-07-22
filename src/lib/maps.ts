@@ -16,9 +16,14 @@ export function appleDirections(lat: number, lng: number, label?: string): strin
   return `https://maps.apple.com/?daddr=${lat},${lng}${q}`
 }
 
-/** True on Apple platforms (iPhone / iPad / iPod / Mac), where Apple Maps is the
- *  native default. Guarded so it's safe to call during SSR (returns false). */
-export function isAppleDevice(): boolean {
+/** True on iOS/iPadOS devices, where the Apple Maps app is the native default.
+ *  Desktop browsers — including Macs — get Google Maps instead. Guarded so it's
+ *  safe to call during SSR (returns false). */
+export function isIosDevice(): boolean {
   if (typeof navigator === 'undefined') return false
-  return /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    // iPadOS Safari masquerades as "Macintosh"; multitouch is the tell.
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  )
 }

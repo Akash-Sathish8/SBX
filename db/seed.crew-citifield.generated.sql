@@ -1,5 +1,4 @@
-PRAGMA foreign_keys=OFF;
-BEGIN TRANSACTION;
+PRAGMA defer_foreign_keys = true;
 DELETE FROM tips WHERE user_id IN ('omer','robby') AND target_id IN ('209','mlb:401816057');
 DELETE FROM reviews WHERE user_id IN ('omer','robby') AND target_id = '209';
 INSERT OR REPLACE INTO users (id,email,username,display_username,display_name,email_verified,created_at,updated_at,bio,avatar,favorites) VALUES ('omer','omer@snapbacksports.com','omer','omer','Omer',1,'2026-07-12T21:14:43.150Z','2026-07-12T21:14:43.150Z',NULL,'preset:1',NULL);
@@ -43,4 +42,3 @@ INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,crea
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('0b1bf531e551e7a3e1be3d7a','event','mlb:401816057','tips','robby','robby','If you''re looking for consistency food wise, just hit the Shake Shack on the concourse behind the jumbotron.','2026-07-12T21:14:43.150Z');
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('2470c2975d0fc8bb1395e4f9','venue','209','tips','robby','robby','Avoid cocktails. They''re all ridiculously priced throughout the stadium.','2026-07-12T21:14:43.150Z');
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('411f293847b515974fd201ad','event','mlb:401816057','tips','robby','robby','Avoid cocktails. They''re all ridiculously priced throughout the stadium.','2026-07-12T21:14:43.150Z');
-COMMIT;

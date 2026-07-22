@@ -303,7 +303,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
         <div className="shead-row">
           <h2 className={sheadCls}>What do I need to know?</h2>
           <div className="shead-actions">
-            <Link to="/venue-plan" search={{ id: v.id }} className="wtk-addbar guide inline-flex items-center rounded-full bg-brand px-6 py-3 font-sans text-[13px] font-extrabold uppercase tracking-[.5px] whitespace-nowrap text-[#141414]! cursor-pointer hover:bg-black [line-height:normal]">Build your guide →</Link>
+            <Link to="/venue-plan" search={{ id: v.id }} className="wtk-addbar guide inline-flex items-center rounded-full bg-brand px-6 py-3 font-sans text-[13px] font-extrabold uppercase tracking-[.5px] whitespace-nowrap text-[#141414]! cursor-pointer hover:brightness-105 [line-height:normal]">Build your guide →</Link>
             <AddTipButton onOpen={() => setTipOpen(true)} />
           </div>
         </div>

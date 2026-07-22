@@ -1,5 +1,4 @@
-PRAGMA foreign_keys=OFF;
-BEGIN TRANSACTION;
+PRAGMA defer_foreign_keys = true;
 UPDATE users SET email = 'akakash.sathish8@gmail.com' WHERE username = 'akash8' COLLATE NOCASE;
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('07ee9eb6d82effc004631e27','venue','207','getting-there',(SELECT id FROM users WHERE username = 'akash8' COLLATE NOCASE),'akash8','Walk if you''re a student. If you''re not, take the Tar Heel Express shuttle for $5 round trip.','2026-06-29T15:55:41.284Z');
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('cc5b588b76c11bde5dcf4909','venue','207','getting-there',(SELECT id FROM users WHERE username = 'akash8' COLLATE NOCASE),'akash8','Driving is the last resort, but parking is only $10 to $12.','2026-06-29T15:55:41.284Z');
@@ -16,4 +15,3 @@ INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,crea
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('2436aecf0ceda3f0fea00c60','venue','207','food',(SELECT id FROM users WHERE username = 'akash8' COLLATE NOCASE),'akash8','Nearby options: Crumbl, Alpaca, Chick-fil-A, and Domino''s.','2026-06-29T15:55:41.284Z');
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('d38db11fab05212de456ecc8','venue','207','tips',(SELECT id FROM users WHERE username = 'akash8' COLLATE NOCASE),'akash8','One concourse serves both levels and it is small, so it gets packed at halftime. Go before or after.','2026-06-29T15:55:41.284Z');
 INSERT OR REPLACE INTO tips (id,scope,target_id,section,user_id,author,body,created_at) VALUES ('f15469d410329e1cdbf18dd1','venue','207','tips',(SELECT id FROM users WHERE username = 'akash8' COLLATE NOCASE),'akash8','The Carolina Basketball Museum is next door, with really cool artifacts.','2026-06-29T15:55:41.284Z');
-COMMIT;

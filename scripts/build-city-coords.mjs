@@ -24,6 +24,15 @@ const rows = JSON.parse(
 // Keying MUST match src/lib/geo.ts cityKey().
 const cityKey = (city, state) => `${(city || '').trim().toLowerCase()}|${(state || '').trim().toLowerCase()}`
 
+// Hand-checked fixes for cities the geocoder mismatches — always win over the
+// API (same pattern as build-venue-coords.mjs MANUAL_OVERRIDES). Both state
+// spellings appear in the DB, so both keys are listed.
+// "Bronx" matches Bronxville, NY (Westchester) instead of the borough.
+const MANUAL_OVERRIDES = {
+  'bronx|ny': { lat: 40.845, lng: -73.865 },
+  'bronx|new york': { lat: 40.845, lng: -73.865 },
+}
+
 // States arrive as either codes ("IL") or names ("Illinois"); Open-Meteo's
 // admin1 is the full name, so both spellings must resolve for matching.
 const US_STATES = {
@@ -77,6 +86,7 @@ let done = 0
 for (const r of rows) {
   const key = cityKey(r.city, r.state)
   if (out[key]) continue
+  if (MANUAL_OVERRIDES[key]) { out[key] = MANUAL_OVERRIDES[key]; done++; continue }
   const hit = await geocode(r.city, r.state)
   if (hit) out[key] = hit
   else misses.push(`${r.city}, ${r.state}`)

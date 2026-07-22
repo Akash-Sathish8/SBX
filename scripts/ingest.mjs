@@ -406,8 +406,10 @@ const stamp = new Date().toISOString()
 ;(async () => {
   // Full refresh: clear the repopulated tables so stale rows (e.g. a relocated
   // team's old venue mapping) don't linger — INSERT OR REPLACE alone can't.
+  // No BEGIN/COMMIT: remote D1 rejects explicit transactions (each `d1 execute
+  // --file` import is atomic anyway); defer_foreign_keys covers the delete+reinsert.
   const out = [
-    'PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;',
+    'PRAGMA defer_foreign_keys = true;',
     'DELETE FROM conference_teams;', 'DELETE FROM conferences;',
     'DELETE FROM venue_teams;', 'DELETE FROM venues;', 'DELETE FROM games;', 'DELETE FROM teams;',
   ]
@@ -482,7 +484,6 @@ const stamp = new Date().toISOString()
     process.stderr.write(`[${cfg.key}] -> ${confs.length} conferences, ${confs.reduce((s, c) => s + c.teams.length, 0)} schools, ${venues.length} venues (${venues.filter((v) => v.image).length} w/ photo)\n`)
   }
 
-  out.push('COMMIT;')
   await writeFile('db/seed.generated.sql', out.join('\n') + '\n')
   process.stderr.write(`\nWROTE db/seed.generated.sql — ${totalGames} games, ${totalTeams} teams, ${totalVenues} venues, ${totalConfs} conferences, ${totalCollegeTeams} college teams, ${totalCollegeVenues} college venues\n`)
 })()

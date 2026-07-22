@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
+    "cf:typegen": "wrangler types dev",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
@@ -26,7 +27,7 @@
     "maps:addresses": "node scripts/build-venue-addresses.mjs",
     "maps:extract": ".cache/pmtiles extract https://build.protomaps.com/20260714.pmtiles .cache/na.pmtiles --bbox=-160,18,-60,55 --maxzoom=12",
     "maps:upload:local": "wrangler r2 object put sbx-tiles/basemap.pmtiles --file .cache/na.pmtiles --local",
-    "maps:upload:remote": "wrangler r2 object put sbx-tiles/basemap.pmtiles --file .cache/na.pmtiles"
+    "maps:upload:remote": "node scripts/upload-tiles-remote.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",

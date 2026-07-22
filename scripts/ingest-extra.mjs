@@ -152,7 +152,7 @@ async function fetchNhlVenues(teams) {
 
 // ---------------------------------------------------------------------------
 async function main() {
-  const out = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;']
+  const out = ['PRAGMA defer_foreign_keys = true;']
   // wipe only the leagues this script owns, so re-runs are clean + pro games untouched
   out.push(`DELETE FROM games WHERE league IN ('college-football','college-basketball','nhl');`)
   out.push(`DELETE FROM venue_teams WHERE league='nhl';`)
@@ -189,7 +189,6 @@ async function main() {
     for (const g of games) out.push(gameInsert(g))
   }
 
-  out.push('COMMIT;')
   writeFileSync('db/seed.extra.generated.sql', out.join('\n') + '\n')
   process.stderr.write(`\nGames: CFB ${counts['college-football']}, CBB ${counts['college-basketball']}, NHL ${counts['nhl']}\n`)
   process.stderr.write('Wrote db/seed.extra.generated.sql — applying to local D1…\n')

@@ -52,8 +52,12 @@
   // /api/basemap. Local dev uses wrangler's R2 simulator:
   //   npm run maps:extract && npm run maps:upload:local
   // REMOTE DEPLOY GATE: R2 must first be enabled on the Cloudflare account
-  // (dashboard toggle — currently disabled, API error 10042), then
+  // (dashboard toggle), then
   //   wrangler r2 bucket create sbx-tiles && npm run maps:upload:remote
+  // maps:upload:remote uses the pmtiles CLI's S3 multipart upload (wrangler
+  // caps `r2 object put` at 300 MiB; the extract is ~2.4 GiB). It needs an R2
+  // API token (dashboard: R2 -> Manage API Tokens, Object Read & Write on
+  // sbx-tiles) as AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY in .env.local.
   "r2_buckets": [
     {
       "binding": "TILES",

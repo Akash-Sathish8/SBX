@@ -97,7 +97,7 @@ const idFor = (user, kind, target, extra) =>
   createHash('sha256').update(`${user}|${kind}|${target}|${extra}`).digest('hex').slice(0, 24)
 const ts = new Date().toISOString()
 
-const lines = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;']
+const lines = ['PRAGMA defer_foreign_keys = true;']
 
 // Re-runnable: clear this seed's prior tips/reviews for these users+targets so
 // content edits don't leave stale rows behind (ids are content-hashed).
@@ -148,7 +148,7 @@ void OMER_REVIEW
 void ROBBY_REVIEW
 void seedReview
 
-lines.push('COMMIT;', '')
+lines.push('')
 writeFileSync(OUT, lines.join('\n'))
 console.log(
   `Wrote ${path.relative(ROOT, OUT)} — ${USERS.length} users, ${tipCount} tip rows ` +

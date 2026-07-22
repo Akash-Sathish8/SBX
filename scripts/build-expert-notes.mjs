@@ -150,7 +150,7 @@ async function extract(client, text, entry) {
     }
   }
 
-  const sql = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;', ...rows, 'COMMIT;', ''].join('\n')
+  const sql = ['PRAGMA defer_foreign_keys = true;', ...rows, ''].join('\n')
   writeFileSync(SEED_OUT, sql)
   writeFileSync(REVIEW_OUT, JSON.stringify(review, null, 2) + '\n')
   process.stderr.write(`\nWrote ${rows.length} notes →\n  ${path.relative(ROOT, SEED_OUT)}\n  ${path.relative(ROOT, REVIEW_OUT)} (review before seeding)\n`)
