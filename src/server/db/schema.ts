@@ -295,6 +295,54 @@ export const expertNotes = sqliteTable('expert_notes', {
   byTarget: index('idx_expert_notes_target').on(t.scope, t.targetId),
 }))
 
+// Per-section fan-consensus synopses — derived editorial content distilled from
+// tips + reviews by scripts/build-section-synopses.mjs (offline, human-reviewed
+// before seeding). One row per (scope, target, section); deliberately no users
+// FK. `extra` holds section-specific JSON: getting-there {fromCity, fromAirport},
+// food {items: [{item, vendor, sectionNumber}]}.
+export const sectionSynopses = sqliteTable('section_synopses', {
+  id: text('id').primaryKey(), // deterministic hash of scope|target|section (NOT body — regen upserts in place)
+  scope: text('scope').notNull(),
+  targetId: text('target_id').notNull(),
+  section: text('section').notNull(),
+  body: text('body').notNull(),
+  extra: text('extra'), // JSON string or NULL
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  byTarget: uniqueIndex('uq_section_synopses_target').on(t.scope, t.targetId, t.section),
+}))
+
+// In-stadium amenity intel — curated editorial, seeded offline by
+// scripts/build-venue-amenities.mjs from data/venue-amenities.source.json.
+// Companion table on purpose: the ingest scripts rewrite `venues` rows with
+// INSERT OR REPLACE, so curated columns added there would be silently NULLed
+// on the next `npm run db:ingest`. Never move these fields onto `venues`.
+// level/section are stored as published by the venue ("Field Level (100s)",
+// "134"); level_rank orders concourses inner→outer for the schematic diagram —
+// rows without level_rank+section still render in the flat list.
+export const venueAmenities = sqliteTable('venue_amenities', {
+  id: text('id').primaryKey(), // deterministic hash of venueId|type|level|section|name — regen upserts in place
+  venueId: text('venue_id').notNull(), // ESPN venue id; no FK, same as tips.targetId
+  type: text('type').notNull(), // 'restroom'|'charging'|'food'|'drink'|'gate'|'guest-services'|'atm'|'first-aid'|'water'|'merch'|'other'
+  name: text('name'), // vendor/gate name ("Shake Shack", "Gate 4"); NULL for generic
+  level: text('level'),
+  levelRank: integer('level_rank'), // 1 = innermost ring; NULL = list-only
+  section: text('section'),
+  note: text('note'),
+  sourceUrl: text('source_url'),
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  byVenue: index('idx_venue_amenities_venue').on(t.venueId),
+}))
+
+// One row of curated per-venue facts (official map link, …). Same
+// companion-table rationale as venue_amenities: never put these on `venues`.
+export const venueFacts = sqliteTable('venue_facts', {
+  venueId: text('venue_id').primaryKey(),
+  officialMapUrl: text('official_map_url'),
+  createdAt: text('created_at').notNull(),
+})
+
 export const assistantUsage = sqliteTable('assistant_usage', {
   userId: text('user_id').notNull(),
   bucket: text('bucket').notNull(), // ISO hour, e.g. '2026-06-21T18'

@@ -49,7 +49,7 @@ npm run db:setup:local
 
 Applies the Drizzle migrations (`drizzle/*.sql`) and loads the **checked-in**
 seed SQL from `db/*.generated.sql` (venues, games, reviews, tips, expert
-notes) into wrangler's local D1.
+notes, stadium amenities) into wrangler's local D1.
 
 - The schema source of truth is `src/server/db/schema.ts` (Drizzle). To change
   it: edit the schema → `npm run db:generate` → `npm run db:migrate:local`.
@@ -64,6 +64,12 @@ notes) into wrangler's local D1.
   three of them (`snapback-tips`, `jack`, `crew-citifield`) are stale and still
   emit a dropped `password_hash` column. The checked-in `db/*.generated.sql`
   files are current — use those.
+- Stadium amenity intel: curate `data/venue-amenities.source.json` (facts from
+  official venue A-Z guides), then `node scripts/build-venue-amenities.mjs`
+  validates it and regenerates `db/seed.venue-amenities.generated.sql` +
+  a review rollup. Venue street addresses come from
+  `npm run maps:addresses` → `public/data/venue-addresses.json` (ships with a
+  normal deploy, no D1 step).
 
 ## 4. Map tiles (optional for local dev)
 

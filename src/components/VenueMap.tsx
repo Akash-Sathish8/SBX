@@ -193,6 +193,10 @@ export function VenueMap({ venueId, name, city, state, className }: {
   const [mapEligible, setMapEligible] = useState(false)
   const [failed, setFailed] = useState(false)
   const [enlarged, setEnlarged] = useState(false)
+  // Street address (build-venue-addresses.mjs artifact) — null/missing entry
+  // degrades to the caption exactly as before the address line existed.
+  const [address, setAddress] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   // null = probe in flight; the caption renders immediately regardless (the box
   // only mounts once this resolves true), so captions never wait on the probe.
   const [basemapOk, setBasemapOk] = useState<boolean | null>(null)
@@ -202,8 +206,10 @@ export function VenueMap({ venueId, name, city, state, className }: {
     Promise.all([
       getJSON<Record<string, VenueCoord>>('/data/venue-coords.json').catch(() => ({} as Record<string, VenueCoord>)),
       loadCityCoords().catch(() => ({} as Record<string, LatLng>)),
-    ]).then(([vc, cc]) => {
+      getJSON<Record<string, { address?: string }>>('/data/venue-addresses.json').catch(() => ({} as Record<string, { address?: string }>)),
+    ]).then(([vc, cc, va]) => {
       if (!alive) return
+      setAddress(va[venueId]?.address ?? null)
       const precise = vc[venueId] ?? null
       const centroid = cc[cityKey(city, state)] ?? null
       const anchor = precise ?? (centroid ? { ...centroid, precise: false } : null)
@@ -229,8 +235,28 @@ export function VenueMap({ venueId, name, city, state, className }: {
   const { anchor, airport, downtown, campus } = spots
 
   const dirUrl = isAppleDevice() ? appleDirections(anchor.lat, anchor.lng, name) : googleDirections(anchor.lat, anchor.lng)
+  const copyAddress = () => {
+    if (!address) return
+    navigator.clipboard?.writeText(address).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    }).catch(() => {})
+  }
   const caption = (
     <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[4px] text-[12px] font-bold tracking-[.3px] text-[#cfcfc6]">
+      {address ? (
+        <span className="inline-flex items-center gap-[6px] text-white">
+          📍 {address}
+          <button
+            type="button"
+            onClick={copyAddress}
+            aria-label="Copy address"
+            className="cursor-pointer rounded-[4px] border border-white/30 px-[5px] py-[1px] text-[10px] font-extrabold tracking-[.4px] text-[#cfcfc6] uppercase hover:border-brand hover:text-brand"
+          >
+            {copied ? 'Copied ✓' : 'Copy'}
+          </button>
+        </span>
+      ) : null}
       {airport ? <span title={airport.name}>✈️ {airport.code} · {fmtMiles(airport.miles)}</span> : null}
       {campus ? <span>🎓 Campus · {fmtMiles(campus.miles)}</span> : null}
       {downtown ? <span>🏙 Downtown · {fmtMiles(downtown.miles)}</span> : null}

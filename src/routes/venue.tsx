@@ -22,6 +22,7 @@ import { loadMyRankings } from '../lib/myRankings'
 import type { Experience } from '../lib/experiences'
 import { matchExperienceForVenue } from '../lib/experienceMatch'
 import { NearbyVenues } from '../components/NextHops'
+import { StadiumAmenities } from '../components/StadiumAmenities'
 
 // The fan ranking for this venue: averaged across every signed-in fan who ranked
 // a game here (served by /api/venue-stats). `count` is 0 until anyone has.
@@ -321,6 +322,10 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
           />
         </div>
       </div></section>
+
+      {/* IN THE STADIUM — curated amenity intel (self-hides until a venue has
+          curated rows, so uncurated venues add zero DOM here). */}
+      <StadiumAmenities venueId={v.id} venueName={v.name} leagues={v.teams.map((t) => t.league)} />
 
       <section className="bg-white py-[48px]"><div className={container}>
         <div className={eyebrowCls}>On the schedule</div>

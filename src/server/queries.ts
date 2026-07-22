@@ -7,7 +7,7 @@ import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, s
 import { db } from './db/client'
 import {
   games, teams, venues, venueTeams, conferences, conferenceTeams,
-  user, userRankings, venueVisits, venuePlans, tips, tipVotes, reviews, reviewVotes, expertNotes, assistantUsage, follows,
+  user, userRankings, venueVisits, venuePlans, tips, tipVotes, reviews, reviewVotes, expertNotes, sectionSynopses, venueAmenities, venueFacts, assistantUsage, follows,
 } from './db/schema'
 import type { Game, GameTeam, Venue, TeamInfo } from '../lib/espn'
 import type { League } from '../lib/sports'
@@ -906,6 +906,70 @@ export async function dbGetExpertNotes(scope: string, targetId: string): Promise
     sourceQuote: r.sourceQuote ?? undefined,
     createdAt: r.createdAt,
   }))
+}
+
+// ---- Per-section fan-consensus synopses (section_synopses table). Derived
+// editorial content distilled offline from tips + reviews
+// (scripts/build-section-synopses.mjs) — one row per section, rendered above
+// the tip list in WhatToKnow. `extra` carries section-specific structure. ----
+export interface SectionSynopsis {
+  section: string
+  body: string
+  extra: {
+    fromCity?: string | null
+    fromAirport?: string | null
+    items?: { item: string; vendor: string | null; sectionNumber: string | null }[]
+  } | null
+}
+
+export async function dbGetSectionSynopses(scope: string, targetId: string): Promise<SectionSynopsis[]> {
+  const rows = await db()
+    .select().from(sectionSynopses)
+    .where(and(eq(sectionSynopses.scope, scope), eq(sectionSynopses.targetId, targetId)))
+    .orderBy(asc(sectionSynopses.section))
+  return rows.map((r) => {
+    let extra: SectionSynopsis['extra'] = null
+    if (r.extra) {
+      try { extra = JSON.parse(r.extra) } catch { extra = null }
+    }
+    return { section: r.section, body: r.body, extra }
+  })
+}
+
+// ---- In-stadium amenity intel (venue_amenities + venue_facts tables). Curated
+// editorial seeded offline by scripts/build-venue-amenities.mjs — rendered as
+// the StadiumAmenities band on the venue page. ----
+export interface VenueAmenity {
+  id: string
+  type: string
+  name: string | null
+  level: string | null
+  levelRank: number | null
+  section: string | null
+  note: string | null
+  sourceUrl: string | null
+}
+
+export async function dbGetVenueAmenities(venueId: string): Promise<VenueAmenity[]> {
+  const rows = await db()
+    .select().from(venueAmenities)
+    .where(eq(venueAmenities.venueId, venueId))
+    .orderBy(asc(venueAmenities.levelRank), asc(venueAmenities.section), asc(venueAmenities.type))
+  return rows.map((r) => ({
+    id: r.id,
+    type: r.type,
+    name: r.name,
+    level: r.level,
+    levelRank: r.levelRank,
+    section: r.section,
+    note: r.note,
+    sourceUrl: r.sourceUrl,
+  }))
+}
+
+export async function dbGetVenueFacts(venueId: string): Promise<{ officialMapUrl: string | null }> {
+  const rows = await db().select().from(venueFacts).where(eq(venueFacts.venueId, venueId)).limit(1)
+  return { officialMapUrl: rows[0]?.officialMapUrl ?? null }
 }
 
 // ---- AI assistant rate-limit (assistant_usage table). Atomically bump the count

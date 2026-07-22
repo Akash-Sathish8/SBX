@@ -19,23 +19,23 @@ import { useAuth } from './auth/AuthProvider'
 // both swap with the section dropdown so neither shows off-topic context.
 type Section = { key: string; label: string; hint: string; titlePh: string }
 
-// Card order follows the review-redesign mockup: the marquee categories (Best
-// Seats, Best Food) lead the 2-up grid. Base copy is sport-NEUTRAL — the
-// sport-specific flavor lives in the override maps below.
+// Card order: the practical categories lead the 2-up grid — Getting There
+// first, Insider Tips beside it, then seats/food. Base copy is sport-NEUTRAL —
+// the sport-specific flavor lives in the override maps below.
 const VENUE_SECTIONS: Section[] = [
+  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.', titlePh: 'Title — e.g. "7 train drops you at the gate"' },
+  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.', titlePh: 'Title — e.g. "Side gate skips the lines"' },
   { key: 'best-seats', label: 'Best seats', hint: 'Where the view, the shade, or the atmosphere is best.', titlePh: 'Title — e.g. "Section 109 for the best view"' },
   { key: 'food', label: 'Best food', hint: 'The must-get item, and exactly where to find it.', titlePh: 'Title — e.g. "The $5 dog + beer combo"' },
-  { key: 'getting-there', label: 'Getting there', hint: 'Transit, parking, rideshare. What actually works on gameday.', titlePh: 'Title — e.g. "7 train drops you at the gate"' },
   { key: 'before', label: 'Before the game', hint: 'Bars, tailgates and pregame spots nearby.', titlePh: 'Title — e.g. "Pregame pint at the brewery next door"' },
   { key: 'atmosphere', label: 'Atmosphere', hint: 'What the crowd and the gameday feel are really like.', titlePh: 'Title — e.g. "The 100s get loud late"' },
-  { key: 'tips', label: 'Insider tips', hint: 'The stuff only regulars know.', titlePh: 'Title — e.g. "Side gate skips the lines"' },
 ]
 
 const EVENT_SECTIONS: Section[] = [
-  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.', titlePh: 'Title — e.g. "Shade side for a day game"' },
   { key: 'getting-there', label: 'Getting there', hint: 'How to arrive, and when to show up.', titlePh: 'Title — e.g. "Get in 45 min early for warmups"' },
-  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.', titlePh: 'Title — e.g. "Tailgate lot opens early"' },
   { key: 'tips', label: 'Insider tips', hint: "What you'd tell a friend going to this game.", titlePh: 'Title — e.g. "Stay for the postgame show"' },
+  { key: 'best-seats', label: 'Best seats for this one', hint: 'Sun, shade, sightlines and where the energy is.', titlePh: 'Title — e.g. "Shade side for a day game"' },
+  { key: 'before', label: 'Before the game', hint: 'Where to be beforehand.', titlePh: 'Title — e.g. "Tailgate lot opens early"' },
 ]
 
 // ---- sport-aware placeholder copy -------------------------------------------
@@ -88,6 +88,20 @@ interface Tip {
   mine: boolean
   official?: boolean
   verified?: boolean
+}
+
+// Fan-consensus synopsis for a section — derived editorial distilled offline
+// from tips + reviews (scripts/build-section-synopses.mjs), one line per
+// section, rendered above the tip list. `extra` carries section-specific
+// structure: transit legs for getting-there, top food items for food.
+interface Synopsis {
+  section: string
+  body: string
+  extra: {
+    fromCity?: string | null
+    fromAirport?: string | null
+    items?: { item: string; vendor: string | null; sectionNumber: string | null }[]
+  } | null
 }
 
 // A distinct contributor, for the header/footer avatar stacks.
@@ -172,6 +186,48 @@ const voteBtnCls = (on: boolean, dir: 'up' | 'down') => cn(
 // The single "+ add a tip" control, rendered ONCE on the section header row
 // (right of "What do I need to know?"), not per card. Signed out it opens the
 // auth modal; signed in it opens the composer (see WhatToKnow composerOpen).
+// The consensus block at the top of a section card — the distilled read before
+// the raw tips. Palette echoes the pinned/tip treatment so it reads as "drawn
+// from what's below". Section chips tolerate a "Section 141"-style value by
+// stripping the prefix.
+function SynopsisBlock({ s }: { s: Synopsis }) {
+  const legs = [
+    { label: 'From the city', text: s.extra?.fromCity },
+    { label: 'From the airport', text: s.extra?.fromAirport },
+  ].filter((l) => l.text)
+  return (
+    <div className="mb-2 rounded-[10px] border-[1.5px] border-[#e7dca0] bg-tip px-4 py-3">
+      <div className="text-[10px] font-extrabold tracking-[.6px] text-gold uppercase">Fan consensus</div>
+      <div className="mt-1 text-[14px] leading-[1.45] font-semibold text-ink">{s.body}</div>
+      {legs.length ? (
+        <div className="mt-2 grid gap-1.5">
+          {legs.map((l) => (
+            <div key={l.label}>
+              <span className="text-[10px] font-extrabold tracking-[.5px] text-[#8a8a7a] uppercase">{l.label}</span>
+              <div className="text-[13.5px] leading-[1.4] font-medium text-[#2a2a2a]">{l.text}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {s.extra?.items?.length ? (
+        <ul className="m-0 mt-2 list-none p-0">
+          {s.extra.items.map((it, i) => (
+            <li key={i} className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-[1.4] first:mt-0">
+              <span className="font-extrabold text-ink">{it.item}</span>
+              {it.vendor && it.vendor.toLowerCase() !== it.item.toLowerCase() ? <span className="font-semibold text-muted">· {it.vendor}</span> : null}
+              {it.sectionNumber ? (
+                <span className="rounded-[4px] border-[1.5px] border-ink bg-brand px-1.5 py-px text-[9px] font-extrabold tracking-[.4px] text-ink uppercase">
+                  Sec {it.sectionNumber.replace(/^sec(tion)?\.?\s*/i, '')}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
 export function AddTipButton({ onOpen }: { onOpen: () => void }) {
   const { user, openAuth } = useAuth()
   return (
@@ -219,7 +275,11 @@ export function WhatToKnow({
   // one-shot ref.
   const [openSecs, setOpenSecs] = useState<string[] | null>(null)
   const openInit = useRef(false)
-  useEffect(() => { openInit.current = false; setOpenSecs(null) }, [scope, targetId])
+  // Consensus synopses by section key. null = not loaded yet (the one-shot
+  // auto-open below waits for BOTH fetches); {} once resolved, even on error.
+  const [synopses, setSynopses] = useState<Record<string, Synopsis> | null>(null)
+  const [tipsLoaded, setTipsLoaded] = useState(false)
+  useEffect(() => { openInit.current = false; setOpenSecs(null); setSynopses(null); setTipsLoaded(false) }, [scope, targetId])
 
   // Fresh composer every time it opens.
   useEffect(() => {
@@ -236,15 +296,39 @@ export function WhatToKnow({
       .then((j) => {
         if (!alive || !j?.ok || !Array.isArray(j.data)) return
         setTips(j.data)
-        if (!openInit.current) {
-          openInit.current = true
-          const withTips = new Set((j.data as Tip[]).map((t) => t.section))
-          setOpenSecs(sections.filter((s) => withTips.has(s.key)).map((s) => s.key))
-        }
+        setTipsLoaded(true)
       })
       .catch(() => {})
     return () => { alive = false }
   }, [scope, targetId, user?.id])
+
+  // Load the fan-consensus synopses (derived editorial — no auth dependency).
+  // Resolves to {} on any failure so the auto-open below never stalls on it.
+  useEffect(() => {
+    if (!targetId) return
+    let alive = true
+    fetch('/api/section-synopses?scope=' + scope + '&targetId=' + encodeURIComponent(targetId))
+      .then((r) => r.json())
+      .then((j) => {
+        if (!alive) return
+        const map: Record<string, Synopsis> = {}
+        if (j?.ok && Array.isArray(j.data)) for (const s of j.data as Synopsis[]) map[s.section] = s
+        setSynopses(map)
+      })
+      .catch(() => { if (alive) setSynopses({}) })
+    return () => { alive = false }
+  }, [scope, targetId])
+
+  // One-shot auto-open once both fetches have resolved: cards with tips OR a
+  // synopsis open, empty ones closed. After that the toggles belong to the user
+  // (see openSecs above).
+  useEffect(() => {
+    if (openInit.current || !tipsLoaded || synopses === null) return
+    openInit.current = true
+    const withContent = new Set(tips.map((t) => t.section))
+    for (const k of Object.keys(synopses)) withContent.add(k)
+    setOpenSecs(sections.filter((s) => withContent.has(s.key)).map((s) => s.key))
+  }, [tipsLoaded, synopses, tips, sections])
 
   // Tips render individually now, sorted pinned/verified-first, then by net score
   // (ups minus downs), then recency. Votes mutate `tips` optimistically, so the
@@ -456,18 +540,27 @@ export function WhatToKnow({
         </div>
       ) : null}
 
-      {/* Section cards as an accordion IN the 2-up grid: Radix Root renders a
-          plain div, so grid composes; items-start stops a collapsed card
-          stretching to its open row-mate's height (equal-height rows are gone
-          by design). Controlled open state — see openSecs above. */}
+      {/* Section cards as an accordion in TWO INDEPENDENT columns (masonry-ish):
+          collapsing a card lets the cards below it in the same column slide up,
+          instead of holding the row height of its open neighbor. Radix passes
+          accordion state via context, so items compose fine inside the column
+          wrappers. Cards distribute round-robin (evens left, odds right) to
+          keep the old row-major reading order; on phones the wrappers become
+          display:contents and each card's `order: i` restores the flat
+          interleaved order in the single column. Controlled open state — see
+          openSecs above. */}
       <Accordion
         type="multiple"
         value={openSecs ?? []}
         onValueChange={setOpenSecs}
         className="mt-2 grid grid-cols-2 items-start gap-[30px] max-[860px]:grid-cols-1 max-[860px]:gap-6"
       >
-      {sections.map((s) => {
+      {[0, 1].map((col) => (
+        <div key={col} className="grid content-start gap-[30px] max-[860px]:contents">
+          {sections.map((s, i) => {
+        if (i % 2 !== col) return null
         const list = bySection[s.key] || []
+        const syn = synopses?.[s.key] ?? null
         const authors = uniqueAuthors(list)
         const isExp = !!expanded[s.key]
         const shown = isExp ? list : list.slice(0, 3)
@@ -475,8 +568,10 @@ export function WhatToKnow({
         const restAuthors = uniqueAuthors(rest)
         return (
           // last:border-b-2 restores the bottom border the base item's
-          // last:border-b-0 would strip from the grid's final card.
-          <AccordionItem key={s.key} value={s.key} className="overflow-hidden rounded-[16px] border-2 border-ink bg-cream shadow-punch-lg last:border-b-2">
+          // last:border-b-0 would strip from each column's final card.
+          // `order: i` is inert inside a column (evens/odds already ascend) but
+          // restores the flat interleave when the wrappers go display:contents.
+          <AccordionItem key={s.key} value={s.key} style={{ order: i }} className="overflow-hidden rounded-[16px] border-2 border-ink bg-cream shadow-punch-lg last:border-b-2">
             {/* Radix's AccordionHeader renders the h3, so the title is a span.
                 [&>svg]: variants restyle the baked-in chevron (size-4 muted). */}
             <AccordionTrigger className="cursor-pointer items-center gap-[14px] rounded-none px-[26px] py-[18px] hover:no-underline data-[state=open]:pb-1 max-[860px]:px-5 [&>svg]:size-6 [&>svg]:flex-none [&>svg]:translate-y-0 [&>svg]:text-ink">
@@ -491,6 +586,7 @@ export function WhatToKnow({
               </span>
             </AccordionTrigger>
             <AccordionContent className="px-[26px] pt-1.5 pb-[24px] max-[860px]:px-5">
+              {syn ? <SynopsisBlock s={syn} /> : null}
               {list.length ? (
                 <>
                   {shown.map(renderTip)}
@@ -519,7 +615,9 @@ export function WhatToKnow({
             </AccordionContent>
           </AccordionItem>
         )
-      })}
+          })}
+        </div>
+      ))}
       </Accordion>
 
       {lbx ? (
