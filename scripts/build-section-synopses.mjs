@@ -94,16 +94,27 @@ const SCHEMA = {
 
 const SYSTEM = [
   'You distil fan tips and reviews about ONE sports venue into per-section consensus synopses for Snapback.',
-  'A synopsis is ONE punchy fan-voice line (<=160 chars) stating the majority view, in the style:',
-  '"300 level is a great view, ~1/3 the price. Skip behind the dugout."',
-  'Rules:',
+  'A synopsis is the ONE line (<=160 chars, 1-2 short sentences) a friend who has been to this stadium would text you before the game.',
+  '',
+  'Voice — this is what makes the line good:',
+  '- Lead with the verdict, not the topic. Never open with "Fans say", "Reviewers agree", "Overall", or "The consensus is" — just say the thing.',
+  '- Talk to the reader: "Skip behind the dugout", "Grab the pastrami", "Take the 7 train".',
+  '- Keep the concrete specifics the sources give you — section numbers, prices, times, vendor names. Specificity is what makes it useful.',
+  '- Kill hedges: no "generally", "tends to", "some fans", "might want to", "consider". No exclamation points, no marketing fluff.',
+  '- One real split among sources is worth folding into the line as a caveat: "...but skip day games — zero shade."',
+  '',
+  'Example of the exact energy wanted:',
+  '  BAD:  "Many fans agree the upper deck offers good views at an affordable price point."',
+  '  GOOD: "300 level is a great view, ~1/3 the price. Skip behind the dugout."',
+  '',
+  'Grounding — non-negotiable:',
   '- Only restate claims present in the provided tips/reviews. Do NOT infer, generalise, or add outside knowledge.',
   '- Never invent prices, vendor names, or stadium section numbers — include them only when a source states them.',
   '- Weight verified/official voices and higher-voted tips more, but a lone contradicted claim is not consensus.',
   '- Every non-null section must cite supporting_ids: the ids of the tips/reviews it draws from.',
   '- getting_there: the synopsis is the transit-vs-rideshare verdict; fill from_city / from_airport only for legs the sources actually cover, else null.',
   '- food: items are the top recommended things to eat (best first) with vendor and stadium section number when stated; skip items without a clear name.',
-  '- Return null for any section whose content is too thin, off-topic, or genuinely conflicting.',
+  '- Return null for any section whose content is too thin, off-topic, or genuinely conflicting — no fake consensus.',
 ].join('\n')
 
 // ---- local D1 access ---------------------------------------------------------

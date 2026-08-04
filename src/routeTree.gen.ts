@@ -34,6 +34,7 @@ import { Route as ApiVenuePlansRouteImport } from './routes/api/venue-plans'
 import { Route as ApiVenueAmenitiesRouteImport } from './routes/api/venue-amenities'
 import { Route as ApiTipsRouteImport } from './routes/api/tips'
 import { Route as ApiTipVotesRouteImport } from './routes/api/tip-votes'
+import { Route as ApiTipHeadersRouteImport } from './routes/api/tip-headers'
 import { Route as ApiTeamsRouteImport } from './routes/api/teams'
 import { Route as ApiTeamRecordsRouteImport } from './routes/api/team-records'
 import { Route as ApiSectionSynopsesRouteImport } from './routes/api/section-synopses'
@@ -44,8 +45,10 @@ import { Route as ApiRankingsRouteImport } from './routes/api/rankings'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as ApiNextGamesRouteImport } from './routes/api/next-games'
 import { Route as ApiMatchScoreRouteImport } from './routes/api/match-score'
+import { Route as ApiGiveawayRouteImport } from './routes/api/giveaway'
 import { Route as ApiGamesRouteImport } from './routes/api/games'
 import { Route as ApiFollowRouteImport } from './routes/api/follow'
+import { Route as ApiFeedbackRouteImport } from './routes/api/feedback'
 import { Route as ApiFeedRouteImport } from './routes/api/feed'
 import { Route as ApiFanScoresRouteImport } from './routes/api/fan-scores'
 import { Route as ApiExpertNotesRouteImport } from './routes/api/expert-notes'
@@ -180,6 +183,11 @@ const ApiTipVotesRoute = ApiTipVotesRouteImport.update({
   path: '/api/tip-votes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTipHeadersRoute = ApiTipHeadersRouteImport.update({
+  id: '/api/tip-headers',
+  path: '/api/tip-headers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTeamsRoute = ApiTeamsRouteImport.update({
   id: '/api/teams',
   path: '/api/teams',
@@ -230,6 +238,11 @@ const ApiMatchScoreRoute = ApiMatchScoreRouteImport.update({
   path: '/api/match-score',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGiveawayRoute = ApiGiveawayRouteImport.update({
+  id: '/api/giveaway',
+  path: '/api/giveaway',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGamesRoute = ApiGamesRouteImport.update({
   id: '/api/games',
   path: '/api/games',
@@ -238,6 +251,11 @@ const ApiGamesRoute = ApiGamesRouteImport.update({
 const ApiFollowRoute = ApiFollowRouteImport.update({
   id: '/api/follow',
   path: '/api/follow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFeedbackRoute = ApiFeedbackRouteImport.update({
+  id: '/api/feedback',
+  path: '/api/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFeedRoute = ApiFeedRouteImport.update({
@@ -305,8 +323,10 @@ export interface FileRoutesByFullPath {
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
   '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
   '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
@@ -317,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/api/section-synopses': typeof ApiSectionSynopsesRoute
   '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
@@ -352,8 +373,10 @@ export interface FileRoutesByTo {
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
   '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
   '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
@@ -364,6 +387,7 @@ export interface FileRoutesByTo {
   '/api/section-synopses': typeof ApiSectionSynopsesRoute
   '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
@@ -400,8 +424,10 @@ export interface FileRoutesById {
   '/api/expert-notes': typeof ApiExpertNotesRoute
   '/api/fan-scores': typeof ApiFanScoresRoute
   '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
   '/api/follow': typeof ApiFollowRoute
   '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
   '/api/next-games': typeof ApiNextGamesRoute
   '/api/profile': typeof ApiProfileRoute
@@ -412,6 +438,7 @@ export interface FileRoutesById {
   '/api/section-synopses': typeof ApiSectionSynopsesRoute
   '/api/team-records': typeof ApiTeamRecordsRoute
   '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
   '/api/tip-votes': typeof ApiTipVotesRoute
   '/api/tips': typeof ApiTipsRoute
   '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
@@ -449,8 +476,10 @@ export interface FileRouteTypes {
     | '/api/expert-notes'
     | '/api/fan-scores'
     | '/api/feed'
+    | '/api/feedback'
     | '/api/follow'
     | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
     | '/api/next-games'
     | '/api/profile'
@@ -461,6 +490,7 @@ export interface FileRouteTypes {
     | '/api/section-synopses'
     | '/api/team-records'
     | '/api/teams'
+    | '/api/tip-headers'
     | '/api/tip-votes'
     | '/api/tips'
     | '/api/venue-amenities'
@@ -496,8 +526,10 @@ export interface FileRouteTypes {
     | '/api/expert-notes'
     | '/api/fan-scores'
     | '/api/feed'
+    | '/api/feedback'
     | '/api/follow'
     | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
     | '/api/next-games'
     | '/api/profile'
@@ -508,6 +540,7 @@ export interface FileRouteTypes {
     | '/api/section-synopses'
     | '/api/team-records'
     | '/api/teams'
+    | '/api/tip-headers'
     | '/api/tip-votes'
     | '/api/tips'
     | '/api/venue-amenities'
@@ -543,8 +576,10 @@ export interface FileRouteTypes {
     | '/api/expert-notes'
     | '/api/fan-scores'
     | '/api/feed'
+    | '/api/feedback'
     | '/api/follow'
     | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
     | '/api/next-games'
     | '/api/profile'
@@ -555,6 +590,7 @@ export interface FileRouteTypes {
     | '/api/section-synopses'
     | '/api/team-records'
     | '/api/teams'
+    | '/api/tip-headers'
     | '/api/tip-votes'
     | '/api/tips'
     | '/api/venue-amenities'
@@ -591,8 +627,10 @@ export interface RootRouteChildren {
   ApiExpertNotesRoute: typeof ApiExpertNotesRoute
   ApiFanScoresRoute: typeof ApiFanScoresRoute
   ApiFeedRoute: typeof ApiFeedRoute
+  ApiFeedbackRoute: typeof ApiFeedbackRoute
   ApiFollowRoute: typeof ApiFollowRoute
   ApiGamesRoute: typeof ApiGamesRoute
+  ApiGiveawayRoute: typeof ApiGiveawayRoute
   ApiMatchScoreRoute: typeof ApiMatchScoreRoute
   ApiNextGamesRoute: typeof ApiNextGamesRoute
   ApiProfileRoute: typeof ApiProfileRoute
@@ -603,6 +641,7 @@ export interface RootRouteChildren {
   ApiSectionSynopsesRoute: typeof ApiSectionSynopsesRoute
   ApiTeamRecordsRoute: typeof ApiTeamRecordsRoute
   ApiTeamsRoute: typeof ApiTeamsRoute
+  ApiTipHeadersRoute: typeof ApiTipHeadersRoute
   ApiTipVotesRoute: typeof ApiTipVotesRoute
   ApiTipsRoute: typeof ApiTipsRoute
   ApiVenueAmenitiesRoute: typeof ApiVenueAmenitiesRoute
@@ -792,6 +831,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTipVotesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tip-headers': {
+      id: '/api/tip-headers'
+      path: '/api/tip-headers'
+      fullPath: '/api/tip-headers'
+      preLoaderRoute: typeof ApiTipHeadersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/teams': {
       id: '/api/teams'
       path: '/api/teams'
@@ -862,6 +908,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMatchScoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/giveaway': {
+      id: '/api/giveaway'
+      path: '/api/giveaway'
+      fullPath: '/api/giveaway'
+      preLoaderRoute: typeof ApiGiveawayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/games': {
       id: '/api/games'
       path: '/api/games'
@@ -874,6 +927,13 @@ declare module '@tanstack/react-router' {
       path: '/api/follow'
       fullPath: '/api/follow'
       preLoaderRoute: typeof ApiFollowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/feedback': {
+      id: '/api/feedback'
+      path: '/api/feedback'
+      fullPath: '/api/feedback'
+      preLoaderRoute: typeof ApiFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/feed': {
@@ -959,8 +1019,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiExpertNotesRoute: ApiExpertNotesRoute,
   ApiFanScoresRoute: ApiFanScoresRoute,
   ApiFeedRoute: ApiFeedRoute,
+  ApiFeedbackRoute: ApiFeedbackRoute,
   ApiFollowRoute: ApiFollowRoute,
   ApiGamesRoute: ApiGamesRoute,
+  ApiGiveawayRoute: ApiGiveawayRoute,
   ApiMatchScoreRoute: ApiMatchScoreRoute,
   ApiNextGamesRoute: ApiNextGamesRoute,
   ApiProfileRoute: ApiProfileRoute,
@@ -971,6 +1033,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSectionSynopsesRoute: ApiSectionSynopsesRoute,
   ApiTeamRecordsRoute: ApiTeamRecordsRoute,
   ApiTeamsRoute: ApiTeamsRoute,
+  ApiTipHeadersRoute: ApiTipHeadersRoute,
   ApiTipVotesRoute: ApiTipVotesRoute,
   ApiTipsRoute: ApiTipsRoute,
   ApiVenueAmenitiesRoute: ApiVenueAmenitiesRoute,

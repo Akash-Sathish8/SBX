@@ -242,12 +242,13 @@ export function AddTipButton({ onOpen }: { onOpen: () => void }) {
 }
 
 export function WhatToKnow({
-  scope, targetId, composerOpen = false, onComposerClose, cancelLabel = 'Cancel', leagues,
+  scope, targetId, composerOpen = false, onComposerClose, onTipPosted, cancelLabel = 'Cancel', leagues,
 }: {
   scope: 'venue' | 'event'
   targetId: string
   composerOpen?: boolean
   onComposerClose?: () => void
+  onTipPosted?: () => void // SUCCESS-ONLY (onComposerClose also fires on cancel) — giveaway entry hook
   cancelLabel?: string // "Skip" on the post-rank handoff
   leagues?: League[] // tenant leagues (venue) or the game's league (event) — flavors the composer placeholders
 }) {
@@ -383,7 +384,7 @@ export function WhatToKnow({
       })
       const j = await r.json().catch(() => ({}))
       if (r.ok && j?.ok && Array.isArray(j.data)) {
-        setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.()
+        setTips(j.data); setDraft(''); setTitle(''); onComposerClose?.(); onTipPosted?.()
         // Posting into a collapsed (likely empty) card must not hide the result.
         setOpenSecs((p) => { const cur = p ?? []; return cur.includes(sec) ? cur : [...cur, sec] })
       }

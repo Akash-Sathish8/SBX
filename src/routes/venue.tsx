@@ -15,6 +15,9 @@ import { VenueMap } from '../components/VenueMap'
 import { useLeagueRecords, fmtRecord } from '../components/TeamRecord'
 import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
 import { LeaveTipPrompt } from '../components/LeaveTipPrompt'
+import { IntelPrompt } from '../components/IntelPrompt'
+import { isIntelPromptSuppressed, suppressIntelPrompt } from '../lib/intelPrompt'
+import { isGiveawaySuppressed, suppressGiveaway, enterGiveaway } from '../lib/giveaway'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
 import { useAuth } from '../components/auth/AuthProvider'
@@ -34,17 +37,21 @@ export const Route = createFileRoute('/venue')({
   // loads / shared links to venues whose ESPN id is all digits).
   // `?logged=1` is the post-log handoff from EVERY log entry point: opens the
   // "Leave a tip?" dialog, then gets stripped from the URL on close (replace) so
-  // refresh/back can't re-fire it. `?intel=1` just scrolls to the "What do I
-  // need to know?" section (tips + reviews) — nothing force-opened. `?tip=1` /
-  // `?review=1` additionally auto-open a composer (older handoffs, kept working for
-  // existing links). Kept optional so every plain `<Link to="/venue" search={{ id }}>`
-  // stays valid.
+  // refresh/back can't re-fire it. `?intel=1` scrolls to the "What do I need to
+  // know?" section (tips + reviews) AND — first visit per device — opens the
+  // contribution prompt (tip / website feedback). `?tip=1` / `?review=1`
+  // additionally auto-open a composer (older handoffs, kept working for existing
+  // links). `?fb=1` is the intel prompt's sign-in continuation for the feedback
+  // path (must be whitelisted here or the OAuth return drops it). Kept optional
+  // so every plain `<Link to="/venue" search={{ id }}>` stays valid.
   validateSearch: (s: Record<string, unknown>) => {
-    const out: { id: string; review?: 1; tip?: 1; intel?: 1; logged?: 1 } = { id: s.id != null ? String(s.id) : '' }
+    const out: { id: string; review?: 1; tip?: 1; intel?: 1; logged?: 1; fb?: 1; gw?: 1 } = { id: s.id != null ? String(s.id) : '' }
     if (s.review === '1' || s.review === 1) out.review = 1
     if (s.tip === '1' || s.tip === 1) out.tip = 1
     if (s.intel === '1' || s.intel === 1) out.intel = 1
     if (s.logged === '1' || s.logged === 1) out.logged = 1
+    if (s.fb === '1' || s.fb === 1) out.fb = 1
+    if (s.gw === '1' || s.gw === 1) out.gw = 1 // giveaway campaign marker — rides intel AND the tip/fb continuations
     return out
   },
   head: () => ({
@@ -78,7 +85,7 @@ const vscoreValCls = 'mt-[6px] font-display text-[34px] leading-none tracking-[.
 const vscoreSubCls = 'mt-[5px] text-[11px] font-semibold tracking-[.2px] text-[#9a9a92]'
 
 function VenuePage() {
-  const { id: rawId, review, tip, intel, logged } = Route.useSearch()
+  const { id: rawId, review, tip, intel, logged, fb, gw } = Route.useSearch()
   const id = (rawId || '').replace(/[^a-z0-9_-]/gi, '')
   const [venue, setVenue] = useState<Venue | null | undefined>(undefined) // undefined = loading
   const [games, setGames] = useState<Game[] | null>(null)
@@ -125,11 +132,11 @@ function VenuePage() {
     if (!id) return <div className={loadwrap}>No venue selected. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
     if (venue === undefined) return <div className={loadwrap}>Loading venue…</div>
     if (venue === null) return <div className={loadwrap}>Couldn't load this venue. <Link to="/venues" className={ulink}>Back to venues →</Link></div>
-    return <VenueContent v={venue} games={games} past={past} review={review === 1} tip={tip === 1} intel={intel === 1} logged={logged === 1} />
+    return <VenueContent v={venue} games={games} past={past} review={review === 1} tip={tip === 1} intel={intel === 1} logged={logged === 1} fb={fb === 1} gw={gw === 1} />
   }
 }
 
-function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue; games: Game[] | null; past: Game[] | null; review: boolean; tip: boolean; intel: boolean; logged: boolean }) {
+function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { v: Venue; games: Game[] | null; past: Game[] | null; review: boolean; tip: boolean; intel: boolean; logged: boolean; fb: boolean; gw: boolean }) {
   const { user, openAuth } = useAuth()
   const navigate = useNavigate()
   const router = useRouter()
@@ -207,6 +214,85 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
     forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     if (user) { setFromLog(true); setTipOpen(true); stripLogged() }
     else { stripLogged({ tip: 1 }); openAuth('signin') }
+  }
+
+  // `?intel=1` — the shared-link contribution prompt (tip / website feedback).
+  // Auto-open only for devices that haven't answered or dismissed before
+  // (suppression is the auto-open gate ONLY); `!logged` keeps it from stacking
+  // under the post-log LeaveTipPrompt if both flags ever coexist. The existing
+  // scroll-to-forum effect above keeps firing untouched, so suppressed devices
+  // still land on the intel section like before. `?gw=1` marks the first-pitch
+  // GIVEAWAY campaign: its own suppression key (dismissing the plain prompt
+  // weeks ago must not hide the giveaway card), the lineup-card skin, and a
+  // confetti congrats step once the fan's tip/feedback lands.
+  const [intelPrompt, setIntelPrompt] = useState(false)
+  const [intelStart, setIntelStart] = useState<'feedback' | 'congrats' | undefined>(undefined)
+  const [gwAlready, setGwAlready] = useState(false)
+  useEffect(() => {
+    if (intel && !logged && !(gw ? isGiveawaySuppressed() : isIntelPromptSuppressed())) setIntelPrompt(true)
+  }, [intel, logged, gw])
+  // `?fb=1` — the feedback path's sign-in continuation, mirroring `tip && user`
+  // above: survives the modal sign-in AND the Google OAuth full-page redirect
+  // (the param persists in the URL). Deliberately ignores suppression — the fan
+  // explicitly chose feedback; reopen straight on the form.
+  useEffect(() => {
+    if (fb && user) { setIntelStart('feedback'); setIntelPrompt(true) }
+  }, [fb, user])
+  const stripIntel = (extra?: { tip?: 1; fb?: 1; gw?: 1 }) =>
+    navigate({
+      to: '/venue',
+      search: (s: Record<string, unknown>) => {
+        const { intel: _intel, fb: _fb, gw: _gw, ...rest } = s
+        return { ...rest, ...extra } as any
+      },
+      replace: true,
+    })
+  // No history.back() here (unlike dismissTipPrompt): the fan arrived VIA the
+  // shared link, so every close path keeps them on the venue page. Dismissing
+  // the giveaway card sets BOTH keys — a fan who declined the stronger ask
+  // shouldn't get the weaker one later.
+  const closeIntelPrompt = () => {
+    setIntelPrompt(false); setIntelStart(undefined)
+    suppressIntelPrompt(); if (gw) suppressGiveaway()
+    stripIntel()
+  }
+  // Tip path — same shape as acceptTipPrompt, riding the long-lived ?tip=1
+  // continuation for signed-out fans. Suppress immediately: choosing a path is
+  // engagement, and the `tip && user` effect above never consults suppression.
+  // `gw` stays in the URL through the composer so the entry can record after
+  // the post (and survive an OAuth round-trip); the giveaway key is only set
+  // once the entry lands (or on dismiss).
+  const acceptIntelTip = () => {
+    setIntelPrompt(false); suppressIntelPrompt()
+    forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (user) { setFromLog(true); setTipOpen(true); stripIntel(gw ? { gw: 1 } : undefined) }
+    else { stripIntel(gw ? { tip: 1, gw: 1 } : { tip: 1 }); openAuth('signin') }
+  }
+  // Feedback path, signed out: swap ?intel for ?fb=1 BEFORE opening auth (the
+  // param is what survives an OAuth redirect). No suppression yet — the
+  // continuation completes it.
+  const intelFeedbackAuth = () => {
+    setIntelPrompt(false)
+    stripIntel(gw ? { fb: 1, gw: 1 } : { fb: 1 }); openAuth('signin')
+  }
+  // SUCCESS-ONLY tip hook (onComposerClose also fires on cancel — no entry
+  // there). Record the entry, make a refresh inert (params stripped + both
+  // suppression keys set), then celebrate. Entry-POST failure still
+  // celebrates: the fan DID contribute; the runbook query reconciles.
+  const tipPosted = async () => {
+    if (!gw) return
+    const g = await enterGiveaway(v.id, 'tip')
+    suppressGiveaway(); suppressIntelPrompt()
+    stripIntel()
+    if (g.closed) return
+    setGwAlready(!!g.alreadyEntered)
+    setIntelStart('congrats'); setIntelPrompt(true)
+  }
+  // Feedback path counterpart: IntelPrompt records the entry itself and calls
+  // this the moment it lands, so a mid-congrats refresh can't re-prompt.
+  const intelEntered = () => {
+    suppressGiveaway(); suppressIntelPrompt()
+    stripIntel()
   }
 
   const tenantAbbrs = new Set(v.teams.map((t) => t.abbr))
@@ -309,7 +395,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
         </div>
         <div className={ssubCls}>Insider tips &amp; reviews from fans who've actually been to {v.name}</div>
         <ExpertNotes scope="venue" targetId={v.id} />
-        <WhatToKnow scope="venue" targetId={v.id} leagues={v.teams.map((t) => t.league)} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
+        <WhatToKnow scope="venue" targetId={v.id} leagues={v.teams.map((t) => t.league)} composerOpen={tipOpen} onComposerClose={() => setTipOpen(false)} onTipPosted={tipPosted} cancelLabel={tip || fromLog ? 'Skip' : 'Cancel'} />
         <div className="mt-8">
           <Reviews
             scope="venue"
@@ -356,6 +442,12 @@ function VenueContent({ v, games, past, review, tip, intel, logged }: { v: Venue
       <NearbyVenues city={v.city} state={v.state} excludeId={v.id} />
 
       <LeaveTipPrompt open={tipPrompt} venueName={v.name} onAccept={acceptTipPrompt} onDismiss={dismissTipPrompt} />
+      <IntelPrompt
+        open={intelPrompt} venueName={v.name} venueId={v.id}
+        startAt={intelStart} giveaway={gw} alreadyEntered={gwAlready} signedIn={!!user}
+        onLeaveTip={acceptIntelTip} onFeedbackAuthNeeded={intelFeedbackAuth}
+        onDismiss={closeIntelPrompt} onComplete={closeIntelPrompt} onEntered={intelEntered}
+      />
     </>
   )
 }

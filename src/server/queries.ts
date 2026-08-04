@@ -7,7 +7,7 @@ import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, s
 import { db } from './db/client'
 import {
   games, teams, venues, venueTeams, conferences, conferenceTeams,
-  user, userRankings, venueVisits, venuePlans, tips, tipVotes, reviews, reviewVotes, expertNotes, sectionSynopses, venueAmenities, venueFacts, assistantUsage, follows,
+  user, userRankings, venueVisits, venuePlans, tips, tipVotes, tipHeaders, reviews, reviewVotes, expertNotes, sectionSynopses, venueAmenities, venueFacts, assistantUsage, follows, siteFeedback, giveawayEntries,
 } from './db/schema'
 import type { Game, GameTeam, Venue, TeamInfo } from '../lib/espn'
 import type { League } from '../lib/sports'
@@ -715,9 +715,31 @@ export async function dbAddTip(userId: string, author: string, scope: string, ta
 }
 
 export async function dbDeleteTip(userId: string, id: string): Promise<void> {
-  const deleted = await db().delete(tips).where(and(eq(tips.id, id), eq(tips.userId, userId))).returning({ id: tips.id })
-  // Only sweep votes when the caller really owned (and deleted) the tip.
-  if (deleted.length) await db().delete(tipVotes).where(eq(tipVotes.tipId, id))
+  // Children first: tip_votes and tip_headers FK-reference tips and D1 enforces
+  // foreign keys, so deleting the parent while a child row exists fails. The
+  // ownership check up front keeps a non-owner from sweeping another's rows.
+  const owned = await db().select({ id: tips.id }).from(tips).where(and(eq(tips.id, id), eq(tips.userId, userId)))
+  if (!owned.length) return
+  await db().delete(tipVotes).where(eq(tipVotes.tipId, id))
+  await db().delete(tipHeaders).where(eq(tipHeaders.tipId, id))
+  await db().delete(tips).where(and(eq(tips.id, id), eq(tips.userId, userId)))
+}
+
+// ---- tip headers (Claude one-liners for the guide builder) -------------------
+
+// Saved headers for a set of tips (tip id -> header; '' = model skipped it).
+export async function dbGetTipHeaders(tipIds: string[]): Promise<Record<string, string>> {
+  if (!tipIds.length) return {}
+  const rows = await db().select().from(tipHeaders).where(inArray(tipHeaders.tipId, tipIds))
+  return Object.fromEntries(rows.map((r) => [r.tipId, r.header]))
+}
+
+export async function dbSaveTipHeaders(entries: Array<{ tipId: string; header: string }>): Promise<void> {
+  if (!entries.length) return
+  const createdAt = new Date().toISOString()
+  await db().insert(tipHeaders)
+    .values(entries.map((e) => ({ ...e, createdAt })))
+    .onConflictDoNothing() // write-once: a concurrent request generating the same tip is fine
 }
 
 // The caller's own votes on a target's tips (tip id -> 1 | -1); `voter` is a user
@@ -1009,6 +1031,42 @@ export async function dbFollowCounts(userId: string): Promise<{ followers: numbe
     db().select({ n: count() }).from(follows).where(eq(follows.followerId, userId)),
   ])
   return { followers: Number(followers[0]?.n ?? 0), following: Number(following[0]?.n ?? 0) }
+}
+
+// ---- site feedback (private, from the ?intel=1 prompt) -----------------------
+
+export async function dbAddSiteFeedback(userId: string, body: string, venueId: string | null, path: string | null): Promise<void> {
+  await db().insert(siteFeedback).values({ id: crypto.randomUUID(), userId, venueId, path, body, createdAt: new Date().toISOString() })
+}
+
+// ISO strings compare lexicographically, so createdAt >= sinceIso is a clean
+// rolling window; the caller turns this into a rate cap.
+export async function dbCountRecentSiteFeedback(userId: string, sinceIso: string): Promise<number> {
+  const rows = await db().select({ n: count() }).from(siteFeedback)
+    .where(and(eq(siteFeedback.userId, userId), gte(siteFeedback.createdAt, sinceIso)))
+  return Number(rows[0]?.n ?? 0)
+}
+
+// ---- giveaway entries (first-pitch campaign, via the ?gw=1 prompt) -----------
+
+// Legitimacy window for /api/giveaway: the entry claim must follow a real
+// contribution. ISO strings compare lexicographically.
+export async function dbCountRecentTips(userId: string, sinceIso: string): Promise<number> {
+  const rows = await db().select({ n: count() }).from(tips)
+    .where(and(eq(tips.userId, userId), gte(tips.createdAt, sinceIso)))
+  return Number(rows[0]?.n ?? 0)
+}
+
+export async function dbHasGiveawayEntry(userId: string): Promise<boolean> {
+  const rows = await db().select({ userId: giveawayEntries.userId }).from(giveawayEntries)
+    .where(eq(giveawayEntries.userId, userId)).limit(1)
+  return rows.length > 0
+}
+
+export async function dbAddGiveawayEntry(userId: string, source: string, venueId: string | null): Promise<void> {
+  await db().insert(giveawayEntries)
+    .values({ userId, source, venueId, createdAt: new Date().toISOString() })
+    .onConflictDoNothing() // one entry per fan — a concurrent double-submit is fine
 }
 
 // Everything the public profile (/u/$username) renders. `userId` is internal — the
