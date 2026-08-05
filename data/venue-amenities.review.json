@@ -1,0 +1,114 @@
+[
+  {
+    "venueId": "208",
+    "venueName": "Yankee Stadium",
+    "asOf": "2026-07-21",
+    "officialMapUrl": "https://www.mlb.com/yankees/ballpark/concourse-map",
+    "total": 9,
+    "byType": {
+      "food": 4,
+      "other": 1,
+      "gate": 4
+    },
+    "byLevel": {
+      "Field Level (100s)": 3,
+      "Terrace Level (300s)": 1,
+      "Main Level (200s)": 1
+    },
+    "diagram": true,
+    "flags": {
+      "placed": 5,
+      "listOnly": 4,
+      "thin": false
+    }
+  },
+  {
+    "venueId": "1830",
+    "venueName": "Madison Square Garden",
+    "asOf": "2026-07-21",
+    "officialMapUrl": "https://www.msg.com/madison-square-garden/venue-guide/",
+    "total": 6,
+    "byType": {
+      "gate": 2,
+      "guest-services": 2,
+      "restroom": 2
+    },
+    "byLevel": {
+      "Madison Concourse (100s)": 2,
+      "Garden Concourse (200s)": 2
+    },
+    "diagram": false,
+    "flags": {
+      "placed": 4,
+      "listOnly": 2,
+      "thin": true
+    }
+  },
+  {
+    "venueId": "3798",
+    "venueName": "Lambeau Field",
+    "asOf": "2026-07-21",
+    "officialMapUrl": "https://www.packers.com/lambeau-field/",
+    "total": 2,
+    "byType": {
+      "gate": 2
+    },
+    "byLevel": {},
+    "diagram": false,
+    "flags": {
+      "placed": 0,
+      "listOnly": 2,
+      "thin": true
+    }
+  },
+  {
+    "venueId": "5348",
+    "venueName": "Mercedes-Benz Stadium",
+    "asOf": "2026-07-21",
+    "officialMapUrl": "https://www.mercedesbenzstadium.com/a-to-z-guide",
+    "total": 8,
+    "byType": {
+      "guest-services": 4,
+      "gate": 2,
+      "atm": 1,
+      "other": 1
+    },
+    "byLevel": {
+      "100 Concourse": 1,
+      "200 Concourse": 2,
+      "300 Concourse": 2
+    },
+    "diagram": false,
+    "flags": {
+      "placed": 4,
+      "listOnly": 4,
+      "thin": true
+    }
+  },
+  {
+    "venueId": "7065",
+    "venueName": "SoFi Stadium",
+    "asOf": "2026-07-21",
+    "officialMapUrl": "https://www.sofistadium.com/plan-your-visit/a-z-guide",
+    "total": 23,
+    "byType": {
+      "charging": 10,
+      "first-aid": 6,
+      "guest-services": 2,
+      "atm": 1,
+      "water": 1,
+      "gate": 3
+    },
+    "byLevel": {
+      "Level 3 (100s & 200s)": 6,
+      "Level 6 (300s & 400s)": 10,
+      "Level 8 (500s)": 2
+    },
+    "diagram": true,
+    "flags": {
+      "placed": 16,
+      "listOnly": 7,
+      "thin": false
+    }
+  }
+]

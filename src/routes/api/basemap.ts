@@ -1,62 +1,74 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { env } from 'cloudflare:workers';
-import type { R2Bucket, R2Range } from '@cloudflare/workers-types';
+import { createFileRoute } from '@tanstack/react-router'
+import { env } from 'cloudflare:workers'
 
-// Serves the Protomaps basemap (a single .pmtiles extract) from R2 with HTTP
-// Range support, so maplibre's pmtiles protocol can read the directory header
-// and individual tiles via byte-range requests. Returns 404 until the extract is
-// uploaded (`wrangler r2 object put sbx-tiles/basemap.pmtiles --file=…`). The map
-// points here (same origin) in dev, preview and prod — it's the only basemap
-// source — so keep basemap.pmtiles present in each environment's R2 bucket.
-const KEY = 'basemap.pmtiles';
+// Serves the Protomaps vector basemap (basemap.pmtiles in the TILES R2 bucket)
+// to maplibre's pmtiles protocol, which reads the archive with absolute HTTP
+// range requests — so this route is a thin R2 range proxy. The archive is
+// replaced wholesale (never edited), so responses cache hard; the ETag lets the
+// pmtiles client detect a swapped archive.
+const KEY = 'basemap.pmtiles'
 
-function getBucket(): R2Bucket | null {
-  return (env.TILES as R2Bucket | undefined) ?? null;
+const baseHeaders = (etag: string) => ({
+  'Accept-Ranges': 'bytes',
+  'Content-Type': 'application/octet-stream',
+  'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+  ETag: etag,
+  // pmtiles fetches from the page origin; explicit CORS keeps preview URLs working.
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'range,if-match',
+  'Access-Control-Expose-Headers': 'etag,content-range,content-length',
+})
+
+// "bytes=start-end" (end inclusive, both absolute — the only form pmtiles sends).
+function parseRange(h: string): { offset: number; length?: number } | null {
+  const m = /^bytes=(\d+)-(\d+)?$/.exec(h.trim())
+  if (!m) return null
+  const offset = Number(m[1])
+  const end = m[2] === undefined ? undefined : Number(m[2])
+  if (end !== undefined && end < offset) return null
+  return { offset, length: end === undefined ? undefined : end - offset + 1 }
 }
 
 export const Route = createFileRoute('/api/basemap')({
   server: {
     handlers: {
+      OPTIONS: async () =>
+        new Response(null, { status: 204, headers: baseHeaders('"preflight"') }),
+      HEAD: async () => {
+        const head = await (env as any).TILES.head(KEY)
+        if (!head) return new Response('Basemap not uploaded', { status: 404 })
+        return new Response(null, {
+          status: 200,
+          headers: { ...baseHeaders(head.httpEtag), 'Content-Length': String(head.size) },
+        })
+      },
       GET: async ({ request }) => {
-        const bucket = getBucket();
-        if (!bucket) return new Response('tiles bucket not bound', { status: 503 });
+        const tiles = (env as any).TILES
+        const rangeHeader = request.headers.get('range')
+        const range = rangeHeader ? parseRange(rangeHeader) : null
+        if (rangeHeader && !range) return new Response('Bad range', { status: 416 })
 
-        const rangeHeader = request.headers.get('range');
-        let range: R2Range | undefined;
-        if (rangeHeader) {
-          const m = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
-          if (m) {
-            const start = m[1] ? Number(m[1]) : undefined;
-            const end = m[2] ? Number(m[2]) : undefined;
-            if (start !== undefined && end !== undefined) range = { offset: start, length: end - start + 1 };
-            else if (start !== undefined) range = { offset: start };
-            else if (end !== undefined) range = { suffix: end };
-          }
+        const obj = range
+          ? await tiles.get(KEY, { range: { offset: range.offset, ...(range.length !== undefined ? { length: range.length } : {}) } })
+          : await tiles.get(KEY)
+        if (!obj) return new Response('Basemap not uploaded — see wrangler.jsonc TILES notes', { status: 404 })
+
+        if (range) {
+          const end = range.length !== undefined ? range.offset + range.length - 1 : obj.size - 1
+          return new Response(obj.body, {
+            status: 206,
+            headers: {
+              ...baseHeaders(obj.httpEtag),
+              'Content-Range': `bytes ${range.offset}-${end}/${obj.size}`,
+              'Content-Length': String(end - range.offset + 1),
+            },
+          })
         }
-
-        const obj = await bucket.get(KEY, range ? { range } : undefined);
-        if (!obj) return new Response('not found', { status: 404 });
-
-        const headers = new Headers();
-        headers.set('Content-Type', 'application/octet-stream');
-        headers.set('Accept-Ranges', 'bytes');
-        headers.set('Cache-Control', 'public, max-age=86400');
-        headers.set('Access-Control-Allow-Origin', '*');
-
-        // The R2 stream type (workers-types) differs from lib.dom's ReadableStream
-        // in this isomorphic project; cast at the Response boundary only.
-        const body = obj.body as unknown as ReadableStream;
-
-        if (rangeHeader && obj.range && 'offset' in obj.range) {
-          const offset = (obj.range as { offset?: number }).offset ?? 0;
-          const length = (obj.range as { length?: number }).length ?? obj.size - offset;
-          headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${obj.size}`);
-          headers.set('Content-Length', String(length));
-          return new Response(body, { status: 206, headers });
-        }
-        headers.set('Content-Length', String(obj.size));
-        return new Response(body, { headers });
+        return new Response(obj.body, {
+          status: 200,
+          headers: { ...baseHeaders(obj.httpEtag), 'Content-Length': String(obj.size) },
+        })
       },
     },
   },
-});
+})

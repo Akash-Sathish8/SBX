@@ -3,7 +3,9 @@
   "name": "sbx",
   "compatibility_date": "2026-06-10",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  // Custom entry (src/server.ts) wraps TanStack Start's fetch handler and adds a
+  // `scheduled` handler for the live-score cron below.
+  "main": "src/server.ts",
   // Serve the worker at sbx.snapbacksports.com. custom_domain lets Cloudflare
   // create the proxied DNS record + SSL cert and bind the route on deploy.
   // The snapbacksports.com zone is managed in this same Cloudflare account.
@@ -23,19 +25,39 @@
     // once traffic is steady.
     "head_sampling_rate": 1
   },
-  // Admin override store (match results, Casey's position, spend, visibility,
-  // YouTube ids, stadium/match overrides, ESPN health, underdog referral).
-  // Namespaces created in the Snapback Sports Cloudflare account via
-  // `wrangler kv namespace create sbx-kv` (+ `--preview`).
-  "kv_namespaces": [
+  // Refresh today's live game scores in D1 every 2 minutes (src/server/cron.ts).
+  "triggers": {
+    "crons": ["*/2 * * * *"]
+  },
+  // Better Auth needs its public origin to build the Google OAuth redirect_uri
+  // (https://<origin>/api/auth/callback/google — register that in the Google
+  // Cloud console). Secrets AUTH_SECRET / GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+  // are set with `wrangler secret put ...`.
+  "vars": {
+    "BETTER_AUTH_URL": "https://sbx.snapbacksports.com"
+  },
+  // SBX system-of-record (local dev uses a local SQLite file and ignores the
+  // id). Schema is defined in Drizzle (src/server/db/schema.ts);
+  // `npm run db:generate` authors migrations into ./drizzle and `npm run
+  // db:migrate:local | db:migrate:remote` applies them via the migrations_dir below.
+  "d1_databases": [
     {
-      "binding": "KV",
-      "id": "2748f19e5a204da08549fbc3c513bd02",
-      "preview_id": "97dc09137084488fa9fcc4dd6c8580f7"
+      "binding": "DB",
+      "database_name": "sbx-db",
+      "database_id": "02ff973c-14b4-4e4f-83f1-6b8c154e18ac",
+      "migrations_dir": "drizzle"
     }
   ],
-  // Protomaps basemap: one .pmtiles extract served by /api/basemap (byte-range
-  // reads). Bucket created via `wrangler r2 bucket create sbx-tiles`.
+  // Protomaps vector basemap for the venue-page map, served with HTTP ranges by
+  // /api/basemap. Local dev uses wrangler's R2 simulator:
+  //   npm run maps:extract && npm run maps:upload:local
+  // REMOTE DEPLOY GATE: R2 must first be enabled on the Cloudflare account
+  // (dashboard toggle), then
+  //   wrangler r2 bucket create sbx-tiles && npm run maps:upload:remote
+  // maps:upload:remote uses the pmtiles CLI's S3 multipart upload (wrangler
+  // caps `r2 object put` at 300 MiB; the extract is ~2.4 GiB). It needs an R2
+  // API token (dashboard: R2 -> Manage API Tokens, Object Read & Write on
+  // sbx-tiles) as AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY in .env.local.
   "r2_buckets": [
     {
       "binding": "TILES",

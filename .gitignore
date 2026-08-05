@@ -4,13 +4,21 @@ dist
 dist-ssr
 *.local
 .env
+.dev.vars
+.dev.vars.*
 .nitro
 .tanstack
 .wrangler
 .output
+# Regenerable D1 seed (rebuild with `npm run db:ingest`)
+db/seed.generated.sql
+# Regenerable 5-year game history, ~57MB across per-season files
+# (rebuild + apply with `npm run db:ingest:history`)
+db/seed.history-*.generated.sql
 .vinxi
 __unconfig*
 todos.json
 .gstack/
-.dev.vars
 worker-configuration.d.ts
+# Local map tooling: pmtiles CLI binary + basemap extracts (big; R2-hosted in prod)
+.cache/

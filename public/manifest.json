@@ -1,25 +1,17 @@
 {
+  "name": "Snapback SBX",
   "short_name": "Snapback",
-  "name": "Snapback — Casey's World Cup 2026 Tracker",
-  "icons": [
-    {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "logo192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "logo512.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
-  "start_url": ".",
+  "description": "Find, log, and rank your live sports experiences.",
+  "id": "/",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#141414",
-  "background_color": "#141414"
+  "background_color": "#f4f4f1",
+  "theme_color": "#141410",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

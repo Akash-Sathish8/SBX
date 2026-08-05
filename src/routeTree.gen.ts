@@ -9,39 +9,68 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WeekendRouteImport } from './routes/weekend'
 import { Route as VenuesRouteImport } from './routes/venues'
+import { Route as VenuePlanRouteImport } from './routes/venue-plan'
 import { Route as VenueRouteImport } from './routes/venue'
-import { Route as GuideRouteImport } from './routes/guide'
+import { Route as TeamsRouteImport } from './routes/teams'
+import { Route as TeamRouteImport } from './routes/team'
+import { Route as StadiumsRouteImport } from './routes/stadiums'
+import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as RankRouteImport } from './routes/rank'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as NearRouteImport } from './routes/near'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as GameRouteImport } from './routes/game'
-import { Route as CaseyRouteImport } from './routes/casey'
-import { Route as BuildRouteImport } from './routes/build'
+import { Route as FeedRouteImport } from './routes/feed'
+import { Route as ConferencesRouteImport } from './routes/conferences'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CaseyIndexRouteImport } from './routes/casey.index'
-import { Route as VenueIdRouteImport } from './routes/venue_.$id'
-import { Route as GameIdRouteImport } from './routes/game_.$id'
-import { Route as CaseyAdminRouteImport } from './routes/casey.admin'
-import { Route as ApiVisibilityRouteImport } from './routes/api/visibility'
-import { Route as ApiTodayRouteImport } from './routes/api/today'
-import { Route as ApiStandingsRouteImport } from './routes/api/standings'
-import { Route as ApiOgRouteImport } from './routes/api/og'
+import { Route as UUsernameRouteImport } from './routes/u/$username'
+import { Route as ApiVisitsRouteImport } from './routes/api/visits'
+import { Route as ApiVenuesRouteImport } from './routes/api/venues'
+import { Route as ApiVenueStatsRouteImport } from './routes/api/venue-stats'
+import { Route as ApiVenuePlansRouteImport } from './routes/api/venue-plans'
+import { Route as ApiVenueAmenitiesRouteImport } from './routes/api/venue-amenities'
+import { Route as ApiTipsRouteImport } from './routes/api/tips'
+import { Route as ApiTipVotesRouteImport } from './routes/api/tip-votes'
+import { Route as ApiTipHeadersRouteImport } from './routes/api/tip-headers'
+import { Route as ApiTeamsRouteImport } from './routes/api/teams'
+import { Route as ApiTeamRecordsRouteImport } from './routes/api/team-records'
+import { Route as ApiSectionSynopsesRouteImport } from './routes/api/section-synopses'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
+import { Route as ApiReviewsRouteImport } from './routes/api/reviews'
+import { Route as ApiReviewVotesRouteImport } from './routes/api/review-votes'
+import { Route as ApiRankingsRouteImport } from './routes/api/rankings'
+import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiNextGamesRouteImport } from './routes/api/next-games'
 import { Route as ApiMatchScoreRouteImport } from './routes/api/match-score'
-import { Route as ApiLiveTodayRouteImport } from './routes/api/live-today'
-import { Route as ApiLiveRouteImport } from './routes/api/live'
-import { Route as ApiBracketRouteImport } from './routes/api/bracket'
-import { Route as ApiBootstrapRouteImport } from './routes/api/bootstrap'
+import { Route as ApiGiveawayRouteImport } from './routes/api/giveaway'
+import { Route as ApiGamesRouteImport } from './routes/api/games'
+import { Route as ApiFollowRouteImport } from './routes/api/follow'
+import { Route as ApiFeedbackRouteImport } from './routes/api/feedback'
+import { Route as ApiFeedRouteImport } from './routes/api/feed'
+import { Route as ApiFanScoresRouteImport } from './routes/api/fan-scores'
+import { Route as ApiExpertNotesRouteImport } from './routes/api/expert-notes'
+import { Route as ApiConferencesRouteImport } from './routes/api/conferences'
 import { Route as ApiBasemapRouteImport } from './routes/api/basemap'
-import { Route as CaseyMatchNumberRouteImport } from './routes/casey_.match.$number'
-import { Route as ApiStandingsAllRouteImport } from './routes/api/standings.all'
-import { Route as ApiAdminUpdateRouteImport } from './routes/api/admin/update'
-import { Route as ApiAdminEspnHealthRouteImport } from './routes/api/admin/espn-health'
-import { Route as ApiAdminBootstrapRouteImport } from './routes/api/admin/bootstrap'
-import { Route as ApiAdminAttentionRouteImport } from './routes/api/admin/attention'
+import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
+import { Route as ApiUUsernameRouteImport } from './routes/api/u/$username'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const WeekendRoute = WeekendRouteImport.update({
+  id: '/weekend',
+  path: '/weekend',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VenuesRoute = VenuesRouteImport.update({
   id: '/venues',
   path: '/venues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VenuePlanRoute = VenuePlanRouteImport.update({
+  id: '/venue-plan',
+  path: '/venue-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenueRoute = VenueRouteImport.update({
@@ -49,9 +78,39 @@ const VenueRoute = VenueRouteImport.update({
   path: '/venue',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuideRoute = GuideRouteImport.update({
-  id: '/guide',
-  path: '/guide',
+const TeamsRoute = TeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StadiumsRoute = StadiumsRouteImport.update({
+  id: '/stadiums',
+  path: '/stadiums',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingsRoute = RankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankRoute = RankRouteImport.update({
+  id: '/rank',
+  path: '/rank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NearRoute = NearRouteImport.update({
+  id: '/near',
+  path: '/near',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesRoute = GamesRouteImport.update({
@@ -64,14 +123,14 @@ const GameRoute = GameRouteImport.update({
   path: '/game',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CaseyRoute = CaseyRouteImport.update({
-  id: '/casey',
-  path: '/casey',
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuildRoute = BuildRouteImport.update({
-  id: '/build',
-  path: '/build',
+const ConferencesRoute = ConferencesRouteImport.update({
+  id: '/conferences',
+  path: '/conferences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgendaRoute = AgendaRouteImport.update({
@@ -84,44 +143,94 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CaseyIndexRoute = CaseyIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CaseyRoute,
-} as any)
-const VenueIdRoute = VenueIdRouteImport.update({
-  id: '/venue_/$id',
-  path: '/venue/$id',
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameIdRoute = GameIdRouteImport.update({
-  id: '/game_/$id',
-  path: '/game/$id',
+const ApiVisitsRoute = ApiVisitsRouteImport.update({
+  id: '/api/visits',
+  path: '/api/visits',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CaseyAdminRoute = CaseyAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => CaseyRoute,
-} as any)
-const ApiVisibilityRoute = ApiVisibilityRouteImport.update({
-  id: '/api/visibility',
-  path: '/api/visibility',
+const ApiVenuesRoute = ApiVenuesRouteImport.update({
+  id: '/api/venues',
+  path: '/api/venues',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTodayRoute = ApiTodayRouteImport.update({
-  id: '/api/today',
-  path: '/api/today',
+const ApiVenueStatsRoute = ApiVenueStatsRouteImport.update({
+  id: '/api/venue-stats',
+  path: '/api/venue-stats',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStandingsRoute = ApiStandingsRouteImport.update({
-  id: '/api/standings',
-  path: '/api/standings',
+const ApiVenuePlansRoute = ApiVenuePlansRouteImport.update({
+  id: '/api/venue-plans',
+  path: '/api/venue-plans',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiOgRoute = ApiOgRouteImport.update({
-  id: '/api/og',
-  path: '/api/og',
+const ApiVenueAmenitiesRoute = ApiVenueAmenitiesRouteImport.update({
+  id: '/api/venue-amenities',
+  path: '/api/venue-amenities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTipsRoute = ApiTipsRouteImport.update({
+  id: '/api/tips',
+  path: '/api/tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTipVotesRoute = ApiTipVotesRouteImport.update({
+  id: '/api/tip-votes',
+  path: '/api/tip-votes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTipHeadersRoute = ApiTipHeadersRouteImport.update({
+  id: '/api/tip-headers',
+  path: '/api/tip-headers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamsRoute = ApiTeamsRouteImport.update({
+  id: '/api/teams',
+  path: '/api/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamRecordsRoute = ApiTeamRecordsRouteImport.update({
+  id: '/api/team-records',
+  path: '/api/team-records',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSectionSynopsesRoute = ApiSectionSynopsesRouteImport.update({
+  id: '/api/section-synopses',
+  path: '/api/section-synopses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewsRoute = ApiReviewsRouteImport.update({
+  id: '/api/reviews',
+  path: '/api/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewVotesRoute = ApiReviewVotesRouteImport.update({
+  id: '/api/review-votes',
+  path: '/api/review-votes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRankingsRoute = ApiRankingsRouteImport.update({
+  id: '/api/rankings',
+  path: '/api/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProfileRoute = ApiProfileRouteImport.update({
+  id: '/api/profile',
+  path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNextGamesRoute = ApiNextGamesRouteImport.update({
+  id: '/api/next-games',
+  path: '/api/next-games',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMatchScoreRoute = ApiMatchScoreRouteImport.update({
@@ -129,24 +238,44 @@ const ApiMatchScoreRoute = ApiMatchScoreRouteImport.update({
   path: '/api/match-score',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiLiveTodayRoute = ApiLiveTodayRouteImport.update({
-  id: '/api/live-today',
-  path: '/api/live-today',
+const ApiGiveawayRoute = ApiGiveawayRouteImport.update({
+  id: '/api/giveaway',
+  path: '/api/giveaway',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiLiveRoute = ApiLiveRouteImport.update({
-  id: '/api/live',
-  path: '/api/live',
+const ApiGamesRoute = ApiGamesRouteImport.update({
+  id: '/api/games',
+  path: '/api/games',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBracketRoute = ApiBracketRouteImport.update({
-  id: '/api/bracket',
-  path: '/api/bracket',
+const ApiFollowRoute = ApiFollowRouteImport.update({
+  id: '/api/follow',
+  path: '/api/follow',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBootstrapRoute = ApiBootstrapRouteImport.update({
-  id: '/api/bootstrap',
-  path: '/api/bootstrap',
+const ApiFeedbackRoute = ApiFeedbackRouteImport.update({
+  id: '/api/feedback',
+  path: '/api/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFeedRoute = ApiFeedRouteImport.update({
+  id: '/api/feed',
+  path: '/api/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFanScoresRoute = ApiFanScoresRouteImport.update({
+  id: '/api/fan-scores',
+  path: '/api/fan-scores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExpertNotesRoute = ApiExpertNotesRouteImport.update({
+  id: '/api/expert-notes',
+  path: '/api/expert-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConferencesRoute = ApiConferencesRouteImport.update({
+  id: '/api/conferences',
+  path: '/api/conferences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBasemapRoute = ApiBasemapRouteImport.update({
@@ -154,261 +283,398 @@ const ApiBasemapRoute = ApiBasemapRouteImport.update({
   path: '/api/basemap',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CaseyMatchNumberRoute = CaseyMatchNumberRouteImport.update({
-  id: '/casey_/match/$number',
-  path: '/casey/match/$number',
+const ApiAssistantRoute = ApiAssistantRouteImport.update({
+  id: '/api/assistant',
+  path: '/api/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStandingsAllRoute = ApiStandingsAllRouteImport.update({
-  id: '/all',
-  path: '/all',
-  getParentRoute: () => ApiStandingsRoute,
-} as any)
-const ApiAdminUpdateRoute = ApiAdminUpdateRouteImport.update({
-  id: '/api/admin/update',
-  path: '/api/admin/update',
+const ApiUUsernameRoute = ApiUUsernameRouteImport.update({
+  id: '/api/u/$username',
+  path: '/api/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminEspnHealthRoute = ApiAdminEspnHealthRouteImport.update({
-  id: '/api/admin/espn-health',
-  path: '/api/admin/espn-health',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminBootstrapRoute = ApiAdminBootstrapRouteImport.update({
-  id: '/api/admin/bootstrap',
-  path: '/api/admin/bootstrap',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminAttentionRoute = ApiAdminAttentionRouteImport.update({
-  id: '/api/admin/attention',
-  path: '/api/admin/attention',
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
-  '/build': typeof BuildRoute
-  '/casey': typeof CaseyRouteWithChildren
+  '/conferences': typeof ConferencesRoute
+  '/feed': typeof FeedRoute
   '/game': typeof GameRoute
   '/games': typeof GamesRoute
-  '/guide': typeof GuideRoute
+  '/near': typeof NearRoute
+  '/profile': typeof ProfileRoute
+  '/rank': typeof RankRoute
+  '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
+  '/team': typeof TeamRoute
+  '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
+  '/venue-plan': typeof VenuePlanRoute
   '/venues': typeof VenuesRoute
+  '/weekend': typeof WeekendRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/basemap': typeof ApiBasemapRoute
-  '/api/bootstrap': typeof ApiBootstrapRoute
-  '/api/bracket': typeof ApiBracketRoute
-  '/api/live': typeof ApiLiveRoute
-  '/api/live-today': typeof ApiLiveTodayRoute
+  '/api/conferences': typeof ApiConferencesRoute
+  '/api/expert-notes': typeof ApiExpertNotesRoute
+  '/api/fan-scores': typeof ApiFanScoresRoute
+  '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
+  '/api/follow': typeof ApiFollowRoute
+  '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
-  '/api/og': typeof ApiOgRoute
-  '/api/standings': typeof ApiStandingsRouteWithChildren
-  '/api/today': typeof ApiTodayRoute
-  '/api/visibility': typeof ApiVisibilityRoute
-  '/casey/admin': typeof CaseyAdminRoute
-  '/game/$id': typeof GameIdRoute
-  '/venue/$id': typeof VenueIdRoute
-  '/casey/': typeof CaseyIndexRoute
-  '/api/admin/attention': typeof ApiAdminAttentionRoute
-  '/api/admin/bootstrap': typeof ApiAdminBootstrapRoute
-  '/api/admin/espn-health': typeof ApiAdminEspnHealthRoute
-  '/api/admin/update': typeof ApiAdminUpdateRoute
-  '/api/standings/all': typeof ApiStandingsAllRoute
-  '/casey/match/$number': typeof CaseyMatchNumberRoute
+  '/api/next-games': typeof ApiNextGamesRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/rankings': typeof ApiRankingsRoute
+  '/api/review-votes': typeof ApiReviewVotesRoute
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/section-synopses': typeof ApiSectionSynopsesRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
+  '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
+  '/api/tip-votes': typeof ApiTipVotesRoute
+  '/api/tips': typeof ApiTipsRoute
+  '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
+  '/api/venue-stats': typeof ApiVenueStatsRoute
+  '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
+  '/u/$username': typeof UUsernameRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/u/$username': typeof ApiUUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
-  '/build': typeof BuildRoute
+  '/conferences': typeof ConferencesRoute
+  '/feed': typeof FeedRoute
   '/game': typeof GameRoute
   '/games': typeof GamesRoute
-  '/guide': typeof GuideRoute
+  '/near': typeof NearRoute
+  '/profile': typeof ProfileRoute
+  '/rank': typeof RankRoute
+  '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
+  '/team': typeof TeamRoute
+  '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
+  '/venue-plan': typeof VenuePlanRoute
   '/venues': typeof VenuesRoute
+  '/weekend': typeof WeekendRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/basemap': typeof ApiBasemapRoute
-  '/api/bootstrap': typeof ApiBootstrapRoute
-  '/api/bracket': typeof ApiBracketRoute
-  '/api/live': typeof ApiLiveRoute
-  '/api/live-today': typeof ApiLiveTodayRoute
+  '/api/conferences': typeof ApiConferencesRoute
+  '/api/expert-notes': typeof ApiExpertNotesRoute
+  '/api/fan-scores': typeof ApiFanScoresRoute
+  '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
+  '/api/follow': typeof ApiFollowRoute
+  '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
-  '/api/og': typeof ApiOgRoute
-  '/api/standings': typeof ApiStandingsRouteWithChildren
-  '/api/today': typeof ApiTodayRoute
-  '/api/visibility': typeof ApiVisibilityRoute
-  '/casey/admin': typeof CaseyAdminRoute
-  '/game/$id': typeof GameIdRoute
-  '/venue/$id': typeof VenueIdRoute
-  '/casey': typeof CaseyIndexRoute
-  '/api/admin/attention': typeof ApiAdminAttentionRoute
-  '/api/admin/bootstrap': typeof ApiAdminBootstrapRoute
-  '/api/admin/espn-health': typeof ApiAdminEspnHealthRoute
-  '/api/admin/update': typeof ApiAdminUpdateRoute
-  '/api/standings/all': typeof ApiStandingsAllRoute
-  '/casey/match/$number': typeof CaseyMatchNumberRoute
+  '/api/next-games': typeof ApiNextGamesRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/rankings': typeof ApiRankingsRoute
+  '/api/review-votes': typeof ApiReviewVotesRoute
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/section-synopses': typeof ApiSectionSynopsesRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
+  '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
+  '/api/tip-votes': typeof ApiTipVotesRoute
+  '/api/tips': typeof ApiTipsRoute
+  '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
+  '/api/venue-stats': typeof ApiVenueStatsRoute
+  '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
+  '/u/$username': typeof UUsernameRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/u/$username': typeof ApiUUsernameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
-  '/build': typeof BuildRoute
-  '/casey': typeof CaseyRouteWithChildren
+  '/conferences': typeof ConferencesRoute
+  '/feed': typeof FeedRoute
   '/game': typeof GameRoute
   '/games': typeof GamesRoute
-  '/guide': typeof GuideRoute
+  '/near': typeof NearRoute
+  '/profile': typeof ProfileRoute
+  '/rank': typeof RankRoute
+  '/rankings': typeof RankingsRoute
+  '/stadiums': typeof StadiumsRoute
+  '/team': typeof TeamRoute
+  '/teams': typeof TeamsRoute
   '/venue': typeof VenueRoute
+  '/venue-plan': typeof VenuePlanRoute
   '/venues': typeof VenuesRoute
+  '/weekend': typeof WeekendRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/basemap': typeof ApiBasemapRoute
-  '/api/bootstrap': typeof ApiBootstrapRoute
-  '/api/bracket': typeof ApiBracketRoute
-  '/api/live': typeof ApiLiveRoute
-  '/api/live-today': typeof ApiLiveTodayRoute
+  '/api/conferences': typeof ApiConferencesRoute
+  '/api/expert-notes': typeof ApiExpertNotesRoute
+  '/api/fan-scores': typeof ApiFanScoresRoute
+  '/api/feed': typeof ApiFeedRoute
+  '/api/feedback': typeof ApiFeedbackRoute
+  '/api/follow': typeof ApiFollowRoute
+  '/api/games': typeof ApiGamesRoute
+  '/api/giveaway': typeof ApiGiveawayRoute
   '/api/match-score': typeof ApiMatchScoreRoute
-  '/api/og': typeof ApiOgRoute
-  '/api/standings': typeof ApiStandingsRouteWithChildren
-  '/api/today': typeof ApiTodayRoute
-  '/api/visibility': typeof ApiVisibilityRoute
-  '/casey/admin': typeof CaseyAdminRoute
-  '/game_/$id': typeof GameIdRoute
-  '/venue_/$id': typeof VenueIdRoute
-  '/casey/': typeof CaseyIndexRoute
-  '/api/admin/attention': typeof ApiAdminAttentionRoute
-  '/api/admin/bootstrap': typeof ApiAdminBootstrapRoute
-  '/api/admin/espn-health': typeof ApiAdminEspnHealthRoute
-  '/api/admin/update': typeof ApiAdminUpdateRoute
-  '/api/standings/all': typeof ApiStandingsAllRoute
-  '/casey_/match/$number': typeof CaseyMatchNumberRoute
+  '/api/next-games': typeof ApiNextGamesRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/rankings': typeof ApiRankingsRoute
+  '/api/review-votes': typeof ApiReviewVotesRoute
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/section-synopses': typeof ApiSectionSynopsesRoute
+  '/api/team-records': typeof ApiTeamRecordsRoute
+  '/api/teams': typeof ApiTeamsRoute
+  '/api/tip-headers': typeof ApiTipHeadersRoute
+  '/api/tip-votes': typeof ApiTipVotesRoute
+  '/api/tips': typeof ApiTipsRoute
+  '/api/venue-amenities': typeof ApiVenueAmenitiesRoute
+  '/api/venue-plans': typeof ApiVenuePlansRoute
+  '/api/venue-stats': typeof ApiVenueStatsRoute
+  '/api/venues': typeof ApiVenuesRoute
+  '/api/visits': typeof ApiVisitsRoute
+  '/u/$username': typeof UUsernameRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/u/$username': typeof ApiUUsernameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/agenda'
-    | '/build'
-    | '/casey'
+    | '/conferences'
+    | '/feed'
     | '/game'
     | '/games'
-    | '/guide'
+    | '/near'
+    | '/profile'
+    | '/rank'
+    | '/rankings'
+    | '/stadiums'
+    | '/team'
+    | '/teams'
     | '/venue'
+    | '/venue-plan'
     | '/venues'
+    | '/weekend'
+    | '/api/assistant'
     | '/api/basemap'
-    | '/api/bootstrap'
-    | '/api/bracket'
-    | '/api/live'
-    | '/api/live-today'
+    | '/api/conferences'
+    | '/api/expert-notes'
+    | '/api/fan-scores'
+    | '/api/feed'
+    | '/api/feedback'
+    | '/api/follow'
+    | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
-    | '/api/og'
-    | '/api/standings'
-    | '/api/today'
-    | '/api/visibility'
-    | '/casey/admin'
-    | '/game/$id'
-    | '/venue/$id'
-    | '/casey/'
-    | '/api/admin/attention'
-    | '/api/admin/bootstrap'
-    | '/api/admin/espn-health'
-    | '/api/admin/update'
-    | '/api/standings/all'
-    | '/casey/match/$number'
+    | '/api/next-games'
+    | '/api/profile'
+    | '/api/rankings'
+    | '/api/review-votes'
+    | '/api/reviews'
+    | '/api/search'
+    | '/api/section-synopses'
+    | '/api/team-records'
+    | '/api/teams'
+    | '/api/tip-headers'
+    | '/api/tip-votes'
+    | '/api/tips'
+    | '/api/venue-amenities'
+    | '/api/venue-plans'
+    | '/api/venue-stats'
+    | '/api/venues'
+    | '/api/visits'
+    | '/u/$username'
+    | '/api/auth/$'
+    | '/api/u/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/agenda'
-    | '/build'
+    | '/conferences'
+    | '/feed'
     | '/game'
     | '/games'
-    | '/guide'
+    | '/near'
+    | '/profile'
+    | '/rank'
+    | '/rankings'
+    | '/stadiums'
+    | '/team'
+    | '/teams'
     | '/venue'
+    | '/venue-plan'
     | '/venues'
+    | '/weekend'
+    | '/api/assistant'
     | '/api/basemap'
-    | '/api/bootstrap'
-    | '/api/bracket'
-    | '/api/live'
-    | '/api/live-today'
+    | '/api/conferences'
+    | '/api/expert-notes'
+    | '/api/fan-scores'
+    | '/api/feed'
+    | '/api/feedback'
+    | '/api/follow'
+    | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
-    | '/api/og'
-    | '/api/standings'
-    | '/api/today'
-    | '/api/visibility'
-    | '/casey/admin'
-    | '/game/$id'
-    | '/venue/$id'
-    | '/casey'
-    | '/api/admin/attention'
-    | '/api/admin/bootstrap'
-    | '/api/admin/espn-health'
-    | '/api/admin/update'
-    | '/api/standings/all'
-    | '/casey/match/$number'
+    | '/api/next-games'
+    | '/api/profile'
+    | '/api/rankings'
+    | '/api/review-votes'
+    | '/api/reviews'
+    | '/api/search'
+    | '/api/section-synopses'
+    | '/api/team-records'
+    | '/api/teams'
+    | '/api/tip-headers'
+    | '/api/tip-votes'
+    | '/api/tips'
+    | '/api/venue-amenities'
+    | '/api/venue-plans'
+    | '/api/venue-stats'
+    | '/api/venues'
+    | '/api/visits'
+    | '/u/$username'
+    | '/api/auth/$'
+    | '/api/u/$username'
   id:
     | '__root__'
     | '/'
     | '/agenda'
-    | '/build'
-    | '/casey'
+    | '/conferences'
+    | '/feed'
     | '/game'
     | '/games'
-    | '/guide'
+    | '/near'
+    | '/profile'
+    | '/rank'
+    | '/rankings'
+    | '/stadiums'
+    | '/team'
+    | '/teams'
     | '/venue'
+    | '/venue-plan'
     | '/venues'
+    | '/weekend'
+    | '/api/assistant'
     | '/api/basemap'
-    | '/api/bootstrap'
-    | '/api/bracket'
-    | '/api/live'
-    | '/api/live-today'
+    | '/api/conferences'
+    | '/api/expert-notes'
+    | '/api/fan-scores'
+    | '/api/feed'
+    | '/api/feedback'
+    | '/api/follow'
+    | '/api/games'
+    | '/api/giveaway'
     | '/api/match-score'
-    | '/api/og'
-    | '/api/standings'
-    | '/api/today'
-    | '/api/visibility'
-    | '/casey/admin'
-    | '/game_/$id'
-    | '/venue_/$id'
-    | '/casey/'
-    | '/api/admin/attention'
-    | '/api/admin/bootstrap'
-    | '/api/admin/espn-health'
-    | '/api/admin/update'
-    | '/api/standings/all'
-    | '/casey_/match/$number'
+    | '/api/next-games'
+    | '/api/profile'
+    | '/api/rankings'
+    | '/api/review-votes'
+    | '/api/reviews'
+    | '/api/search'
+    | '/api/section-synopses'
+    | '/api/team-records'
+    | '/api/teams'
+    | '/api/tip-headers'
+    | '/api/tip-votes'
+    | '/api/tips'
+    | '/api/venue-amenities'
+    | '/api/venue-plans'
+    | '/api/venue-stats'
+    | '/api/venues'
+    | '/api/visits'
+    | '/u/$username'
+    | '/api/auth/$'
+    | '/api/u/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendaRoute: typeof AgendaRoute
-  BuildRoute: typeof BuildRoute
-  CaseyRoute: typeof CaseyRouteWithChildren
+  ConferencesRoute: typeof ConferencesRoute
+  FeedRoute: typeof FeedRoute
   GameRoute: typeof GameRoute
   GamesRoute: typeof GamesRoute
-  GuideRoute: typeof GuideRoute
+  NearRoute: typeof NearRoute
+  ProfileRoute: typeof ProfileRoute
+  RankRoute: typeof RankRoute
+  RankingsRoute: typeof RankingsRoute
+  StadiumsRoute: typeof StadiumsRoute
+  TeamRoute: typeof TeamRoute
+  TeamsRoute: typeof TeamsRoute
   VenueRoute: typeof VenueRoute
+  VenuePlanRoute: typeof VenuePlanRoute
   VenuesRoute: typeof VenuesRoute
+  WeekendRoute: typeof WeekendRoute
+  ApiAssistantRoute: typeof ApiAssistantRoute
   ApiBasemapRoute: typeof ApiBasemapRoute
-  ApiBootstrapRoute: typeof ApiBootstrapRoute
-  ApiBracketRoute: typeof ApiBracketRoute
-  ApiLiveRoute: typeof ApiLiveRoute
-  ApiLiveTodayRoute: typeof ApiLiveTodayRoute
+  ApiConferencesRoute: typeof ApiConferencesRoute
+  ApiExpertNotesRoute: typeof ApiExpertNotesRoute
+  ApiFanScoresRoute: typeof ApiFanScoresRoute
+  ApiFeedRoute: typeof ApiFeedRoute
+  ApiFeedbackRoute: typeof ApiFeedbackRoute
+  ApiFollowRoute: typeof ApiFollowRoute
+  ApiGamesRoute: typeof ApiGamesRoute
+  ApiGiveawayRoute: typeof ApiGiveawayRoute
   ApiMatchScoreRoute: typeof ApiMatchScoreRoute
-  ApiOgRoute: typeof ApiOgRoute
-  ApiStandingsRoute: typeof ApiStandingsRouteWithChildren
-  ApiTodayRoute: typeof ApiTodayRoute
-  ApiVisibilityRoute: typeof ApiVisibilityRoute
-  GameIdRoute: typeof GameIdRoute
-  VenueIdRoute: typeof VenueIdRoute
-  ApiAdminAttentionRoute: typeof ApiAdminAttentionRoute
-  ApiAdminBootstrapRoute: typeof ApiAdminBootstrapRoute
-  ApiAdminEspnHealthRoute: typeof ApiAdminEspnHealthRoute
-  ApiAdminUpdateRoute: typeof ApiAdminUpdateRoute
-  CaseyMatchNumberRoute: typeof CaseyMatchNumberRoute
+  ApiNextGamesRoute: typeof ApiNextGamesRoute
+  ApiProfileRoute: typeof ApiProfileRoute
+  ApiRankingsRoute: typeof ApiRankingsRoute
+  ApiReviewVotesRoute: typeof ApiReviewVotesRoute
+  ApiReviewsRoute: typeof ApiReviewsRoute
+  ApiSearchRoute: typeof ApiSearchRoute
+  ApiSectionSynopsesRoute: typeof ApiSectionSynopsesRoute
+  ApiTeamRecordsRoute: typeof ApiTeamRecordsRoute
+  ApiTeamsRoute: typeof ApiTeamsRoute
+  ApiTipHeadersRoute: typeof ApiTipHeadersRoute
+  ApiTipVotesRoute: typeof ApiTipVotesRoute
+  ApiTipsRoute: typeof ApiTipsRoute
+  ApiVenueAmenitiesRoute: typeof ApiVenueAmenitiesRoute
+  ApiVenuePlansRoute: typeof ApiVenuePlansRoute
+  ApiVenueStatsRoute: typeof ApiVenueStatsRoute
+  ApiVenuesRoute: typeof ApiVenuesRoute
+  ApiVisitsRoute: typeof ApiVisitsRoute
+  UUsernameRoute: typeof UUsernameRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiUUsernameRoute: typeof ApiUUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/weekend': {
+      id: '/weekend'
+      path: '/weekend'
+      fullPath: '/weekend'
+      preLoaderRoute: typeof WeekendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/venues': {
       id: '/venues'
       path: '/venues'
       fullPath: '/venues'
       preLoaderRoute: typeof VenuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/venue-plan': {
+      id: '/venue-plan'
+      path: '/venue-plan'
+      fullPath: '/venue-plan'
+      preLoaderRoute: typeof VenuePlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/venue': {
@@ -418,11 +684,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VenueRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guide': {
-      id: '/guide'
-      path: '/guide'
-      fullPath: '/guide'
-      preLoaderRoute: typeof GuideRouteImport
+    '/teams': {
+      id: '/teams'
+      path: '/teams'
+      fullPath: '/teams'
+      preLoaderRoute: typeof TeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stadiums': {
+      id: '/stadiums'
+      path: '/stadiums'
+      fullPath: '/stadiums'
+      preLoaderRoute: typeof StadiumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rank': {
+      id: '/rank'
+      path: '/rank'
+      fullPath: '/rank'
+      preLoaderRoute: typeof RankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/near': {
+      id: '/near'
+      path: '/near'
+      fullPath: '/near'
+      preLoaderRoute: typeof NearRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games': {
@@ -439,18 +747,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/casey': {
-      id: '/casey'
-      path: '/casey'
-      fullPath: '/casey'
-      preLoaderRoute: typeof CaseyRouteImport
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/build': {
-      id: '/build'
-      path: '/build'
-      fullPath: '/build'
-      preLoaderRoute: typeof BuildRouteImport
+    '/conferences': {
+      id: '/conferences'
+      path: '/conferences'
+      fullPath: '/conferences'
+      preLoaderRoute: typeof ConferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agenda': {
@@ -467,60 +775,130 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/casey/': {
-      id: '/casey/'
-      path: '/'
-      fullPath: '/casey/'
-      preLoaderRoute: typeof CaseyIndexRouteImport
-      parentRoute: typeof CaseyRoute
-    }
-    '/venue_/$id': {
-      id: '/venue_/$id'
-      path: '/venue/$id'
-      fullPath: '/venue/$id'
-      preLoaderRoute: typeof VenueIdRouteImport
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game_/$id': {
-      id: '/game_/$id'
-      path: '/game/$id'
-      fullPath: '/game/$id'
-      preLoaderRoute: typeof GameIdRouteImport
+    '/api/visits': {
+      id: '/api/visits'
+      path: '/api/visits'
+      fullPath: '/api/visits'
+      preLoaderRoute: typeof ApiVisitsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/casey/admin': {
-      id: '/casey/admin'
-      path: '/admin'
-      fullPath: '/casey/admin'
-      preLoaderRoute: typeof CaseyAdminRouteImport
-      parentRoute: typeof CaseyRoute
-    }
-    '/api/visibility': {
-      id: '/api/visibility'
-      path: '/api/visibility'
-      fullPath: '/api/visibility'
-      preLoaderRoute: typeof ApiVisibilityRouteImport
+    '/api/venues': {
+      id: '/api/venues'
+      path: '/api/venues'
+      fullPath: '/api/venues'
+      preLoaderRoute: typeof ApiVenuesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/today': {
-      id: '/api/today'
-      path: '/api/today'
-      fullPath: '/api/today'
-      preLoaderRoute: typeof ApiTodayRouteImport
+    '/api/venue-stats': {
+      id: '/api/venue-stats'
+      path: '/api/venue-stats'
+      fullPath: '/api/venue-stats'
+      preLoaderRoute: typeof ApiVenueStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/standings': {
-      id: '/api/standings'
-      path: '/api/standings'
-      fullPath: '/api/standings'
-      preLoaderRoute: typeof ApiStandingsRouteImport
+    '/api/venue-plans': {
+      id: '/api/venue-plans'
+      path: '/api/venue-plans'
+      fullPath: '/api/venue-plans'
+      preLoaderRoute: typeof ApiVenuePlansRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/og': {
-      id: '/api/og'
-      path: '/api/og'
-      fullPath: '/api/og'
-      preLoaderRoute: typeof ApiOgRouteImport
+    '/api/venue-amenities': {
+      id: '/api/venue-amenities'
+      path: '/api/venue-amenities'
+      fullPath: '/api/venue-amenities'
+      preLoaderRoute: typeof ApiVenueAmenitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tips': {
+      id: '/api/tips'
+      path: '/api/tips'
+      fullPath: '/api/tips'
+      preLoaderRoute: typeof ApiTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tip-votes': {
+      id: '/api/tip-votes'
+      path: '/api/tip-votes'
+      fullPath: '/api/tip-votes'
+      preLoaderRoute: typeof ApiTipVotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tip-headers': {
+      id: '/api/tip-headers'
+      path: '/api/tip-headers'
+      fullPath: '/api/tip-headers'
+      preLoaderRoute: typeof ApiTipHeadersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/teams': {
+      id: '/api/teams'
+      path: '/api/teams'
+      fullPath: '/api/teams'
+      preLoaderRoute: typeof ApiTeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team-records': {
+      id: '/api/team-records'
+      path: '/api/team-records'
+      fullPath: '/api/team-records'
+      preLoaderRoute: typeof ApiTeamRecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/section-synopses': {
+      id: '/api/section-synopses'
+      path: '/api/section-synopses'
+      fullPath: '/api/section-synopses'
+      preLoaderRoute: typeof ApiSectionSynopsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviews': {
+      id: '/api/reviews'
+      path: '/api/reviews'
+      fullPath: '/api/reviews'
+      preLoaderRoute: typeof ApiReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/review-votes': {
+      id: '/api/review-votes'
+      path: '/api/review-votes'
+      fullPath: '/api/review-votes'
+      preLoaderRoute: typeof ApiReviewVotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rankings': {
+      id: '/api/rankings'
+      path: '/api/rankings'
+      fullPath: '/api/rankings'
+      preLoaderRoute: typeof ApiRankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/profile': {
+      id: '/api/profile'
+      path: '/api/profile'
+      fullPath: '/api/profile'
+      preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/next-games': {
+      id: '/api/next-games'
+      path: '/api/next-games'
+      fullPath: '/api/next-games'
+      preLoaderRoute: typeof ApiNextGamesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/match-score': {
@@ -530,32 +908,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMatchScoreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/live-today': {
-      id: '/api/live-today'
-      path: '/api/live-today'
-      fullPath: '/api/live-today'
-      preLoaderRoute: typeof ApiLiveTodayRouteImport
+    '/api/giveaway': {
+      id: '/api/giveaway'
+      path: '/api/giveaway'
+      fullPath: '/api/giveaway'
+      preLoaderRoute: typeof ApiGiveawayRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/live': {
-      id: '/api/live'
-      path: '/api/live'
-      fullPath: '/api/live'
-      preLoaderRoute: typeof ApiLiveRouteImport
+    '/api/games': {
+      id: '/api/games'
+      path: '/api/games'
+      fullPath: '/api/games'
+      preLoaderRoute: typeof ApiGamesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/bracket': {
-      id: '/api/bracket'
-      path: '/api/bracket'
-      fullPath: '/api/bracket'
-      preLoaderRoute: typeof ApiBracketRouteImport
+    '/api/follow': {
+      id: '/api/follow'
+      path: '/api/follow'
+      fullPath: '/api/follow'
+      preLoaderRoute: typeof ApiFollowRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/bootstrap': {
-      id: '/api/bootstrap'
-      path: '/api/bootstrap'
-      fullPath: '/api/bootstrap'
-      preLoaderRoute: typeof ApiBootstrapRouteImport
+    '/api/feedback': {
+      id: '/api/feedback'
+      path: '/api/feedback'
+      fullPath: '/api/feedback'
+      preLoaderRoute: typeof ApiFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/feed': {
+      id: '/api/feed'
+      path: '/api/feed'
+      fullPath: '/api/feed'
+      preLoaderRoute: typeof ApiFeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/fan-scores': {
+      id: '/api/fan-scores'
+      path: '/api/fan-scores'
+      fullPath: '/api/fan-scores'
+      preLoaderRoute: typeof ApiFanScoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/expert-notes': {
+      id: '/api/expert-notes'
+      path: '/api/expert-notes'
+      fullPath: '/api/expert-notes'
+      preLoaderRoute: typeof ApiExpertNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/conferences': {
+      id: '/api/conferences'
+      path: '/api/conferences'
+      fullPath: '/api/conferences'
+      preLoaderRoute: typeof ApiConferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/basemap': {
@@ -565,102 +971,79 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBasemapRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/casey_/match/$number': {
-      id: '/casey_/match/$number'
-      path: '/casey/match/$number'
-      fullPath: '/casey/match/$number'
-      preLoaderRoute: typeof CaseyMatchNumberRouteImport
+    '/api/assistant': {
+      id: '/api/assistant'
+      path: '/api/assistant'
+      fullPath: '/api/assistant'
+      preLoaderRoute: typeof ApiAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/standings/all': {
-      id: '/api/standings/all'
-      path: '/all'
-      fullPath: '/api/standings/all'
-      preLoaderRoute: typeof ApiStandingsAllRouteImport
-      parentRoute: typeof ApiStandingsRoute
-    }
-    '/api/admin/update': {
-      id: '/api/admin/update'
-      path: '/api/admin/update'
-      fullPath: '/api/admin/update'
-      preLoaderRoute: typeof ApiAdminUpdateRouteImport
+    '/api/u/$username': {
+      id: '/api/u/$username'
+      path: '/api/u/$username'
+      fullPath: '/api/u/$username'
+      preLoaderRoute: typeof ApiUUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/admin/espn-health': {
-      id: '/api/admin/espn-health'
-      path: '/api/admin/espn-health'
-      fullPath: '/api/admin/espn-health'
-      preLoaderRoute: typeof ApiAdminEspnHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/bootstrap': {
-      id: '/api/admin/bootstrap'
-      path: '/api/admin/bootstrap'
-      fullPath: '/api/admin/bootstrap'
-      preLoaderRoute: typeof ApiAdminBootstrapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/attention': {
-      id: '/api/admin/attention'
-      path: '/api/admin/attention'
-      fullPath: '/api/admin/attention'
-      preLoaderRoute: typeof ApiAdminAttentionRouteImport
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface CaseyRouteChildren {
-  CaseyAdminRoute: typeof CaseyAdminRoute
-  CaseyIndexRoute: typeof CaseyIndexRoute
-}
-
-const CaseyRouteChildren: CaseyRouteChildren = {
-  CaseyAdminRoute: CaseyAdminRoute,
-  CaseyIndexRoute: CaseyIndexRoute,
-}
-
-const CaseyRouteWithChildren = CaseyRoute._addFileChildren(CaseyRouteChildren)
-
-interface ApiStandingsRouteChildren {
-  ApiStandingsAllRoute: typeof ApiStandingsAllRoute
-}
-
-const ApiStandingsRouteChildren: ApiStandingsRouteChildren = {
-  ApiStandingsAllRoute: ApiStandingsAllRoute,
-}
-
-const ApiStandingsRouteWithChildren = ApiStandingsRoute._addFileChildren(
-  ApiStandingsRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendaRoute: AgendaRoute,
-  BuildRoute: BuildRoute,
-  CaseyRoute: CaseyRouteWithChildren,
+  ConferencesRoute: ConferencesRoute,
+  FeedRoute: FeedRoute,
   GameRoute: GameRoute,
   GamesRoute: GamesRoute,
-  GuideRoute: GuideRoute,
+  NearRoute: NearRoute,
+  ProfileRoute: ProfileRoute,
+  RankRoute: RankRoute,
+  RankingsRoute: RankingsRoute,
+  StadiumsRoute: StadiumsRoute,
+  TeamRoute: TeamRoute,
+  TeamsRoute: TeamsRoute,
   VenueRoute: VenueRoute,
+  VenuePlanRoute: VenuePlanRoute,
   VenuesRoute: VenuesRoute,
+  WeekendRoute: WeekendRoute,
+  ApiAssistantRoute: ApiAssistantRoute,
   ApiBasemapRoute: ApiBasemapRoute,
-  ApiBootstrapRoute: ApiBootstrapRoute,
-  ApiBracketRoute: ApiBracketRoute,
-  ApiLiveRoute: ApiLiveRoute,
-  ApiLiveTodayRoute: ApiLiveTodayRoute,
+  ApiConferencesRoute: ApiConferencesRoute,
+  ApiExpertNotesRoute: ApiExpertNotesRoute,
+  ApiFanScoresRoute: ApiFanScoresRoute,
+  ApiFeedRoute: ApiFeedRoute,
+  ApiFeedbackRoute: ApiFeedbackRoute,
+  ApiFollowRoute: ApiFollowRoute,
+  ApiGamesRoute: ApiGamesRoute,
+  ApiGiveawayRoute: ApiGiveawayRoute,
   ApiMatchScoreRoute: ApiMatchScoreRoute,
-  ApiOgRoute: ApiOgRoute,
-  ApiStandingsRoute: ApiStandingsRouteWithChildren,
-  ApiTodayRoute: ApiTodayRoute,
-  ApiVisibilityRoute: ApiVisibilityRoute,
-  GameIdRoute: GameIdRoute,
-  VenueIdRoute: VenueIdRoute,
-  ApiAdminAttentionRoute: ApiAdminAttentionRoute,
-  ApiAdminBootstrapRoute: ApiAdminBootstrapRoute,
-  ApiAdminEspnHealthRoute: ApiAdminEspnHealthRoute,
-  ApiAdminUpdateRoute: ApiAdminUpdateRoute,
-  CaseyMatchNumberRoute: CaseyMatchNumberRoute,
+  ApiNextGamesRoute: ApiNextGamesRoute,
+  ApiProfileRoute: ApiProfileRoute,
+  ApiRankingsRoute: ApiRankingsRoute,
+  ApiReviewVotesRoute: ApiReviewVotesRoute,
+  ApiReviewsRoute: ApiReviewsRoute,
+  ApiSearchRoute: ApiSearchRoute,
+  ApiSectionSynopsesRoute: ApiSectionSynopsesRoute,
+  ApiTeamRecordsRoute: ApiTeamRecordsRoute,
+  ApiTeamsRoute: ApiTeamsRoute,
+  ApiTipHeadersRoute: ApiTipHeadersRoute,
+  ApiTipVotesRoute: ApiTipVotesRoute,
+  ApiTipsRoute: ApiTipsRoute,
+  ApiVenueAmenitiesRoute: ApiVenueAmenitiesRoute,
+  ApiVenuePlansRoute: ApiVenuePlansRoute,
+  ApiVenueStatsRoute: ApiVenueStatsRoute,
+  ApiVenuesRoute: ApiVenuesRoute,
+  ApiVisitsRoute: ApiVisitsRoute,
+  UUsernameRoute: UUsernameRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiUUsernameRoute: ApiUUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
