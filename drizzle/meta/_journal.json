@@ -29,6 +29,41 @@
       "when": 1784302423611,
       "tag": "0003_typical_scarlet_spider",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1784659503100,
+      "tag": "0004_rich_shatterstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1784662217264,
+      "tag": "0005_gifted_wendigo",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1784745890930,
+      "tag": "0006_pretty_magneto",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1785866365110,
+      "tag": "0007_funny_red_skull",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1785879156837,
+      "tag": "0008_special_elektra",
+      "breakpoints": true
     }
   ]
 }

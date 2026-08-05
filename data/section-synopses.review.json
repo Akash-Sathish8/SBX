@@ -1,0 +1,146 @@
+[
+  {
+    "scope": "venue",
+    "targetId": "1830",
+    "venue": "Madison Square Garden",
+    "section": "tips",
+    "body": "Everything's elite but pricey—tickets and drinks especially. Hit the 100-level gate merch store for a way shorter line.",
+    "extra": null,
+    "supporting_ids": [
+      "2a39c5ba631d4ff5eaab868a",
+      "d7149da45d6152fceb03fe7b",
+      "e3b3f5030eabdb4cd6fd3ed2",
+      "972fa96afcfc43bcb682fde2"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "1830",
+    "venue": "Madison Square Garden",
+    "section": "getting-there",
+    "body": "Subway or walk—huge money saver vs traffic-heavy driving. Driving is a last resort.",
+    "extra": {
+      "fromCity": "Take the subway, walk, LIRR, or NJ Transit; driving is the worst option.",
+      "fromAirport": null
+    },
+    "supporting_ids": [
+      "6b6f3b3a35155c9a623b2922",
+      "96e21093185d268ef4b41d51",
+      "snapback-review-1830"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "1830",
+    "venue": "Madison Square Garden",
+    "section": "food",
+    "body": "Best stadium food in America—grab the chop cheese, steak sandwich, and Garden Market burger. Skip the pizza.",
+    "extra": {
+      "items": [
+        {
+          "item": "Chop cheese",
+          "vendor": "bodega stand",
+          "sectionNumber": null
+        },
+        {
+          "item": "Steak sandwich",
+          "vendor": null,
+          "sectionNumber": "107"
+        },
+        {
+          "item": "Hamburger",
+          "vendor": "Garden Market",
+          "sectionNumber": null
+        },
+        {
+          "item": "Carnegie Deli",
+          "vendor": "Carnegie Deli",
+          "sectionNumber": null
+        }
+      ]
+    },
+    "supporting_ids": [
+      "414c48d7e2742b0f6b744c24",
+      "6c7388cb1ff4d8f64ce48709",
+      "6c8c1deb3458ca99e7522d70",
+      "d6a54df9486caa070c0b2d21",
+      "snapback-review-1830",
+      "972fa96afcfc43bcb682fde2"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "209",
+    "venue": "Citi Field",
+    "section": "best-seats",
+    "body": "100s sections are all-around solid: great views of plate, infield & outfield, near good food, and a real shot at foul balls & T-shirts.",
+    "extra": null,
+    "supporting_ids": [
+      "6f3024d811c0164bc3d3bc0c",
+      "988e43729faa0892ecc4a996",
+      "e03f5173bfc955504f93a334"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "209",
+    "venue": "Citi Field",
+    "section": "tips",
+    "body": "Food and cocktails are overpriced—don't gamble on fancy items. 100s lower rows get full sun, so save those for night games.",
+    "extra": null,
+    "supporting_ids": [
+      "1fc84572326d1ce2e9c97731",
+      "2470c2975d0fc8bb1395e4f9",
+      "f4726bc5e168de3ba864d864",
+      "cd35e5d876228a07d9076e76"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "209",
+    "venue": "Citi Field",
+    "section": "getting-there",
+    "body": "Take the 7 train straight to Mets-Willets Point—~45 min from Midtown and a 2-min walk in; a post-game super express runs to Manhattan.",
+    "extra": {
+      "fromCity": "7 train from Midtown directly to Mets-Willets Point, ~2 min walk to stadium, about 45 min total; a super express train after the game runs straight to Manhattan.",
+      "fromAirport": "Uber to the 111 St station area (stash bags via Bounce app at Corona food market for ~$15), then 7 train one stop to Mets-Willets Point."
+    },
+    "supporting_ids": [
+      "50395be3fdec169c279e5c6e",
+      "389d3dfcd04528772f7ad139",
+      "248dad99812fd4e15f3cfe37"
+    ]
+  },
+  {
+    "scope": "venue",
+    "targetId": "209",
+    "venue": "Citi Field",
+    "section": "food",
+    "body": "Best value is the $5 hot dog + $5 Coors Light combo; Shake Shack for consistency and Wok N' Roll egg rolls for fun. Skip the $37 lobster roll.",
+    "extra": {
+      "items": [
+        {
+          "item": "$5 hot dog & $5 Coors Light combo",
+          "vendor": null,
+          "sectionNumber": null
+        },
+        {
+          "item": "Shake Shack",
+          "vendor": "Shake Shack",
+          "sectionNumber": null
+        },
+        {
+          "item": "Rainbow Cookie Egg Roll ($10)",
+          "vendor": "Wok N' Roll",
+          "sectionNumber": null
+        }
+      ]
+    },
+    "supporting_ids": [
+      "8c5b5d474c91c532e5752c55",
+      "cd35e5d876228a07d9076e76",
+      "7301b2a717a4fa7e7026fa4b",
+      "6d5c6d78173a9d368d52ba93"
+    ]
+  }
+]

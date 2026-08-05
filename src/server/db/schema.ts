@@ -257,6 +257,16 @@ export const tipVotes = sqliteTable('tip_votes', {
   byTip: index('idx_tip_votes_tip').on(t.tipId),
 }))
 
+// Claude-written one-line headers for UNTITLED tips (guide-builder quick-picks).
+// Write-once cache filled by src/server/tipHeaders.ts: each tip is sent to the
+// model exactly once, then reused forever. header='' means the model judged the
+// tip spam/no-content — kept so the tip isn't re-sent on every request.
+export const tipHeaders = sqliteTable('tip_headers', {
+  tipId: text('tip_id').primaryKey().references(() => tips.id),
+  header: text('header').notNull(), // '' = skipped by the model, don't retry
+  createdAt: text('created_at').notNull(),
+})
+
 export const reviews = sqliteTable('reviews', {
   id: text('id').primaryKey(),
   scope: text('scope').notNull(),
@@ -294,6 +304,54 @@ export const expertNotes = sqliteTable('expert_notes', {
 }, (t) => ({
   byTarget: index('idx_expert_notes_target').on(t.scope, t.targetId),
 }))
+
+// Per-section fan-consensus synopses — derived editorial content distilled from
+// tips + reviews by scripts/build-section-synopses.mjs (offline, human-reviewed
+// before seeding). One row per (scope, target, section); deliberately no users
+// FK. `extra` holds section-specific JSON: getting-there {fromCity, fromAirport},
+// food {items: [{item, vendor, sectionNumber}]}.
+export const sectionSynopses = sqliteTable('section_synopses', {
+  id: text('id').primaryKey(), // deterministic hash of scope|target|section (NOT body — regen upserts in place)
+  scope: text('scope').notNull(),
+  targetId: text('target_id').notNull(),
+  section: text('section').notNull(),
+  body: text('body').notNull(),
+  extra: text('extra'), // JSON string or NULL
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  byTarget: uniqueIndex('uq_section_synopses_target').on(t.scope, t.targetId, t.section),
+}))
+
+// In-stadium amenity intel — curated editorial, seeded offline by
+// scripts/build-venue-amenities.mjs from data/venue-amenities.source.json.
+// Companion table on purpose: the ingest scripts rewrite `venues` rows with
+// INSERT OR REPLACE, so curated columns added there would be silently NULLed
+// on the next `npm run db:ingest`. Never move these fields onto `venues`.
+// level/section are stored as published by the venue ("Field Level (100s)",
+// "134"); level_rank orders concourses inner→outer for the schematic diagram —
+// rows without level_rank+section still render in the flat list.
+export const venueAmenities = sqliteTable('venue_amenities', {
+  id: text('id').primaryKey(), // deterministic hash of venueId|type|level|section|name — regen upserts in place
+  venueId: text('venue_id').notNull(), // ESPN venue id; no FK, same as tips.targetId
+  type: text('type').notNull(), // 'restroom'|'charging'|'food'|'drink'|'gate'|'guest-services'|'atm'|'first-aid'|'water'|'merch'|'other'
+  name: text('name'), // vendor/gate name ("Shake Shack", "Gate 4"); NULL for generic
+  level: text('level'),
+  levelRank: integer('level_rank'), // 1 = innermost ring; NULL = list-only
+  section: text('section'),
+  note: text('note'),
+  sourceUrl: text('source_url'),
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  byVenue: index('idx_venue_amenities_venue').on(t.venueId),
+}))
+
+// One row of curated per-venue facts (official map link, …). Same
+// companion-table rationale as venue_amenities: never put these on `venues`.
+export const venueFacts = sqliteTable('venue_facts', {
+  venueId: text('venue_id').primaryKey(),
+  officialMapUrl: text('official_map_url'),
+  createdAt: text('created_at').notNull(),
+})
 
 export const assistantUsage = sqliteTable('assistant_usage', {
   userId: text('user_id').notNull(),
@@ -343,3 +401,27 @@ export const follows = sqliteTable('follows', {
   pk: primaryKey({ columns: [t.followerId, t.followeeId] }),
   byFollowee: index('idx_follows_followee').on(t.followeeId),
 }))
+
+// Private website feedback from the ?intel=1 fan-audience prompt. Team-only:
+// there is deliberately NO public read path (no GET on /api/feedback) — read
+// via wrangler d1 execute.
+export const siteFeedback = sqliteTable('site_feedback', {
+  id: text('id').primaryKey(), // crypto.randomUUID()
+  userId: text('user_id').notNull().references(() => user.id),
+  venueId: text('venue_id'), // venue page the prompt was on
+  path: text('path'), // pathname+search at submit time
+  body: text('body').notNull(), // 1-1000, API-validated
+  createdAt: text('created_at').notNull(),
+}, (t) => ({
+  byUser: index('idx_site_feedback_user').on(t.userId),
+}))
+
+// Ticket-giveaway entries (first-pitch campaign). One row per fan — the PK IS
+// the "one entry per fan" rule. Team-only: no public read path; winners drawn
+// via wrangler d1 execute (ORDER BY RANDOM() LIMIT 25).
+export const giveawayEntries = sqliteTable('giveaway_entries', {
+  userId: text('user_id').primaryKey().references(() => user.id),
+  source: text('source').notNull(), // 'tip' | 'feedback'
+  venueId: text('venue_id'), // venue page they entered from
+  createdAt: text('created_at').notNull(),
+})

@@ -38,12 +38,13 @@ export const Route = createFileRoute('/')({
 // behind the hero copy. Rendered vibrant (not the old washed-out whisper): a mild
 // brightness/scrim keeps the type readable while the photos still pop.
 const HERO_IMAGES = [
-  '/img/hero/hero-1.jpg', // Florida — fireworks
+  '/img/hero/hero-kenan.jpg', // Kenan Stadium — Carolina blue gameday (replaced the Florida fireworks shot)
   '/img/hero/hero-2.jpg', // Florida — flashlight sea
   '/img/hero/hero-3.jpg', // Penn State — whiteout
   '/img/hero/hero-4.jpg', // Oracle Park
   '/img/hero/hero-5.jpg', // Levi's — 49ers
   '/img/hero/hero-6.jpg', // World Cup — Brazil
+  '/img/hero/hero-lsu.jpg', // LSU — Death Valley aerial
 ]
 
 const LEAGUE_LINE = [...LEAGUES, ...COLLEGE_LEAGUES].map((l) => SPORTS[l].label)

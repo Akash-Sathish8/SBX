@@ -12,7 +12,8 @@ const LABELS: Record<string, string> = {
   atmosphere: 'Atmosphere',
   tips: 'Insider tips',
 }
-const ORDER = ['getting-there', 'best-seats', 'food', 'before', 'atmosphere', 'tips']
+// Mirrors the WhatToKnow card order below it: Getting There + Insider Tips lead.
+const ORDER = ['getting-there', 'tips', 'best-seats', 'food', 'before', 'atmosphere']
 
 export function ExpertNotes({ scope, targetId }: { scope: 'venue' | 'event'; targetId: string }) {
   const [notes, setNotes] = useState<Note[]>([])

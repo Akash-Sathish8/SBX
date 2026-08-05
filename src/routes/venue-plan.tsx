@@ -207,16 +207,36 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
     return () => { alive = false }
   }, [v.id])
 
+  // Claude-written one-line headers for UNTITLED tips (/api/tip-headers, guide
+  // builder only). Progressive: chips render with clipped bodies immediately
+  // and upgrade in place when headers arrive; any failure just means no
+  // upgrade. Keyed 'tip:<id>' to match Suggestion.id.
+  const [tipHeaders, setTipHeaders] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let alive = true
+    fetch('/api/tip-headers?venueId=' + encodeURIComponent(v.id))
+      .then((r) => r.json())
+      .then((j) => {
+        if (!alive || !j?.ok || !j.data) return
+        const byChip: Record<string, string> = {}
+        for (const [tid, line] of Object.entries(j.data)) byChip['tip:' + tid] = String(line)
+        setTipHeaders(byChip)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [v.id])
+
   const removeItem = (k: SectionKey, itemId: string) => setItems((p) => ({ ...p, [k]: p[k].filter((x) => x.id !== itemId) }))
   const editItem = (k: SectionKey, itemId: string, text: string) => setItems((p) => ({ ...p, [k]: p[k].map((x) => (x.id === itemId ? { ...x, text } : x)) }))
   // Tap = toggle: a chip whose item is already on the plan removes it (dedup);
   // otherwise it lands as a normal editable item that remembers its source.
-  // Titled tips land as their short headline — the whole point of tip titles.
+  // Text priority: author's title > Claude header > clipped body.
+  const sugLine = (s: Suggestion) => s.title ?? tipHeaders[s.id] ?? s.text
   const toggleSuggestion = (k: SectionKey, s: Suggestion) => setItems((p) => {
     const list = p[k]
     return list.some((x) => x.sourceId === s.id)
       ? { ...p, [k]: list.filter((x) => x.sourceId !== s.id) }
-      : { ...p, [k]: [...list, { id: crypto.randomUUID(), text: clip(s.title ?? s.text), sourceId: s.id, by: s.by }] }
+      : { ...p, [k]: [...list, { id: crypto.randomUUID(), text: clip(sugLine(s)), sourceId: s.id, by: s.by }] }
   })
   const commitDraft = (k: SectionKey) => {
     const t = clip(drafts[k])
@@ -302,7 +322,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
                       return (
                         <button key={sg.id} className={'inline-flex items-center gap-[8px] max-w-full text-left font-[inherit] text-[12.5px] font-semibold leading-[1.3] text-[#333] border rounded-[18px] px-[12px] py-[6px] cursor-pointer transition-[border-color,background] duration-[.12s] hover:border-[#caa600] ' + (on ? 'bg-[#fff3b0] border-[#ecd96b]' : 'bg-white border-[#e2e0d6]')} title={sg.text} onClick={() => toggleSuggestion(s.key, sg)}>
                           <span className="flex-none font-extrabold text-[#111]">{on ? '✓' : '+'}</span>
-                          <span className="overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">{sg.title ?? sg.text}</span>
+                          <span className="overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">{sugLine(sg)}</span>
                           <span className="flex-none text-[#9a7e00] font-extrabold text-[10.5px] uppercase tracking-[.3px] whitespace-nowrap">{sg.by}{!sg.expert ? ' · ▲' + sg.up + (sg.down > 0 ? ' ▼' + sg.down : '') : ''}</span>
                         </button>
                       )
