@@ -19,8 +19,10 @@ export const GIVEAWAY_VENUE_ID = '231'
 
 // Separate key from the plain intel prompt, and set ONLY once an entry lands
 // (tip posted or feedback sent) — never on dismissal. The card keeps coming
-// back on the campaign venue until the fan actually enters.
-const KEY = 'sbx:giveaway-firstpitch-done:v1'
+// back on the campaign venue until the fan actually enters. v2: under v1
+// dismissal ALSO wrote the key, so anyone who said "maybe later" back then
+// would stay suppressed forever under the new entry-only rule.
+const KEY = 'sbx:giveaway-firstpitch-done:v2'
 
 export function isGiveawaySuppressed(): boolean {
   if (typeof window === 'undefined') return true // never auto-open during SSR
