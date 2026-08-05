@@ -17,7 +17,7 @@ import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
 import { LeaveTipPrompt } from '../components/LeaveTipPrompt'
 import { IntelPrompt } from '../components/IntelPrompt'
 import { isIntelPromptSuppressed, suppressIntelPrompt } from '../lib/intelPrompt'
-import { isGiveawaySuppressed, suppressGiveaway, enterGiveaway } from '../lib/giveaway'
+import { isGiveawaySuppressed, suppressGiveaway, enterGiveaway, GIVEAWAY_VENUE_ID } from '../lib/giveaway'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
 import { useAuth } from '../components/auth/AuthProvider'
@@ -228,9 +228,15 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
   const [intelPrompt, setIntelPrompt] = useState(false)
   const [intelStart, setIntelStart] = useState<'feedback' | 'congrats' | undefined>(undefined)
   const [gwAlready, setGwAlready] = useState(false)
+  // The campaign venue itself auto-opens the giveaway card on ANY visit —
+  // clicking through to the Rangers' park counts as arriving, no ?gw link
+  // needed. `gwActive` (param OR venue) is the single giveaway gate downstream,
+  // so the tip/feedback flows behave identically on both entry paths.
+  const gwVenue = v.id === GIVEAWAY_VENUE_ID
+  const gwActive = gw || gwVenue
   useEffect(() => {
-    if (intel && !logged && !(gw ? isGiveawaySuppressed() : isIntelPromptSuppressed())) setIntelPrompt(true)
-  }, [intel, logged, gw])
+    if ((intel || gwVenue) && !logged && !(gwActive ? isGiveawaySuppressed() : isIntelPromptSuppressed())) setIntelPrompt(true)
+  }, [intel, gwVenue, logged, gwActive])
   // `?fb=1` — the feedback path's sign-in continuation, mirroring `tip && user`
   // above: survives the modal sign-in AND the Google OAuth full-page redirect
   // (the param persists in the URL). Deliberately ignores suppression — the fan
@@ -253,7 +259,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
   // shouldn't get the weaker one later.
   const closeIntelPrompt = () => {
     setIntelPrompt(false); setIntelStart(undefined)
-    suppressIntelPrompt(); if (gw) suppressGiveaway()
+    suppressIntelPrompt(); if (gwActive) suppressGiveaway()
     stripIntel()
   }
   // Tip path — same shape as acceptTipPrompt, riding the long-lived ?tip=1
@@ -265,22 +271,22 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
   const acceptIntelTip = () => {
     setIntelPrompt(false); suppressIntelPrompt()
     forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    if (user) { setFromLog(true); setTipOpen(true); stripIntel(gw ? { gw: 1 } : undefined) }
-    else { stripIntel(gw ? { tip: 1, gw: 1 } : { tip: 1 }); openAuth('signin') }
+    if (user) { setFromLog(true); setTipOpen(true); stripIntel(gwActive ? { gw: 1 } : undefined) }
+    else { stripIntel(gwActive ? { tip: 1, gw: 1 } : { tip: 1 }); openAuth('signin') }
   }
   // Feedback path, signed out: swap ?intel for ?fb=1 BEFORE opening auth (the
   // param is what survives an OAuth redirect). No suppression yet — the
   // continuation completes it.
   const intelFeedbackAuth = () => {
     setIntelPrompt(false)
-    stripIntel(gw ? { fb: 1, gw: 1 } : { fb: 1 }); openAuth('signin')
+    stripIntel(gwActive ? { fb: 1, gw: 1 } : { fb: 1 }); openAuth('signin')
   }
   // SUCCESS-ONLY tip hook (onComposerClose also fires on cancel — no entry
   // there). Record the entry, make a refresh inert (params stripped + both
   // suppression keys set), then celebrate. Entry-POST failure still
   // celebrates: the fan DID contribute; the runbook query reconciles.
   const tipPosted = async () => {
-    if (!gw) return
+    if (!gwActive) return
     const g = await enterGiveaway(v.id, 'tip')
     suppressGiveaway(); suppressIntelPrompt()
     stripIntel()
@@ -444,7 +450,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
       <LeaveTipPrompt open={tipPrompt} venueName={v.name} onAccept={acceptTipPrompt} onDismiss={dismissTipPrompt} />
       <IntelPrompt
         open={intelPrompt} venueName={v.name} venueId={v.id}
-        startAt={intelStart} giveaway={gw} alreadyEntered={gwAlready} signedIn={!!user}
+        startAt={intelStart} giveaway={gwActive} alreadyEntered={gwAlready} signedIn={!!user}
         onLeaveTip={acceptIntelTip} onFeedbackAuthNeeded={intelFeedbackAuth}
         onDismiss={closeIntelPrompt} onComplete={closeIntelPrompt} onEntered={intelEntered}
       />

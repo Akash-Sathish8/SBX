@@ -13,6 +13,10 @@ export const GIVEAWAY = {
   finePrint: 'No purchase necessary · 25 winners · One entry per fan',
 }
 
+// Globe Life Field (the Rangers' park — the campaign venue). Landing on its
+// venue page auto-opens the giveaway card, no ?gw link needed.
+export const GIVEAWAY_VENUE_ID = '231'
+
 // Separate key from the plain intel prompt: a fan who dismissed the regular
 // ask weeks ago should still see the giveaway card once.
 const KEY = 'sbx:giveaway-firstpitch-done:v1'
