@@ -17,8 +17,9 @@ export const GIVEAWAY = {
 // venue page auto-opens the giveaway card, no ?gw link needed.
 export const GIVEAWAY_VENUE_ID = '231'
 
-// Separate key from the plain intel prompt: a fan who dismissed the regular
-// ask weeks ago should still see the giveaway card once.
+// Separate key from the plain intel prompt, and set ONLY once an entry lands
+// (tip posted or feedback sent) — never on dismissal. The card keeps coming
+// back on the campaign venue until the fan actually enters.
 const KEY = 'sbx:giveaway-firstpitch-done:v1'
 
 export function isGiveawaySuppressed(): boolean {
