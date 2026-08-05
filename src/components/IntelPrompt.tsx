@@ -170,7 +170,11 @@ export function IntelPrompt({ open, venueName, venueId, startAt, giveaway = fals
             <div className="mb-1 text-center text-[12px] font-extrabold uppercase tracking-[2px] text-[#9a9a92]">
               {GIVEAWAY.overline}
             </div>
-            <ResponsiveDialogTitle className="mb-2 text-center font-display text-[28px] uppercase leading-[1.05] tracking-[1px] text-ink-soft">
+            {/* min() keeps the headline one line down to ~300px viewports;
+                leading must clear the highlight box (the box paints the full
+                glyph em-box, taller than a 1.05 line), or a wrapped MOUND
+                box covers the JACK TAKES line above it. */}
+            <ResponsiveDialogTitle className="mb-2 text-center font-display text-[min(28px,7.2vw)] uppercase leading-[1.3] tracking-[1px] text-ink-soft">
               {GIVEAWAY.headlinePre} <span className="bg-brand px-1.5 [box-decoration-break:clone]">{GIVEAWAY.headlineHi}</span>
             </ResponsiveDialogTitle>
             <div className="mb-3 border-y-2 border-ink-soft py-[6px] text-center text-[12.5px] font-extrabold uppercase tracking-[2px] text-ink-soft">
