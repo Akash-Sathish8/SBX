@@ -13,9 +13,16 @@ export const GIVEAWAY = {
   finePrint: 'No purchase necessary · 25 winners · One entry per fan',
 }
 
-// Separate key from the plain intel prompt: a fan who dismissed the regular
-// ask weeks ago should still see the giveaway card once.
-const KEY = 'sbx:giveaway-firstpitch-done:v1'
+// Globe Life Field (the Rangers' park — the campaign venue). Landing on its
+// venue page auto-opens the giveaway card, no ?gw link needed.
+export const GIVEAWAY_VENUE_ID = '231'
+
+// Separate key from the plain intel prompt, and set ONLY once an entry lands
+// (tip posted or feedback sent) — never on dismissal. The card keeps coming
+// back on the campaign venue until the fan actually enters. v2: under v1
+// dismissal ALSO wrote the key, so anyone who said "maybe later" back then
+// would stay suppressed forever under the new entry-only rule.
+const KEY = 'sbx:giveaway-firstpitch-done:v2'
 
 export function isGiveawaySuppressed(): boolean {
   if (typeof window === 'undefined') return true // never auto-open during SSR

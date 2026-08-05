@@ -17,7 +17,7 @@ import { LogGameButton, LogAtVenueButton } from '../components/LogGameButton'
 import { LeaveTipPrompt } from '../components/LeaveTipPrompt'
 import { IntelPrompt } from '../components/IntelPrompt'
 import { isIntelPromptSuppressed, suppressIntelPrompt } from '../lib/intelPrompt'
-import { isGiveawaySuppressed, suppressGiveaway, enterGiveaway } from '../lib/giveaway'
+import { isGiveawaySuppressed, suppressGiveaway, enterGiveaway, GIVEAWAY_VENUE_ID } from '../lib/giveaway'
 import { ExpertNotes } from '../components/ExpertNotes'
 import { Reviews, type VenueRatings } from '../components/Reviews'
 import { useAuth } from '../components/auth/AuthProvider'
@@ -228,9 +228,25 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
   const [intelPrompt, setIntelPrompt] = useState(false)
   const [intelStart, setIntelStart] = useState<'feedback' | 'congrats' | undefined>(undefined)
   const [gwAlready, setGwAlready] = useState(false)
+  // The campaign venue itself auto-opens the giveaway card on ANY visit —
+  // clicking through to the Rangers' park counts as arriving, no ?gw link
+  // needed. `gwActive` (param OR venue) is the single giveaway gate downstream,
+  // so the tip/feedback flows behave identically on both entry paths.
+  const gwVenue = v.id === GIVEAWAY_VENUE_ID
+  const gwActive = gw || gwVenue
+  // Visit-scoped "already answered" latch. Unlike the `?intel` param, gwVenue
+  // never turns off, so every close/accept path strips params and would
+  // re-trigger this effect with the gate still true — without the latch the
+  // card reopens the instant it closes (or on top of the tip composer). A ref
+  // (not localStorage) so the next visit remounts fresh and prompts again:
+  // the giveaway key is ENTRY-ONLY now, dismissal doesn't stick across
+  // visits. `tip`/`fb` mean a sign-in continuation is mid-flight — the
+  // composer / feedback form takes over, don't stack the card on it.
+  const intelAnsweredRef = useRef(false)
   useEffect(() => {
-    if (intel && !logged && !(gw ? isGiveawaySuppressed() : isIntelPromptSuppressed())) setIntelPrompt(true)
-  }, [intel, logged, gw])
+    if (intelAnsweredRef.current || tip || fb) return
+    if ((intel || gwVenue) && !logged && !(gwActive ? isGiveawaySuppressed() : isIntelPromptSuppressed())) setIntelPrompt(true)
+  }, [intel, gwVenue, logged, gwActive, tip, fb])
   // `?fb=1` — the feedback path's sign-in continuation, mirroring `tip && user`
   // above: survives the modal sign-in AND the Google OAuth full-page redirect
   // (the param persists in the URL). Deliberately ignores suppression — the fan
@@ -249,11 +265,15 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
     })
   // No history.back() here (unlike dismissTipPrompt): the fan arrived VIA the
   // shared link, so every close path keeps them on the venue page. Dismissing
-  // the giveaway card sets BOTH keys — a fan who declined the stronger ask
-  // shouldn't get the weaker one later.
+  // sets only the PLAIN key (a declined strong ask still hides the weak one);
+  // the giveaway key is ENTRY-ONLY (tipPosted / intelEntered), so the campaign
+  // venue re-prompts on every visit until the fan leaves a tip or sends
+  // feedback. Within a visit the closed state holds — the open effect only
+  // re-runs on remount.
   const closeIntelPrompt = () => {
+    intelAnsweredRef.current = true
     setIntelPrompt(false); setIntelStart(undefined)
-    suppressIntelPrompt(); if (gw) suppressGiveaway()
+    suppressIntelPrompt()
     stripIntel()
   }
   // Tip path — same shape as acceptTipPrompt, riding the long-lived ?tip=1
@@ -263,24 +283,26 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
   // the post (and survive an OAuth round-trip); the giveaway key is only set
   // once the entry lands (or on dismiss).
   const acceptIntelTip = () => {
+    intelAnsweredRef.current = true
     setIntelPrompt(false); suppressIntelPrompt()
     forumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    if (user) { setFromLog(true); setTipOpen(true); stripIntel(gw ? { gw: 1 } : undefined) }
-    else { stripIntel(gw ? { tip: 1, gw: 1 } : { tip: 1 }); openAuth('signin') }
+    if (user) { setFromLog(true); setTipOpen(true); stripIntel(gwActive ? { gw: 1 } : undefined) }
+    else { stripIntel(gwActive ? { tip: 1, gw: 1 } : { tip: 1 }); openAuth('signin') }
   }
   // Feedback path, signed out: swap ?intel for ?fb=1 BEFORE opening auth (the
   // param is what survives an OAuth redirect). No suppression yet — the
   // continuation completes it.
   const intelFeedbackAuth = () => {
+    intelAnsweredRef.current = true
     setIntelPrompt(false)
-    stripIntel(gw ? { fb: 1, gw: 1 } : { fb: 1 }); openAuth('signin')
+    stripIntel(gwActive ? { fb: 1, gw: 1 } : { fb: 1 }); openAuth('signin')
   }
   // SUCCESS-ONLY tip hook (onComposerClose also fires on cancel — no entry
   // there). Record the entry, make a refresh inert (params stripped + both
   // suppression keys set), then celebrate. Entry-POST failure still
   // celebrates: the fan DID contribute; the runbook query reconciles.
   const tipPosted = async () => {
-    if (!gw) return
+    if (!gwActive) return
     const g = await enterGiveaway(v.id, 'tip')
     suppressGiveaway(); suppressIntelPrompt()
     stripIntel()
@@ -444,7 +466,7 @@ function VenueContent({ v, games, past, review, tip, intel, logged, fb, gw }: { 
       <LeaveTipPrompt open={tipPrompt} venueName={v.name} onAccept={acceptTipPrompt} onDismiss={dismissTipPrompt} />
       <IntelPrompt
         open={intelPrompt} venueName={v.name} venueId={v.id}
-        startAt={intelStart} giveaway={gw} alreadyEntered={gwAlready} signedIn={!!user}
+        startAt={intelStart} giveaway={gwActive} alreadyEntered={gwAlready} signedIn={!!user}
         onLeaveTip={acceptIntelTip} onFeedbackAuthNeeded={intelFeedbackAuth}
         onDismiss={closeIntelPrompt} onComplete={closeIntelPrompt} onEntered={intelEntered}
       />
