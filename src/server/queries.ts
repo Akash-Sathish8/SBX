@@ -660,8 +660,9 @@ export async function dbAllVenueFanStats(): Promise<FanScoreMap> {
 export const OFFICIAL_USER_ID = 'snapback-official'
 
 // Accounts that render with an avatar + verified checkmark on their tips/reviews
-// (the official Snapback account + seeded first-party voices like Jack Settleman).
-export const VERIFIED_USER_IDS = new Set<string>([OFFICIAL_USER_ID, 'jack-settleman'])
+// (the official Snapback account + seeded first-party voices like Jack Settleman
+// and team accounts like the Texas Rangers).
+export const VERIFIED_USER_IDS = new Set<string>([OFFICIAL_USER_ID, 'jack-settleman', 'texas-rangers'])
 
 // ---- crowdsourced tips (the "what to know" layer; src/components/WhatToKnow.tsx).
 // `userId` is internal — the API strips it and exposes a `mine` flag instead. ----
