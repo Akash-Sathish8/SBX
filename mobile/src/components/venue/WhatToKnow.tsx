@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { ChevronDown } from 'lucide-react-native'
@@ -8,7 +8,6 @@ import Animated, { FadeIn } from 'react-native-reanimated'
 import { AddTipComposer } from './AddTipComposer'
 import { PhotoLightbox } from './PhotoLightbox'
 import { Display } from '@/components/ui/Type'
-import { Pill } from '@/components/ui/Pill'
 import { deleteTip, useInvalidate, useSectionSynopses, useTips, voteTip } from '@/api/queries'
 import { absUrl } from '@/api/config'
 import { queryClient } from '@/lib/queryClient'
@@ -25,8 +24,7 @@ import type { PublicTip, SectionSynopsis } from '@/api/types'
 // bound field-report photos, net-vote pills and "+N more" truncation. Single
 // column (phone) instead of the web's 2-up masonry, so the meta line (counts +
 // avatars) sits UNDER the Anton title — side-by-side clips once real data
-// arrives ("15 tips · 12 fans" + 5 avatars). A horizontal chip row on top
-// jump-scrolls the venue ScrollView to each card (pass scrollRef to enable).
+// arrives ("15 tips · 12 fans" + 5 avatars).
 // The composer form lives in AddTipComposer; voting keeps the mobile sign-in
 // gate (no anon device cookie).
 
@@ -451,13 +449,10 @@ function SectionCard({
 }
 
 export function WhatToKnow({
-  scope, targetId, scrollRef,
+  scope, targetId,
 }: {
   scope: 'venue' | 'event'
   targetId: string
-  // The screen's outer ScrollView, for the quick-nav chips. WhatToKnow must be
-  // a DIRECT child of it (the onLayout math assumes one level of nesting).
-  scrollRef?: React.RefObject<ScrollView | null>
 }) {
   const sections = scope === 'venue' ? VENUE_SECTIONS : EVENT_SECTIONS
   const { signedIn } = useSession()
@@ -589,43 +584,16 @@ export function WhatToKnow({
     setOpenSecs((p) => ({ ...p, [key]: !p[key] }))
   }
 
-  // Section-card y positions for the quick-nav chips, kept fresh via onLayout
-  // (cards above the target resize as the user collapses/expands them). The
-  // scroll target is rootY (this component within the scroll content) + listY
-  // (the card list within this component) + the card's own y.
-  const rootY = useRef(0)
-  const listY = useRef(0)
-  const cardY = useRef<Record<string, number>>({})
-  const jumpTo = (key: string) => {
-    Haptics.selectionAsync().catch(() => {})
-    setOpenSecs((p) => ({ ...p, [key]: true }))
-    const y = rootY.current + listY.current + (cardY.current[key] ?? 0)
-    scrollRef?.current?.scrollTo({ y: Math.max(0, y - 12), animated: true })
-  }
-
   return (
-    <View onLayout={(e) => { rootY.current = e.nativeEvent.layout.y }}>
-      {scrollRef ? (
-        // Wrapping rows (same idiom as the composer's section picker) so every
-        // chip stays fully visible — an edge-cut h-scroll row reads as broken.
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 14 }}>
-          {sections.map((s) => {
-            const n = (bySection[s.key] || []).length
-            return <Pill key={s.key} label={n ? `${s.label} · ${n}` : s.label} onPress={() => jumpTo(s.key)} />
-          })}
-        </View>
-      ) : null}
+    <View>
       <AddTipComposer
         scope={scope}
         targetId={targetId}
         onPosted={(sectionKey) => setOpenSecs((p) => ({ ...p, [sectionKey]: true }))}
       />
-      <View
-        onLayout={(e) => { listY.current = e.nativeEvent.layout.y }}
-        style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 24 }}
-      >
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 24 }}>
         {sections.map((s) => (
-          <View key={s.key} onLayout={(e) => { cardY.current[s.key] = e.nativeEvent.layout.y }}>
+          <View key={s.key}>
             <SectionCard
               section={s}
               list={bySection[s.key] || []}

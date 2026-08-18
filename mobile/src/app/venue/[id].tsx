@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
@@ -49,7 +49,6 @@ export default function VenueDetail() {
   const [reviewDraft, setReviewDraft] = useState('')
   const [posting, setPosting] = useState(false)
   const [shareRv, setShareRv] = useState<PublicReview | null>(null)
-  const scrollRef = useRef<ScrollView>(null)
 
   const upcoming = useGames({ venueId: id, from: localISO(new Date()), limit: 8 })
   const upcomingGames = useMemo(
@@ -96,7 +95,7 @@ export default function VenueDetail() {
   return (
     <>
       <Stack.Screen options={{ title: venue.name.toUpperCase() }} />
-      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={{ margin: 16, borderWidth: 2, borderColor: colors.ink, borderRadius: 12, overflow: 'hidden', ...punchLg }}>
           <Image
             source={{ uri: cardImg(venue.image) }}
@@ -210,7 +209,7 @@ export default function VenueDetail() {
         <ExpertNotes scope="venue" targetId={venue.id} />
 
         <SectionHeader eyebrow="From fans who went" title="What to know" />
-        <WhatToKnow scope="venue" targetId={venue.id} scrollRef={scrollRef} />
+        <WhatToKnow scope="venue" targetId={venue.id} />
 
         <SectionHeader eyebrow="The word" title="Reviews" />
         <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
