@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // mobile/ is the Expo app — a self-contained project with its own tsconfig.
+  "exclude": ["node_modules", "dist", "mobile"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

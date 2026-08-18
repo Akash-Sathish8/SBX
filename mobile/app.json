@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "SBX",
+    "slug": "sbx",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "sbx",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.snapbacksports.sbx",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.snapbacksports.sbx",
+      "adaptiveIcon": {
+        "backgroundColor": "#f7df02",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f7df02",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { env } from 'cloudflare:workers'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { username } from 'better-auth/plugins'
+import { expo } from '@better-auth/expo'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { drizzle } from 'drizzle-orm/d1'
 import { user, session, account, verification } from '../server/db/schema'
@@ -33,6 +34,9 @@ function createAuth() {
     // vars; dev in .dev.vars. Unset → inferred per request.
     baseURL: (e().BETTER_AUTH_URL as string) || undefined,
     secret: e().AUTH_SECRET as string,
+    // The SBX iOS/Android app (mobile/ in this repo) authenticates against
+    // this same instance; its deep-link scheme must be a trusted origin.
+    trustedOrigins: ['sbx://', 'sbx://*'],
     database: drizzleAdapter(drizzle(e().DB as D1Database, { schema: authSchema }), {
       provider: 'sqlite',
       schema: authSchema,
@@ -89,6 +93,9 @@ function createAuth() {
         usernameValidator: (u) => /^[A-Za-z0-9_]+$/.test(u),
         displayUsernameValidator: (u) => /^[A-Za-z0-9_]+$/.test(u),
       }),
+      // Lets the Expo app (mobile/) exchange and store the session cookie via
+      // its SecureStore-backed client.
+      expo(),
       // MUST stay last — it wires Better Auth's Set-Cookie into TanStack Start's
       // response (better-auth warns if any plugin follows it).
       tanstackStartCookies(),
