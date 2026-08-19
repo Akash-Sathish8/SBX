@@ -15,8 +15,11 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = path.join(ROOT, 'db', 'seed.jack.generated.sql')
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// Scripts live at <repo>/scripts but still read this app's data/, public/,
+// .wrangler/ and .cache/ — ROOT stays pointed at apps/web on purpose.
+const ROOT = path.join(REPO, 'apps', 'web')
+const OUT = path.join(ROOT, '..', '..', 'packages', 'db', 'seeds', 'seed.jack.generated.sql')
 
 const JACK = {
   id: 'jack-settleman',
@@ -60,7 +63,7 @@ const reviewId = (body) => createHash('sha256').update(`jack|review|${VENUE_ID}|
 const ts = new Date().toISOString()
 
 // Avatar -> data URL.
-const b64 = readFileSync(path.join(ROOT, 'data', 'jack-avatar.jpg')).toString('base64')
+const b64 = readFileSync(path.join(REPO, 'packages', 'db', 'data', 'jack-avatar.jpg')).toString('base64')
 const avatar = 'data:image/jpeg;base64,' + b64
 
 const lines = ['PRAGMA defer_foreign_keys = true;']

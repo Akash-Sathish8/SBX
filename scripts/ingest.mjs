@@ -13,6 +13,11 @@
 //
 // Run: node scripts/ingest.mjs   (writes the SQL; does not touch the DB itself)
 
+import nodePath from 'node:path'
+import { fileURLToPath } from 'node:url'
+// Resolved from THIS file, not the caller's cwd, so the script works from anywhere.
+const SEEDS = nodePath.join(nodePath.dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'db', 'seeds')
+
 import { writeFile } from 'node:fs/promises'
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports'
@@ -484,6 +489,6 @@ const stamp = new Date().toISOString()
     process.stderr.write(`[${cfg.key}] -> ${confs.length} conferences, ${confs.reduce((s, c) => s + c.teams.length, 0)} schools, ${venues.length} venues (${venues.filter((v) => v.image).length} w/ photo)\n`)
   }
 
-  await writeFile('db/seed.generated.sql', out.join('\n') + '\n')
+  await writeFile(nodePath.join(SEEDS, 'seed.generated.sql'), out.join('\n') + '\n')
   process.stderr.write(`\nWROTE db/seed.generated.sql — ${totalGames} games, ${totalTeams} teams, ${totalVenues} venues, ${totalConfs} conferences, ${totalCollegeTeams} college teams, ${totalCollegeVenues} college venues\n`)
 })()

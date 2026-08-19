@@ -1,0 +1,359 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "react-hooks", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "prefer-const": "error",
+    "prefer-template": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["apps/mobile/**"],
+      "rules": {
+        "import/no-cycle": "error"
+      }
+    },
+    {
+      "files": ["apps/mobile/src/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/src/features/*", "@/src/features/*/**"],
+                "message": "components/ is below features/ and must not import from it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/hooks/**", "apps/mobile/src/lib/**", "apps/mobile/src/theme/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/src/features/*", "@/src/features/*/**"],
+                "message": "hooks/lib/theme are below features/ and must not import from it."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/app/**", "apps/mobile/src/providers/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/ball-knowledge/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "ball-knowledge is the bottom feature layer and must not import other features."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/avatar-customizer/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/avatar-customizer",
+                  "!@/src/features/avatar-customizer/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/create-game/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/create-game",
+                  "!@/src/features/create-game/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/game-detail/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/game-detail",
+                  "!@/src/features/game-detail/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/gameplay/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/gameplay",
+                  "!@/src/features/gameplay/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/home/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/home",
+                  "!@/src/features/home/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/jackpot/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/jackpot",
+                  "!@/src/features/jackpot/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/library/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/library",
+                  "!@/src/features/library/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/onboarding/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/onboarding",
+                  "!@/src/features/onboarding/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/features/profile/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/src/features/*",
+                  "@/src/features/*/**",
+                  "!@/src/features/profile",
+                  "!@/src/features/profile/**",
+                  "!@/src/features/ball-knowledge",
+                  "!@/src/features/ball-knowledge/**"
+                ],
+                "message": "Features must not import other features (ball-knowledge, the shared domain layer, is the only exception)."
+              },
+              {
+                "group": ["@/src/components/ui/*", "@/src/components/ui/*/**"],
+                "message": "Import UI primitives from the '@/src/components/ui' barrel."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/scripts",
+    "apps/frontend/src/components/ui",
+    "apps/mobile/.rnstorybook",
+    "**/node_modules",
+    "**/dist",
+    "apps/backend/lib",
+    "**/.expo",
+    "**/.turbo",
+    "**/build"
+  ]
+}

@@ -1,0 +1,5 @@
+# Metro resolves modules by walking a flat node_modules tree ("node_modules",
+# "../../node_modules") and cannot traverse Bun's default isolated .bun store,
+# so transitive deps like react-native-css-interop go missing. Hoist instead.
+[install]
+linker = "hoisted"

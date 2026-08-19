@@ -1,0 +1,34 @@
+/* Tailwind v4 entry (CSS-first config), NativeWind v5.
+   Mirrors the web app's src/styles.css @theme so the two stay in one design
+   language; src/theme/tokens.ts is the TS mirror consumed by the style objects
+   the components actually use today — keep all three in sync. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import 'nativewind/theme';
+
+@theme {
+  /* brand */
+  --color-brand: #f7df02; /* the yellow */
+  --color-ink: #141410; /* near-black */
+  --color-ink-soft: #222222;
+  --color-cream: #fffdf6; /* card stock */
+  --color-paper: #f4f4f1; /* page background */
+  --color-tip: #faf7e8; /* tip-card wash */
+  --color-muted: #6b6b6b;
+  --color-muted-dark: #8a8a7c;
+  --color-gold: #b6a900; /* pressed/rank accents */
+  --color-danger: #e2483d;
+  --color-live: #e8362c;
+  --color-line: #e4e2d9;
+
+  /* Type: RN needs the exact loaded face name per weight — fontWeight does not
+     select faces the way it does on web, so there is one family token per
+     Barlow weight rather than the web's single 'Barlow' stack. */
+  --font-display: 'Anton_400Regular';
+  --font-sans: 'Barlow_400Regular';
+  --font-sans-md: 'Barlow_500Medium';
+  --font-sans-semi: 'Barlow_600SemiBold';
+  --font-sans-bold: 'Barlow_700Bold';
+  --font-sans-x: 'Barlow_800ExtraBold';
+}
