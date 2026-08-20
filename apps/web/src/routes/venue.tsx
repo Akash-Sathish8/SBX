@@ -110,15 +110,15 @@ function VenuePage() {
     let alive = true;
     setVenue(undefined);
     cachedQuery('venues', () => api().venues.list.query())
-      .then((r: any) => {
-        const v = r.find((x: Venue) => x.id === id) ?? null;
+      .then(r => {
+        const v = r.find(x => x.id === id) ?? null;
         if (alive) {
           setVenue(v);
           if (v) {
-            document.title = 'Snapback · ' + v.name;
+            document.title = `Snapback · ${v.name}`;
             const hp = v.image || heroPhotoForVenue(v.id)?.src;
             if (hp) warmImage(hp);
-            v.teams.forEach((t: any) => t.logo && warmImage(t.logo));
+            v.teams.forEach(t => t.logo && warmImage(t.logo));
           }
         }
       })
@@ -134,7 +134,7 @@ function VenuePage() {
       });
     // limit 600 > five MLB seasons of home games (~490); most-recent-first, so
     // a cap hit only ever drops the oldest.
-    cachedQuery('games:venue:' + id, () => api().games.list.query({ venueId: id, limit: 600 }))
+    cachedQuery(`games:venue:${id}`, () => api().games.list.query({ venueId: id, limit: 600 }))
       .then(r => {
         if (alive) setPast(r);
       })
@@ -253,7 +253,7 @@ function VenueContent({
     // Fan stats are LIVE (they change the moment a fan submits a score), so bypass
     // the session-forever getJSON memo — otherwise the Fan Score shows a stale value
     // after you rank a game until a full reload.
-    freshQuery('venue-stats:' + v.id, () => api().venues.fanStats.query({ venueId: v.id, venue: v.name }))
+    freshQuery(`venue-stats:${v.id}`, () => api().venues.fanStats.query({ venueId: v.id, venue: v.name }))
       .then(r => {
         if (alive) setFan(r);
       })

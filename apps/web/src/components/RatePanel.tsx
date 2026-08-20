@@ -84,12 +84,12 @@ export function RatePanel({
     setFan(null);
     if (game.venue.id || game.venue.name) {
       const qs = [
-        game.venue.id ? 'venueId=' + encodeURIComponent(game.venue.id) : '',
-        game.venue.name ? 'venue=' + encodeURIComponent(game.venue.name) : '',
+        game.venue.id ? `venueId=${encodeURIComponent(game.venue.id)}` : '',
+        game.venue.name ? `venue=${encodeURIComponent(game.venue.name)}` : '',
       ]
         .filter(Boolean)
         .join('&');
-      freshQuery('venue-stats:' + qs, () =>
+      freshQuery(`venue-stats:${qs}`, () =>
         api().venues.fanStats.query({ venueId: game.venue.id || undefined, venue: game.venue.name || undefined })
       )
         .then(r => {
@@ -146,7 +146,7 @@ export function RatePanel({
         </div>
         <div className="mt-[6px] text-[12.5px] font-semibold uppercase tracking-[.3px] text-muted">
           {SPORTS[game.league].label} · {game.venue.name}
-          {game.venue.city ? ' · ' + game.venue.city : ''} · {fmtDate(game.date)}
+          {game.venue.city ? ` · ${game.venue.city}` : ''} · {fmtDate(game.date)}
         </div>
       </div>
 

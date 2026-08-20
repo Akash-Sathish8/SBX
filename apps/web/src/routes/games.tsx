@@ -53,7 +53,7 @@ function Games() {
     setErrMsg(null);
     setShown(PAGE);
     const from = new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10);
-    cachedQuery('games:' + filter, () =>
+    cachedQuery(`games:${filter}`, () =>
       api().games.list.query(filter === 'all' ? {} : { league: filter, from, limit: 1500 })
     )
       .then(r => {
@@ -98,7 +98,7 @@ function Games() {
       <section className="relative overflow-hidden bg-ink-soft pt-11 pb-[38px] text-white">
         {/* the faint grid the dark headers carry */}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
-        <div className={container + ' relative z-[1]'}>
+        <div className={`${container} relative z-[1]`}>
           <Link
             to="/"
             className="mb-3.5 inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.5px] text-[#cfcfcf]! hover:text-brand!"
@@ -197,9 +197,9 @@ function Games() {
                 <div className={emptyCls}>
                   No games
                   {q
-                    ? ' for “' + query.trim() + '”'
+                    ? ` for “${query.trim()}”`
                     : filter !== 'all'
-                      ? ' on the ' + SPORTS[filter].label + ' schedule right now'
+                      ? ` on the ${SPORTS[filter].label} schedule right now`
                       : ' on the schedule right now'}
                   .
                 </div>

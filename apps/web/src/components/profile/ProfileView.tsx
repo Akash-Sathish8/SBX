@@ -50,7 +50,7 @@ export function ProfileView({
   return (
     <>
       <section className="relative overflow-hidden bg-[#222] pt-[34px] pb-[30px] text-white after:pointer-events-none after:absolute after:inset-0 after:bg-size-[32px_32px] after:[background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] after:content-['']">
-        <div className={container + ' relative z-[1] flex flex-wrap items-center gap-[22px] max-[520px]:gap-[16px]'}>
+        <div className={`${container} relative z-[1] flex flex-wrap items-center gap-[22px] max-[520px]:gap-[16px]`}>
           <Avatar avatar={data.avatar} name={shownName} size={92} />
           <div className="min-w-0 flex-[1_1_240px]">
             <h1 className="font-display text-[clamp(28px,5vw,44px)] uppercase leading-none tracking-[1px] !text-white [overflow-wrap:anywhere]">

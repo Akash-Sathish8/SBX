@@ -281,7 +281,7 @@ function RankPage() {
   // Game (benchmarks resolve from it), so fetch it by id first.
   const startEdit = (r: MyRank) => {
     setEditErr(null);
-    cachedQuery('game:' + r.gameId, () => api().games.byId.query({ id: r.gameId, league: r.league }))
+    cachedQuery(`game:${r.gameId}`, () => api().games.byId.query({ id: r.gameId, league: r.league }))
       .then((res: any) => {
         const g = (Array.isArray(res?.data) ? res.data : []).find((x: Game) => x.id === r.gameId);
         if (g) {
@@ -524,7 +524,7 @@ function YourRow({
         </div>
         <div className="mt-[5px] text-[12.5px] font-semibold uppercase tracking-[.3px] text-muted">
           {SPORTS[r.league].label} · {r.venue}
-          {r.city ? ' · ' + r.city : ''} · {fmtDate(r.date)} ·{' '}
+          {r.city ? ` · ${r.city}` : ''} · {fmtDate(r.date)} ·{' '}
           <span className="font-extrabold text-gold">edit rating</span>
         </div>
       </div>
@@ -674,7 +674,7 @@ function TeamPicker({
     let alive = true;
     setTeams(null);
     setErr(false);
-    cachedQuery('teams:' + league, () => api().teams.list.query({ league }))
+    cachedQuery(`teams:${league}`, () => api().teams.list.query({ league }))
       .then(r => {
         if (alive) setTeams(r);
       })
@@ -689,9 +689,7 @@ function TeamPicker({
   const ql = q.trim().toLowerCase();
   const list = useMemo(
     () =>
-      teams
-        ? teams.filter(t => !ql || (t.displayName + ' ' + t.location + ' ' + t.abbr).toLowerCase().includes(ql))
-        : [],
+      teams ? teams.filter(t => !ql || `${t.displayName} ${t.location} ${t.abbr}`.toLowerCase().includes(ql)) : [],
     [teams, ql]
   );
 
@@ -770,7 +768,7 @@ function GamePicker({
     // limit 1200: five seasons of one MLB team (spring training included) is
     // ~990 games — the old 400 silently hid everything before ~2024. The API
     // returns most-recent-first, so even a hit on the cap drops the OLDEST.
-    cachedQuery('games:team:' + team.abbr, () => api().games.list.query({ league, team: team.abbr, limit: 1200 }))
+    cachedQuery(`games:team:${team.abbr}`, () => api().games.list.query({ league, team: team.abbr, limit: 1200 }))
       .then(r => {
         if (alive) setGames(r);
       })
@@ -844,7 +842,7 @@ function GamePicker({
                     </span>
                     <span className="[grid-area:meta] mt-[3px] text-[12px] font-semibold uppercase tracking-[.3px] text-muted">
                       {g.venue.name}
-                      {g.venue.city ? ' · ' + g.venue.city : ''}
+                      {g.venue.city ? ` · ${g.venue.city}` : ''}
                     </span>
                     <span
                       className={cn(

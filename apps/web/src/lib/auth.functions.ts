@@ -74,9 +74,9 @@ function readCookie(request: Request, name: string): string | null {
 export function getVoterFromRequest(request: Request, userId?: string | null): { voter: string; setCookie?: string } {
   if (userId) return { voter: userId };
   const existing = readCookie(request, ANON_COOKIE);
-  if (existing && /^[a-f0-9-]{8,64}$/i.test(existing)) return { voter: 'anon:' + existing };
+  if (existing && /^[a-f0-9-]{8,64}$/i.test(existing)) return { voter: `anon:${existing}` };
   const id = crypto.randomUUID();
-  return { voter: 'anon:' + id, setCookie: anonCookieHeader(id, isSecureRequest(request)) };
+  return { voter: `anon:${id}`, setCookie: anonCookieHeader(id, isSecureRequest(request)) };
 }
 
 // ---- user lookup by public handle (follow flows) ----

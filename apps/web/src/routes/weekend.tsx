@@ -43,7 +43,7 @@ function Weekend() {
     let alive = true;
     // limit=1000: a fall weekend (NFL + NHL + NBA + both college slates) tops
     // 320+ games — 300 was silently truncating the window. listGames caps at 2000.
-    cachedQuery('games:win:' + win.from + win.to, () =>
+    cachedQuery(`games:win:${win.from}${win.to}`, () =>
       api().games.list.query({ from: win.from, to: win.to, limit: 1000 })
     )
       .then((r: any) => {
@@ -143,7 +143,7 @@ function Weekend() {
                       </span>
                     </div>
                     {dayGames.map(g => (
-                      <GameRow key={g.league + ':' + g.id} g={g} />
+                      <GameRow key={`${g.league}:${g.id}`} g={g} />
                     ))}
                   </section>
                 );

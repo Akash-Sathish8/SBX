@@ -26,7 +26,7 @@ export function useMatchScores(items: ScoreInput[] | null): Record<string, Score
     if (!items || !items.length) return;
     const today = new Date().toISOString().slice(0, 10);
     // version in the key so shipping a matcher/data change invalidates old caches
-    const cacheKey = 'sbx:scores:v2:' + today;
+    const cacheKey = `sbx:scores:v2:${today}`;
     const played = items.filter(m => m.dateISO && m.dateISO <= today && m.home && m.away);
     if (!played.length) return;
 

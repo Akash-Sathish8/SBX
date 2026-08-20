@@ -127,7 +127,7 @@ function Near() {
     const q = cityQ.trim().toLowerCase();
     if (!coords || q.length < 2) return [];
     return Object.keys(coords)
-      .filter(k => k.startsWith(q) || k.includes('|' + q))
+      .filter(k => k.startsWith(q) || k.includes(`|${q}`))
       .sort()
       .slice(0, 8);
   }, [coords, cityQ]);
@@ -162,8 +162,9 @@ function Near() {
 
   const container = containerWide;
   const chip = (on: boolean) =>
-    'cursor-pointer border-2 border-ink px-3.5 py-2 text-[13px] font-bold uppercase tracking-[0.4px] text-ink ' +
-    (on ? 'bg-brand' : 'bg-white');
+    `cursor-pointer border-2 border-ink px-3.5 py-2 text-[13px] font-bold uppercase tracking-[0.4px] text-ink ${
+      on ? 'bg-brand' : 'bg-white'
+    }`;
   const emptyCls = 'px-0.5 py-[18px] text-[15px] text-muted [&_a]:border-b-2 [&_a]:border-brand [&_a]:font-extrabold';
 
   return (
@@ -173,7 +174,7 @@ function Near() {
       <section className="relative z-[5] bg-ink-soft py-10 pb-[38px] text-white">
         {/* the faint grid the dark headers carry */}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
-        <div className={container + ' relative z-[1]'}>
+        <div className={`${container} relative z-[1]`}>
           <Link
             to="/"
             className="mb-3.5 inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.5px] text-[#cfcfcf] hover:text-brand"
@@ -268,7 +269,7 @@ function Near() {
                     </span>
                   </div>
                   {day.items.map(({ g, miles }) => (
-                    <div key={g.league + ':' + g.id} className="relative">
+                    <div key={`${g.league}:${g.id}`} className="relative">
                       <span className="num pointer-events-none absolute -top-[9px] right-2.5 z-[3] rounded-full bg-ink-soft px-2.5 py-[3px] text-[11px] font-extrabold uppercase tracking-[0.6px] text-brand shadow-[2px_2px_0_rgba(0,0,0,0.35)]">
                         {fmtMiles(miles)}
                       </span>

@@ -21,14 +21,14 @@ function timeAgo(iso: string): string {
   const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
   if (s < 60) return 'just now';
   const m = Math.floor(s / 60);
-  if (m < 60) return m + 'm ago';
+  if (m < 60) return `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return h + 'h ago';
+  if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
-  if (d < 30) return d + 'd ago';
+  if (d < 30) return `${d}d ago`;
   const mo = Math.floor(d / 30);
-  if (mo < 12) return mo + 'mo ago';
-  return Math.floor(mo / 12) + 'y ago';
+  if (mo < 12) return `${mo}mo ago`;
+  return `${Math.floor(mo / 12)}y ago`;
 }
 
 // Saved venue guides — PRIVATE section, rendered only on the signed-in user's
@@ -59,7 +59,7 @@ export function MyGuides({
           {plans.map(p => {
             const v = venues.byId.get(p.venueId);
             return (
-              <div key={p.id} className={card + ' px-[16px] py-[13px]'}>
+              <div key={p.id} className={`${card} px-[16px] py-[13px]`}>
                 <div className="flex flex-wrap items-center gap-[10px]">
                   <span className="font-extrabold text-[#222]">{p.name}</span>
                   {v ? (
@@ -80,7 +80,7 @@ export function MyGuides({
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="link" className={editMini + ' !text-[#c0392b] hover:!text-[#111]'}>
+                        <Button variant="link" className={`${editMini} !text-[#c0392b] hover:!text-[#111]`}>
                           Delete
                         </Button>
                       </AlertDialogTrigger>

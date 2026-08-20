@@ -51,7 +51,7 @@ function StadiumsPage() {
     let alive = true;
     Promise.all(
       LEAGUES.map(l =>
-        cachedQuery('venues:' + l, () => api().venues.list.query({ league: l })).then(r => [l, r] as const)
+        cachedQuery(`venues:${l}`, () => api().venues.list.query({ league: l })).then(r => [l, r] as const)
       )
     )
       .then(pairs => {
@@ -67,7 +67,7 @@ function StadiumsPage() {
 
   useEffect(() => {
     let alive = true;
-    cachedQuery('next-games:' + league, () => api().games.nextHome.query({ league }))
+    cachedQuery(`next-games:${league}`, () => api().games.nextHome.query({ league }))
       .then((r: any) => {
         if (alive) setNextByLeague(p => ({ ...p, [league]: r?.ok && r.data ? r.data : {} }));
       })

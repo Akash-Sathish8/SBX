@@ -27,7 +27,7 @@ export function useTeamRecords(league: League | undefined): TeamRecordsPayload |
   useEffect(() => {
     if (!league) return;
     let alive = true;
-    cachedQuery('team-records:' + league, () => api().teams.records.query({ league }))
+    cachedQuery(`team-records:${league}`, () => api().teams.records.query({ league }))
       .then((r: any) => {
         if (alive) setData(r?.ok && r.data ? r.data : { season: null, records: {} });
       })
@@ -51,7 +51,7 @@ export function useLeagueRecords(leagues: League[]): Record<string, TeamRecordsP
     let alive = true;
     Promise.all(
       key.split(',').map(l =>
-        cachedQuery('team-records:' + l, () => api().teams.records.query({ league: l }))
+        cachedQuery(`team-records:${l}`, () => api().teams.records.query({ league: l }))
           .then((r: any) => [l, r?.ok && r.data ? r.data : { season: null, records: {} }] as const)
           .catch(() => [l, { season: null, records: {} }] as const)
       )

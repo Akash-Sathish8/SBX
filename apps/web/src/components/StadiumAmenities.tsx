@@ -103,7 +103,7 @@ export function StadiumAmenities({
     let alive = true;
     setData(null);
     setFilter('all');
-    cachedQuery('amenities:' + venueId, () => api().venues.amenities.query({ venueId }))
+    cachedQuery(`amenities:${venueId}`, () => api().venues.amenities.query({ venueId }))
       .then((r: any) => {
         if (alive && r?.ok && r.data) setData(r.data);
       })

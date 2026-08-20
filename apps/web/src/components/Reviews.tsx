@@ -36,14 +36,14 @@ function timeAgo(iso: string): string {
   const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
   if (s < 60) return 'just now';
   const m = Math.floor(s / 60);
-  if (m < 60) return m + 'm ago';
+  if (m < 60) return `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return h + 'h ago';
+  if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
-  if (d < 30) return d + 'd ago';
+  if (d < 30) return `${d}d ago`;
   const mo = Math.floor(d / 30);
-  if (mo < 12) return mo + 'mo ago';
-  return Math.floor(mo / 12) + 'y ago';
+  if (mo < 12) return `${mo}mo ago`;
+  return `${Math.floor(mo / 12)}y ago`;
 }
 
 // The fan's own venue-specific pillar scores (from /rank), shown on the card
@@ -151,7 +151,7 @@ export function Reviews({
           type="button"
           className={heroTileCls}
           onClick={() => openAt(0)}
-          aria-label={'View photo: ' + first.area}
+          aria-label={`View photo: ${first.area}`}
         >
           {photoImg(first)}
           {photoTag(first)}
@@ -164,7 +164,7 @@ export function Reviews({
                 type="button"
                 className={cellTileCls}
                 onClick={() => openAt(i + 1)}
-                aria-label={'View photo: ' + p.area}
+                aria-label={`View photo: ${p.area}`}
               >
                 {photoImg(p)}
                 {photoTag(p)}
@@ -214,7 +214,7 @@ export function Reviews({
                   type="button"
                   className={cellTileCls}
                   onClick={() => openAt(flat)}
-                  aria-label={'View photo: ' + p.area}
+                  aria-label={`View photo: ${p.area}`}
                 >
                   {photoImg(p)}
                   {photoTag(p)}
@@ -411,7 +411,7 @@ export function Reviews({
       <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-start gap-3 px-[15px] pt-3 pb-3.5">
         {photoOnlyAuthors.map(author => (
           <div
-            key={'photos:' + author}
+            key={`photos:${author}`}
             className="relative col-span-full rounded-[9px] border-[1.5px] border-[#ecece4] bg-[#faf9f5] py-2.5 pr-3 pl-3"
           >
             <div className="mb-1 flex flex-wrap items-baseline gap-2">
@@ -474,7 +474,7 @@ export function Reviews({
                       type="button"
                       variant="ghost"
                       className={voteBtnCls(rv.myVote === 1, 'up')}
-                      aria-label={'Upvote review by ' + rv.author}
+                      aria-label={`Upvote review by ${rv.author}`}
                       aria-pressed={rv.myVote === 1}
                       title="Helpful"
                       onClick={() => vote(rv, 1)}
@@ -483,7 +483,7 @@ export function Reviews({
                     </Button>
                     <span
                       className="min-w-5 px-[2px] text-center text-[12.5px] font-extrabold text-[#3a3a34]"
-                      title={rv.up + ' up · ' + rv.down + ' down'}
+                      title={`${rv.up} up · ${rv.down} down`}
                     >
                       {rv.up - rv.down}
                     </span>
@@ -491,7 +491,7 @@ export function Reviews({
                       type="button"
                       variant="ghost"
                       className={voteBtnCls(rv.myVote === -1, 'down')}
-                      aria-label={'Downvote review by ' + rv.author}
+                      aria-label={`Downvote review by ${rv.author}`}
                       aria-pressed={rv.myVote === -1}
                       title="Not helpful"
                       onClick={() => vote(rv, -1)}

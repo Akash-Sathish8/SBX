@@ -34,7 +34,7 @@ export function ShareCardSheet({ onClose, children }: { onClose: () => void; chi
       // divide it back out — the export is exactly 1080x1920 px on any device.
       const pr = PixelRatio.get();
       const uri = await captureRef(shot, { format: 'png', quality: 1, width: 1080 / pr, height: 1920 / pr });
-      await Sharing.shareAsync(uri.startsWith('file://') ? uri : 'file://' + uri, {
+      await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, {
         mimeType: 'image/png',
         UTI: 'public.png',
       });

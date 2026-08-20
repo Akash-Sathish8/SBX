@@ -232,7 +232,7 @@ export async function getVenue(id: string): Promise<Venue | null> {
 // so it's unit-testable. Tables are small (≤~13k rows), so a full LIKE scan is
 // single-digit ms — no FTS index needed. ----
 function tokenConds(hay: SQL, tokens: string[]): SQL[] {
-  return tokens.map(t => sql`${hay} LIKE ${'%' + escapeLike(t) + '%'} ESCAPE '\\'`);
+  return tokens.map(t => sql`${hay} LIKE ${`%${escapeLike(t)}%`} ESCAPE '\\'`);
 }
 
 export interface TeamSearchRow {
@@ -974,19 +974,17 @@ export async function createTip(
   title: string | null,
   body: string
 ): Promise<void> {
-  await db()
-    .insert(tips)
-    .values({
-      id: crypto.randomUUID(),
-      scope,
-      targetId,
-      section,
-      title,
-      userId,
-      author,
-      body,
-      createdAt: new Date().toISOString(),
-    });
+  await db().insert(tips).values({
+    id: crypto.randomUUID(),
+    scope,
+    targetId,
+    section,
+    title,
+    userId,
+    author,
+    body,
+    createdAt: new Date().toISOString(),
+  });
 }
 
 export async function deleteTip(userId: string, id: string): Promise<void> {
@@ -1134,19 +1132,17 @@ export async function createReview(
   rating: number | null,
   body: string
 ): Promise<void> {
-  await db()
-    .insert(reviews)
-    .values({
-      id: crypto.randomUUID(),
-      scope,
-      targetId,
-      gameId,
-      userId,
-      author,
-      rating,
-      body,
-      createdAt: new Date().toISOString(),
-    });
+  await db().insert(reviews).values({
+    id: crypto.randomUUID(),
+    scope,
+    targetId,
+    gameId,
+    userId,
+    author,
+    rating,
+    body,
+    createdAt: new Date().toISOString(),
+  });
 }
 
 export async function deleteReview(userId: string, id: string): Promise<void> {

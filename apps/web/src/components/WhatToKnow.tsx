@@ -276,14 +276,14 @@ function timeAgo(iso: string): string {
   const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
   if (s < 60) return 'just now';
   const m = Math.floor(s / 60);
-  if (m < 60) return m + 'm ago';
+  if (m < 60) return `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return h + 'h ago';
+  if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
-  if (d < 30) return d + 'd ago';
+  if (d < 30) return `${d}d ago`;
   const mo = Math.floor(d / 30);
-  if (mo < 12) return mo + 'mo ago';
-  return Math.floor(mo / 12) + 'y ago';
+  if (mo < 12) return `${mo}mo ago`;
+  return `${Math.floor(mo / 12)}y ago`;
 }
 
 // Compact vote-pill arrow (the legacy .rvw-vote in its .wtkv variant): quiet
@@ -381,8 +381,8 @@ export function WhatToKnow({
   const family = sportFamily(leagues);
   // Composer placeholders, sport-flavored: override for this family, else base.
   const titlePhFor = (key: string) =>
-    TITLE_PH[family]?.[scope + ':' + key] ?? sections.find(s => s.key === key)?.titlePh;
-  const hintPhFor = (key: string) => HINT_PH[family]?.[scope + ':' + key] ?? sections.find(s => s.key === key)?.hint;
+    TITLE_PH[family]?.[`${scope}:${key}`] ?? sections.find(s => s.key === key)?.titlePh;
+  const hintPhFor = (key: string) => HINT_PH[family]?.[`${scope}:${key}`] ?? sections.find(s => s.key === key)?.hint;
   const [tips, setTips] = useState<Tip[]>([]);
   const [sec, setSec] = useState(sections[0].key); // composer's target section
   const [title, setTitle] = useState(''); // required short headline for new tips
@@ -599,7 +599,7 @@ export function WhatToKnow({
           <button
             type="button"
             className="group relative block aspect-[4/3] cursor-pointer overflow-hidden rounded-[9px] border-2 border-ink p-0 shadow-punch"
-            aria-label={'View photo: ' + photo.area}
+            aria-label={`View photo: ${photo.area}`}
             onClick={() => {
               const ps = photosForAuthor(scope, targetId, t.author);
               const i = Math.max(0, ps?.findIndex(x => x.src === photo.src) ?? 0);
@@ -672,7 +672,7 @@ export function WhatToKnow({
               </Button>
               <span
                 className="min-w-4 px-[2px] text-center text-[11.5px] font-extrabold text-[#3a3a34]"
-                title={t.up + ' up · ' + t.down + ' down'}
+                title={`${t.up} up · ${t.down} down`}
               >
                 {t.up - t.down}
               </span>

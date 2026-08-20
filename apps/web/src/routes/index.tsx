@@ -272,7 +272,7 @@ function Home() {
                   <span className={cn(rankName, !e.image && 'text-[22px]')}>{e.name}</span>
                   <span className="mt-[5px] text-[12px] font-semibold uppercase tracking-[1px] text-muted">
                     {e.location}
-                    {e.sport ? ' · ' + e.sport : ''}
+                    {e.sport ? ` · ${e.sport}` : ''}
                   </span>
                   <span className={cn(rankScore, 'flex flex-wrap items-center gap-x-[10px] gap-y-[6px]')}>
                     <span>{e.final.toFixed(2)} expert</span>

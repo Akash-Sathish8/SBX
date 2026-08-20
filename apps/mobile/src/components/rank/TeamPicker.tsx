@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Search } from 'lucide-react-native';
+import { Pressable, Text, View } from 'react-native';
 import { colors, font } from '@/theme/tokens';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { useTeams } from '@/api/queries';
@@ -28,10 +27,7 @@ export function TeamPicker({
 
   const ql = q.trim().toLowerCase();
   const list = useMemo(
-    () =>
-      (teams.data ?? []).filter(
-        t => !ql || (t.displayName + ' ' + t.location + ' ' + t.abbr).toLowerCase().includes(ql)
-      ),
+    () => (teams.data ?? []).filter(t => !ql || `${t.displayName} ${t.location} ${t.abbr}`.toLowerCase().includes(ql)),
     [teams.data, ql]
   );
 

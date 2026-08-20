@@ -89,7 +89,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
           <div
             style={{
               background: YEL,
-              borderBottom: '8px solid ' + INK,
+              borderBottom: `8px solid ${INK}`,
               padding: '30px 44px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -114,7 +114,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
                 {r.venueName}
               </span>
               <span style={{ ...upper, fontSize: 20, color: '#5d5308' }}>
-                {r.venueCity ? r.venueCity + ' · ' : ''}Fan review
+                {r.venueCity ? `${r.venueCity} · ` : ''}Fan review
               </span>
             </span>
             {typeof r.rating === 'number' ? (
@@ -124,10 +124,10 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
                   fontSize: 46,
                   color: INK,
                   background: '#fffdf4',
-                  border: '6px solid ' + INK,
+                  border: `6px solid ${INK}`,
                   borderRadius: 16,
                   padding: '8px 22px',
-                  boxShadow: '5px 5px 0 ' + INK,
+                  boxShadow: `5px 5px 0 ${INK}`,
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -135,7 +135,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
               </span>
             ) : null}
           </div>
-          <div style={{ position: 'relative', borderBottom: '6px dashed ' + INK }}>
+          <div style={{ position: 'relative', borderBottom: `6px dashed ${INK}` }}>
             <span
               style={{
                 position: 'absolute',
@@ -203,7 +203,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
                     height: 300,
                     borderRadius: 18,
                     overflow: 'hidden',
-                    border: '6px solid ' + INK,
+                    border: `6px solid ${INK}`,
                     display: 'block',
                   }}
                 >
@@ -224,7 +224,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
                       letterSpacing: 1,
                       padding: '5px 12px',
                       borderRadius: 6,
-                      border: '3px solid ' + INK,
+                      border: `3px solid ${INK}`,
                     }}
                   >
                     {p.area}
@@ -236,7 +236,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
 
           <div
             style={{
-              borderTop: '6px dashed ' + INK,
+              borderTop: `6px dashed ${INK}`,
               marginTop: 22,
               padding: '24px 44px',
               display: 'flex',
@@ -256,10 +256,10 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, { r: ReviewCardData }>
                   fontSize: 30,
                   color: INK,
                   background: YEL,
-                  border: '5px solid ' + INK,
+                  border: `5px solid ${INK}`,
                   borderRadius: 14,
                   padding: '10px 22px',
-                  boxShadow: '4px 4px 0 ' + INK,
+                  boxShadow: `4px 4px 0 ${INK}`,
                 }}
               >
                 ▲ {r.net}

@@ -87,14 +87,11 @@ export async function buildTipHeaders(venueId: string): Promise<Record<string, s
       messages: [
         {
           role: 'user',
-          content:
-            'Tips (JSON, each with its section key):\n' +
-            JSON.stringify(
-              missing.map(t => ({ id: t.id, section: t.section, tip: t.body })),
-              null,
-              1
-            ) +
-            '\n\nWrite the one-line header for each tip.',
+          content: `Tips (JSON, each with its section key):\n${JSON.stringify(
+            missing.map(t => ({ id: t.id, section: t.section, tip: t.body })),
+            null,
+            1
+          )}\n\nWrite the one-line header for each tip.`,
         },
       ],
     });

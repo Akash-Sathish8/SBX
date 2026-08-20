@@ -1,31 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiData, apiFetch } from './client';
+import { apiFetch } from './client';
 import { trpcClient } from './trpc';
-import type {
-  AssistantTurn,
-  Experience,
-  ExpertNote,
-  FanScoreMap,
-  FeedPage,
-  Game,
-  League,
-  MatchScore,
-  NextGame,
-  OwnProfile,
-  ProfilePlan,
-  PublicProfileData,
-  PublicReview,
-  PublicTip,
-  SearchData,
-  SectionSynopsis,
-  TeamInfo,
-  TeamRecord,
-  UserRanking,
-  Venue,
-  VenueAmenitiesData,
-  VenueFanStats,
-  VisitsData,
-} from './types';
+import type { AssistantTurn, Game, League, SearchData, UserRanking } from './types';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -110,12 +86,6 @@ export function useFanScores() {
 // by name). staleTime 0 mirrors the web's no-store fetch — a fan's just-saved
 // score must show in the benchmarks immediately.
 export function useVenueStats(venueId: string | undefined, venueName?: string) {
-  const qs = [
-    venueId ? `venueId=${encodeURIComponent(venueId)}` : '',
-    venueName ? `venue=${encodeURIComponent(venueName)}` : '',
-  ]
-    .filter(Boolean)
-    .join('&');
   return useQuery({
     queryKey: ['venue-stats', venueId ?? '', venueName ?? ''],
     queryFn: () => trpcClient.venues.fanStats.query({ venueId, venue: venueName }),

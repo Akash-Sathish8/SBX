@@ -132,7 +132,7 @@ export function BallotShareCard({
                 </View>
                 <Text allowFontScaling={false} numberOfLines={1} style={[upper(7, SC.muted, 0.3), { marginTop: 2 }]}>
                   {r.venue}
-                  {r.league ? ' · ' + r.league : ''} · {fmtCardDate(r.date)}
+                  {r.league ? ` · ${r.league}` : ''} · {fmtCardDate(r.date)}
                 </Text>
               </View>
               <PunchPill text={r.score.toFixed(1)} bg={i === 0 ? SC.yellow : '#fff'} size={14} />
@@ -158,7 +158,7 @@ export function BallotShareCard({
               </Text>
             </View>
           </View>
-          <PunchPill text={handle ? '@' + handle.toUpperCase() : 'RANKED BY ME'} />
+          <PunchPill text={handle ? `@${handle.toUpperCase()}` : 'RANKED BY ME'} />
         </StubFoot>
       </Ticket>
     </StoryFrame>

@@ -33,12 +33,12 @@ export const VenueShareCard = forwardRef<HTMLDivElement, { plan: VenuePlanCard; 
       if (typeof ref === 'function') ref(node);
       else if (ref) (ref as any).current = node;
     };
-    const sig = format + '|' + plan.venueName + '|' + plan.steps.map(s => s.label + s.name + (s.by || '')).join('¦');
+    const sig = `${format}|${plan.venueName}|${plan.steps.map(s => s.label + s.name + (s.by || '')).join('¦')}`;
     // Unlike the matchday card, BOTH formats fit-to-frame here (share.css carries
     // matching .sc-square --scf rules); grid mode skips the justify tweak.
     useShareCardFit(localRef, sig, { fit: true, grid: format === 'square', stepsCount: plan.steps.length });
     return (
-      <div ref={setRefs} className={'sc ' + (format === 'story' ? 'sc-story' : 'sc-square')}>
+      <div ref={setRefs} className={`sc ${format === 'story' ? 'sc-story' : 'sc-square'}`}>
         <div className="sc-tex" />
         <div className="sc-pad">
           <div className="sc-brand">
@@ -58,7 +58,7 @@ export const VenueShareCard = forwardRef<HTMLDivElement, { plan: VenuePlanCard; 
               <span>{plan.city}</span>
             </div>
           ) : null}
-          <div className={'sc-tl' + (format === 'square' ? ' grid' : '')}>
+          <div className={`sc-tl${format === 'square' ? ' grid' : ''}`}>
             {plan.steps.map((s, i) => (
               <Step key={i} label={s.label} name={s.name} by={s.by} />
             ))}

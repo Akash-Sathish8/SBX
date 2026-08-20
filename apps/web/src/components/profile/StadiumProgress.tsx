@@ -17,7 +17,7 @@ export function StadiumProgress({ stadiums, mine }: { stadiums: ProfileData['sta
   if (!rows.length || (!done && !mine)) return null;
 
   return (
-    <div className={card + ' px-[18px] py-[16px]'}>
+    <div className={`${card} px-[18px] py-[16px]`}>
       <div className="mb-[12px] flex items-center justify-between gap-[10px]">
         <span className="inline-flex items-center gap-[8px] text-[12px] font-extrabold uppercase tracking-[.6px] text-[#111]">
           Stadiums{' '}

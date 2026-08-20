@@ -18,7 +18,7 @@ export function getImageDataUri(url: string): Promise<string> {
   if (cached) return cached;
   const run = fetch(url)
     .then(r => {
-      if (!r.ok) throw new Error('img ' + r.status);
+      if (!r.ok) throw new Error(`img ${r.status}`);
       return r.blob();
     })
     .then(

@@ -78,7 +78,7 @@ export const ChecklistShareCard = forwardRef<
           <div
             style={{
               background: YEL,
-              borderBottom: '8px solid ' + INK,
+              borderBottom: `8px solid ${INK}`,
               padding: '32px 44px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -95,16 +95,16 @@ export const ChecklistShareCard = forwardRef<
                 letterSpacing: 2,
                 color: INK,
                 background: '#fffdf4',
-                border: '5px solid ' + INK,
+                border: `5px solid ${INK}`,
                 borderRadius: 14,
                 padding: '6px 20px',
-                boxShadow: '4px 4px 0 ' + INK,
+                boxShadow: `4px 4px 0 ${INK}`,
               }}
             >
               {leagueLabel}
             </span>
           </div>
-          <div style={{ position: 'relative', borderBottom: '6px dashed ' + INK }}>
+          <div style={{ position: 'relative', borderBottom: `6px dashed ${INK}` }}>
             <span
               style={{
                 position: 'absolute',
@@ -140,14 +140,14 @@ export const ChecklistShareCard = forwardRef<
               color: '#8a8a7c',
             }}
           >
-            <span>{handle ? '@' + handle : 'My checklist'}</span>
+            <span>{handle ? `@${handle}` : 'My checklist'}</span>
             <span>{stamp}</span>
           </div>
 
           <div style={{ padding: '10px 44px 6px', textAlign: 'center' }}>
             <span style={{ ...anton, fontSize: 210, lineHeight: 1, color: INK, display: 'inline-block' }}>
               <span
-                style={{ background: YEL, padding: '0 22px', boxShadow: '10px 10px 0 ' + INK, display: 'inline-block' }}
+                style={{ background: YEL, padding: '0 22px', boxShadow: `10px 10px 0 ${INK}`, display: 'inline-block' }}
               >
                 {done}
               </span>
@@ -162,7 +162,7 @@ export const ChecklistShareCard = forwardRef<
                 margin: '26px auto 0',
                 width: '86%',
                 height: 30,
-                border: '5px solid ' + INK,
+                border: `5px solid ${INK}`,
                 borderRadius: 8,
                 background: '#eceadf',
                 boxShadow: '5px 5px 0 rgba(20,20,16,.25)',
@@ -175,7 +175,7 @@ export const ChecklistShareCard = forwardRef<
                   width: `${pct}%`,
                   height: '100%',
                   background: YEL,
-                  borderRight: pct > 0 && pct < 100 ? '5px solid ' + INK : 'none',
+                  borderRight: pct > 0 && pct < 100 ? `5px solid ${INK}` : 'none',
                 }}
               />
             </span>
@@ -202,7 +202,7 @@ export const ChecklistShareCard = forwardRef<
                     fontWeight: 800,
                     color: INK,
                     background: '#f2f0e4',
-                    border: '3px solid ' + INK,
+                    border: `3px solid ${INK}`,
                     borderRadius: 999,
                     padding: '8px 20px',
                     whiteSpace: 'nowrap',
@@ -224,7 +224,7 @@ export const ChecklistShareCard = forwardRef<
 
           <div
             style={{
-              borderTop: '6px dashed ' + INK,
+              borderTop: `6px dashed ${INK}`,
               padding: '26px 44px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -241,10 +241,10 @@ export const ChecklistShareCard = forwardRef<
                 fontSize: 30,
                 color: INK,
                 background: YEL,
-                border: '5px solid ' + INK,
+                border: `5px solid ${INK}`,
                 borderRadius: 14,
                 padding: '10px 24px',
-                boxShadow: '4px 4px 0 ' + INK,
+                boxShadow: `4px 4px 0 ${INK}`,
                 textTransform: 'uppercase',
                 letterSpacing: 2,
               }}

@@ -16,7 +16,7 @@ import { canInstall, promptInstall, subscribeInstall } from '../lib/pwa';
 // keeps the nav readable there; it's harmless once every page is Tailwind.
 const item =
   'flex w-full cursor-pointer items-center rounded-[8px] px-[16px] py-[13px] text-left font-sans text-[15px] font-bold uppercase tracking-[.5px] no-underline hover:bg-[#2e2e2e]';
-const menuLink = item + ' !text-[#e7e7e7] hover:!text-[#F7DF02]';
+const menuLink = `${item} !text-[#e7e7e7] hover:!text-[#F7DF02]`;
 
 export function SiteNav(_props: { active?: string } = {}) {
   const [open, setOpen] = useState(false);
@@ -70,10 +70,9 @@ export function SiteNav(_props: { active?: string } = {}) {
       ) : null}
 
       <nav
-        className={
-          'absolute top-[68px] right-0 z-[200] min-w-[248px] flex-col rounded-[0_0_0_12px] border-[3px] border-t-0 border-[#F7DF02] bg-[#222] p-[8px] shadow-[-6px_8px_0_0_rgba(0,0,0,.3)] max-md:fixed max-md:right-0 max-md:left-0 max-md:min-w-0 max-md:rounded-none max-md:border-r-0 max-md:border-l-0 ' +
-          (open ? 'flex' : 'hidden')
-        }
+        className={`absolute top-[68px] right-0 z-[200] min-w-[248px] flex-col rounded-[0_0_0_12px] border-[3px] border-t-0 border-[#F7DF02] bg-[#222] p-[8px] shadow-[-6px_8px_0_0_rgba(0,0,0,.3)] max-md:fixed max-md:right-0 max-md:left-0 max-md:min-w-0 max-md:rounded-none max-md:border-r-0 max-md:border-l-0 ${
+          open ? 'flex' : 'hidden'
+        }`}
       >
         <Link
           to="/"
@@ -101,7 +100,7 @@ export function SiteNav(_props: { active?: string } = {}) {
         <span className="mx-[8px] my-[6px] h-[2px] border-0 bg-[#353535]" />
         {installable ? (
           <button
-            className={item + ' border-0 bg-transparent !text-[#e7e7e7] hover:!text-[#F7DF02]'}
+            className={`${item} border-0 bg-transparent !text-[#e7e7e7] hover:!text-[#F7DF02]`}
             onClick={() => {
               promptInstall();
               close();
@@ -112,7 +111,7 @@ export function SiteNav(_props: { active?: string } = {}) {
         ) : null}
         {user ? (
           <button
-            className={item + ' mt-[2px] border-0 bg-transparent text-white'}
+            className={`${item} mt-[2px] border-0 bg-transparent text-white`}
             onClick={() => {
               logout();
               close();
@@ -129,7 +128,7 @@ export function SiteNav(_props: { active?: string } = {}) {
           </button>
         ) : (
           <button
-            className={item + ' mt-[2px] border-0 bg-transparent text-white'}
+            className={`${item} mt-[2px] border-0 bg-transparent text-white`}
             onClick={() => {
               openAuth('signin');
               close();

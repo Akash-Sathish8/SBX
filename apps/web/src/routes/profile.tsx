@@ -67,7 +67,7 @@ function ProfilePage() {
     let alive = true;
     Promise.all(
       LEAGUES.map(l =>
-        cachedQuery('venues:' + l, () => api().venues.list.query({ league: l })).then(r => [l, r as Venue[]] as const)
+        cachedQuery(`venues:${l}`, () => api().venues.list.query({ league: l })).then(r => [l, r as Venue[]] as const)
       )
     )
       .then(pairs => {

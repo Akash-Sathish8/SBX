@@ -7,5 +7,5 @@ export const cardImg = (url?: string): string | undefined =>
   !url
     ? undefined
     : url.includes('a.espncdn.com')
-      ? 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=720&output=webp&q=78'
+      ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=720&output=webp&q=78`
       : url;

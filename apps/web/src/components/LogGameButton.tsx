@@ -293,7 +293,7 @@ export function LogAtVenueButton({
                         </span>
                         <span className="[grid-area:meta] mt-[3px] text-[12px] font-semibold uppercase tracking-[.3px] text-muted">
                           {SPORTS[g.league].label}
-                          {g.venue.city ? ' · ' + g.venue.city : ''}
+                          {g.venue.city ? ` · ${g.venue.city}` : ''}
                         </span>
                         <span
                           className={cn(

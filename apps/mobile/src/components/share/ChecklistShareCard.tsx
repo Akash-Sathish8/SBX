@@ -41,7 +41,7 @@ export function ChecklistShareCard({
         <Perforation />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 15, paddingTop: 6 }}>
           <Text allowFontScaling={false} style={upper(8, SC.muted)}>
-            {handle ? '@' + handle : 'My checklist'}
+            {handle ? `@${handle}` : 'My checklist'}
           </Text>
           <Text allowFontScaling={false} style={upper(8, SC.muted)}>
             {monthStamp()}

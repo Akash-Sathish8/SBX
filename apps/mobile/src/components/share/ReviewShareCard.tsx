@@ -29,7 +29,7 @@ export function ReviewShareCard({ r }: { r: ReviewCardData }) {
         <View style={{ maxHeight: 520 }}>
           <TicketHeader
             title={r.venueName}
-            sub={`${r.venueCity ? r.venueCity + ' · ' : ''}Fan review`}
+            sub={`${r.venueCity ? `${r.venueCity} · ` : ''}Fan review`}
             right={typeof r.rating === 'number' ? <PunchPill text={`${r.rating}/10`} bg={SC.cream} size={15} /> : null}
           />
           <Perforation />

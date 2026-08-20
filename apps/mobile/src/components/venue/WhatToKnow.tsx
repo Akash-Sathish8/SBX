@@ -394,7 +394,7 @@ function TipRow({
         {photo ? (
           <Pressable
             onPress={() => onPhoto(tip, photo)}
-            accessibilityLabel={'View photo: ' + photo.area}
+            accessibilityLabel={`View photo: ${photo.area}`}
             style={{
               width: 112,
               aspectRatio: 4 / 3,

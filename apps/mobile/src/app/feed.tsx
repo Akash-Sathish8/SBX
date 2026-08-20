@@ -3,7 +3,6 @@ import { FlashList } from '@shopify/flash-list';
 import { Stack, router } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
 import { TeamLogo } from '@/components/ui/TeamLogo';
-import { Display } from '@/components/ui/Type';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { useFeed } from '@/api/queries';

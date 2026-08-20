@@ -39,7 +39,7 @@ const SECTIONS = [
 ] as const;
 type Fields = Record<string, string>;
 const blank = (): Fields => ({ get: '', pre: '', eat: '', merch: '', post: '' });
-const saveKey = (id: string) => 'sbx-agenda:' + id;
+const saveKey = (id: string) => `sbx-agenda:${id}`;
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -110,17 +110,9 @@ function Picker({ games, onPick }: { games: Game[]; onPick: (id: string) => void
       games.filter(
         x =>
           !ql ||
-          (
-            x.home.displayName +
-            ' ' +
-            x.away.displayName +
-            ' ' +
-            (x.venue.name || '') +
-            ' ' +
-            (x.venue.city || '') +
-            ' ' +
+          `${x.home.displayName} ${x.away.displayName} ${x.venue.name || ''} ${x.venue.city || ''} ${
             SPORTS[x.league].label
-          )
+          }`
             .toLowerCase()
             .includes(ql)
       ),
@@ -259,7 +251,7 @@ function Editor({ g }: { g: Game }) {
         </div>
         <div className="ag-meta">
           {SPORTS[g.league].label} · {fmtDate(g.date)}
-          {fmtKo(g.date) ? ' · ' + fmtKo(g.date) : ''} · {g.venue.name}
+          {fmtKo(g.date) ? ` · ${fmtKo(g.date)}` : ''} · {g.venue.name}
         </div>
         {SECTIONS.map(s => (
           <label key={s.key} className="ag-field">

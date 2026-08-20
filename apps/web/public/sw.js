@@ -8,7 +8,7 @@
 // CACHE_VERSION is bumped by hand when a deploy must invalidate cached statics
 // (hashed /assets/* self-invalidate; this mostly covers /img/*).
 const CACHE_VERSION = 'v1';
-const CACHE_NAME = 'sbx-static-' + CACHE_VERSION;
+const CACHE_NAME = `sbx-static-${CACHE_VERSION}`;
 
 self.addEventListener('install', () => {
   self.skipWaiting();

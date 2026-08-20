@@ -50,7 +50,7 @@ export function AssistantChat() {
   const scrollDown = () => queueMicrotask(() => streamRef.current?.scrollTo({ top: streamRef.current.scrollHeight }));
 
   // New page context → fresh conversation (the grounding changed).
-  const ctxKey = scope + ':' + (targetId || '');
+  const ctxKey = `${scope}:${targetId || ''}`;
   useEffect(() => {
     setTurns([]);
     setErr(null);
@@ -182,7 +182,7 @@ export function AssistantChat() {
               ))
             )}
             {busy ? (
-              <div className={msgBase + ' inline-flex items-center gap-[4px] self-start rounded-bl-[3px] bg-[#f4f4f4]'}>
+              <div className={`${msgBase} inline-flex items-center gap-[4px] self-start rounded-bl-[3px] bg-[#f4f4f4]`}>
                 <span className="h-[6px] w-[6px] animate-[asstblink_1s_infinite_ease-in-out] rounded-full bg-[#bbb]" />
                 <span className="h-[6px] w-[6px] animate-[asstblink_1s_infinite_ease-in-out] rounded-full bg-[#bbb] [animation-delay:.2s]" />
                 <span className="h-[6px] w-[6px] animate-[asstblink_1s_infinite_ease-in-out] rounded-full bg-[#bbb] [animation-delay:.4s]" />

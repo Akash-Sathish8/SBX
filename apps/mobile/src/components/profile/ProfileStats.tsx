@@ -46,7 +46,7 @@ export function ProfileStats({
   mine: boolean;
 }) {
   const { bins, maxBin, leagues, maxLeague } = useMemo(() => {
-    const bins = new Array(10).fill(0) as number[]; // index 0 => score 1, index 9 => score 10
+    const bins = Array.from({ length: 10 }, () => 0); // index 0 => score 1, index 9 => score 10
     const leagueMap = new Map<string, number>();
     for (const r of rankings) {
       const b = Math.min(10, Math.max(1, Math.round(r.score)));

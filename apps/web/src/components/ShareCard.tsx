@@ -40,7 +40,7 @@ function Step({
   walk?: boolean;
 }) {
   return (
-    <div className={'sc-step' + (walk ? ' walk' : '')}>
+    <div className={`sc-step${walk ? ' walk' : ''}`}>
       <div className="sc-slab">{label}</div>
       <div className="sc-sname">{name}</div>
       {note ? <div className="sc-snote">{note}</div> : null}
@@ -86,10 +86,10 @@ export const ShareCard = forwardRef<HTMLDivElement, { plan: Plan; format: 'story
     if (typeof ref === 'function') ref(node);
     else if (ref) (ref as any).current = node;
   };
-  const sig = format + '|' + steps.map(s => s.label + s.name + (s.note || '') + (s.where || '')).join('¦');
+  const sig = `${format}|${steps.map(s => s.label + s.name + (s.note || '') + (s.where || '')).join('¦')}`;
   useShareCardFit(localRef, sig, { fit: format === 'story', stepsCount: steps.length });
   return (
-    <div ref={setRefs} className={'sc ' + (format === 'story' ? 'sc-story' : 'sc-square')}>
+    <div ref={setRefs} className={`sc ${format === 'story' ? 'sc-story' : 'sc-square'}`}>
       <div className="sc-tex" />
       <div className="sc-pad">
         <div className="sc-brand">
@@ -131,7 +131,7 @@ export const ShareCard = forwardRef<HTMLDivElement, { plan: Plan; format: 'story
           </span>
           {plan.round ? <span className="sc-rnd">{plan.round}</span> : null}
         </div>
-        <div className={'sc-tl' + (format === 'square' ? ' grid' : '')}>
+        <div className={`sc-tl${format === 'square' ? ' grid' : ''}`}>
           {steps.map((s, i) => (
             <Step key={i} label={s.label} name={s.name} note={s.note} where={s.where} walk={s.walk} />
           ))}

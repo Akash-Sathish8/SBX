@@ -15,7 +15,7 @@ export function dateChip(iso: string) {
   if (!iso) return { wd: '', md: '' };
   const d = new Date(iso);
   if (isNaN(d.getTime())) return { wd: '', md: '' };
-  return { wd: WD[d.getDay()], md: MON[d.getMonth()] + ' ' + d.getDate() };
+  return { wd: WD[d.getDay()], md: `${MON[d.getMonth()]} ${d.getDate()}` };
 }
 
 export const kickoff = (iso: string) => {
@@ -86,9 +86,9 @@ export function GameRow({ g }: { g: Game }) {
     'absolute top-[8px] right-[10px] z-[2] rounded-[5px] px-[7px] py-[2px] text-[9.5px] font-extrabold uppercase leading-[1.2] tracking-[.5px]';
   return (
     <Link to="/game" search={{ id: g.id, league: g.league }} className={row} {...intentWarm(warm)}>
-      {done ? <span className={ftBase + ' border-[1.5px] border-[#111] bg-[#f7df02] text-[#111]'}>Final</span> : null}
+      {done ? <span className={`${ftBase} border-[1.5px] border-[#111] bg-[#f7df02] text-[#111]`}>Final</span> : null}
       {live ? (
-        <span className={ftBase + ' border-[1.5px] border-[#e8362c] bg-[#e8362c] text-white'}>
+        <span className={`${ftBase} border-[1.5px] border-[#e8362c] bg-[#e8362c] text-white`}>
           {g.detail || 'Live'}
         </span>
       ) : null}
@@ -98,10 +98,9 @@ export function GameRow({ g }: { g: Game }) {
       </div>
       <div className="min-w-0">
         <div
-          className={
-            'text-[10.5px] font-extrabold uppercase tracking-[.6px] text-[#111]' +
-            (done || live ? ' max-[760px]:pr-[66px]' : '')
-          }
+          className={`text-[10.5px] font-extrabold uppercase tracking-[.6px] text-[#111]${
+            done || live ? ' max-[760px]:pr-[66px]' : ''
+          }`}
         >
           {SPORTS[g.league].label}
         </div>
@@ -120,8 +119,8 @@ export function GameRow({ g }: { g: Game }) {
         </div>
         <div className="mt-[4px] text-[12.5px] font-semibold uppercase tracking-[.3px] text-[#6b6b6b]">
           {g.venue.name}
-          {g.venue.city ? ' · ' + g.venue.city : ''}
-          {g.state === 'pre' && kickoff(g.date) ? ' · ' + kickoff(g.date) : ''}
+          {g.venue.city ? ` · ${g.venue.city}` : ''}
+          {g.state === 'pre' && kickoff(g.date) ? ` · ${kickoff(g.date)}` : ''}
         </div>
       </div>
       <div className="flex flex-[0_0_auto] items-center gap-[14px] max-[760px]:col-start-2 max-[760px]:mt-[2px] max-[760px]:justify-start">

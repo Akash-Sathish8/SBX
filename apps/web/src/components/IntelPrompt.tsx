@@ -180,7 +180,10 @@ export function IntelPrompt({
       open={open}
       repositionInputs={false}
       onOpenChange={o => {
-        if (!o) step === 'thanks' || step === 'congrats' ? onComplete() : onDismiss();
+        if (!o) {
+          if (step === 'thanks' || step === 'congrats') onComplete();
+          else onDismiss();
+        }
       }}
     >
       <ResponsiveDialogContent

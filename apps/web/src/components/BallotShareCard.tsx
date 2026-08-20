@@ -88,7 +88,7 @@ export const BallotShareCard = forwardRef<
           <div
             style={{
               background: YEL,
-              borderBottom: '8px solid ' + INK,
+              borderBottom: `8px solid ${INK}`,
               padding: '32px 44px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -102,7 +102,7 @@ export const BallotShareCard = forwardRef<
               № {total} {total === 1 ? 'game' : 'games'}
             </span>
           </div>
-          <div style={{ position: 'relative', borderBottom: '6px dashed ' + INK }}>
+          <div style={{ position: 'relative', borderBottom: `6px dashed ${INK}` }}>
             <span
               style={{
                 position: 'absolute',
@@ -138,7 +138,7 @@ export const BallotShareCard = forwardRef<
               color: '#8a8a7c',
             }}
           >
-            <span>{handle ? '@' + handle : 'My rankings'}</span>
+            <span>{handle ? `@${handle}` : 'My rankings'}</span>
             <span>{stamp}</span>
           </div>
           <div style={{ padding: '8px 36px 28px' }}>
@@ -160,12 +160,12 @@ export const BallotShareCard = forwardRef<
                       fontSize: 44,
                       color: INK,
                       background: YEL,
-                      border: '5px solid ' + INK,
+                      border: `5px solid ${INK}`,
                       borderRadius: 16,
                       width: 84,
                       textAlign: 'center',
                       padding: '4px 0',
-                      boxShadow: '4px 4px 0 ' + INK,
+                      boxShadow: `4px 4px 0 ${INK}`,
                     }}
                   >
                     1
@@ -227,7 +227,7 @@ export const BallotShareCard = forwardRef<
                     }}
                   >
                     {r.venue}
-                    {r.league ? ' · ' + r.league : ''} · {fmtRowDate(r.date)}
+                    {r.league ? ` · ${r.league}` : ''} · {fmtRowDate(r.date)}
                   </span>
                 </span>
                 <span
@@ -236,10 +236,10 @@ export const BallotShareCard = forwardRef<
                     fontSize: 42,
                     color: INK,
                     background: i === 0 ? YEL : '#fff',
-                    border: '5px solid ' + INK,
+                    border: `5px solid ${INK}`,
                     borderRadius: 14,
                     padding: '6px 20px',
-                    boxShadow: '4px 4px 0 ' + INK,
+                    boxShadow: `4px 4px 0 ${INK}`,
                   }}
                 >
                   {r.score.toFixed(1)}
@@ -249,7 +249,7 @@ export const BallotShareCard = forwardRef<
           </div>
           <div
             style={{
-              borderTop: '6px dashed ' + INK,
+              borderTop: `6px dashed ${INK}`,
               padding: '26px 44px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -269,10 +269,10 @@ export const BallotShareCard = forwardRef<
                 fontSize: 30,
                 color: INK,
                 background: YEL,
-                border: '5px solid ' + INK,
+                border: `5px solid ${INK}`,
                 borderRadius: 14,
                 padding: '10px 24px',
-                boxShadow: '4px 4px 0 ' + INK,
+                boxShadow: `4px 4px 0 ${INK}`,
                 textTransform: 'uppercase',
                 letterSpacing: 2,
               }}

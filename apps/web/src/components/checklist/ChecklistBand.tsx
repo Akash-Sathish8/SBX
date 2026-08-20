@@ -36,7 +36,7 @@ export function ChecklistBand() {
     let alive = true;
     Promise.all(
       LEAGUES.map(l =>
-        cachedQuery('venues:' + l, () => api().venues.list.query({ league: l })).then(r => [l, r] as const)
+        cachedQuery(`venues:${l}`, () => api().venues.list.query({ league: l })).then(r => [l, r] as const)
       )
     )
       .then(pairs => {

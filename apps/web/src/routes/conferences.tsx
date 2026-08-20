@@ -53,7 +53,7 @@ function ConferencesPage() {
     let alive = true;
     setData(null);
     setErr(null);
-    cachedQuery('conferences:' + league, () => api().teams.conferences.query({ league }))
+    cachedQuery(`conferences:${league}`, () => api().teams.conferences.query({ league }))
       .then(r => {
         if (alive) setData(r);
       })
@@ -73,10 +73,10 @@ function ConferencesPage() {
     if (!needle) return data;
     return data
       .map(c => {
-        if ((c.name + ' ' + (c.shortName || '')).toLowerCase().includes(needle)) return c;
+        if (`${c.name} ${c.shortName || ''}`.toLowerCase().includes(needle)) return c;
         return {
           ...c,
-          teams: c.teams.filter(t => (t.displayName + ' ' + t.location + ' ' + t.abbr).toLowerCase().includes(needle)),
+          teams: c.teams.filter(t => `${t.displayName} ${t.location} ${t.abbr}`.toLowerCase().includes(needle)),
         };
       })
       .filter(c => c.teams.length);

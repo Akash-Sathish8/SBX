@@ -19,7 +19,7 @@ export function ProfileStats({
   mine: boolean;
 }) {
   const { bins, maxBin, leagues, maxLeague } = useMemo(() => {
-    const bins = new Array(10).fill(0) as number[]; // index 0 => score 1, index 9 => score 10
+    const bins = Array.from({ length: 10 }, () => 0); // index 0 => score 1, index 9 => score 10
     const leagueMap = new Map<string, number>();
     for (const r of rankings) {
       const b = Math.min(10, Math.max(1, Math.round(r.score)));
@@ -48,7 +48,7 @@ export function ProfileStats({
       <div className="grid grid-cols-2 gap-[16px] max-md:grid-cols-1 desk:grid-cols-3">
         {rankings.length ? (
           <>
-            <div className={card + ' px-[18px] py-[16px]'}>
+            <div className={`${card} px-[18px] py-[16px]`}>
               <div className="mb-[12px] text-[12px] font-extrabold uppercase tracking-[.6px] text-[#111]">Ratings</div>
               <div className="flex h-[96px] items-end gap-[6px]">
                 {bins.map((n, i) => (
@@ -67,7 +67,7 @@ export function ProfileStats({
               </div>
             </div>
 
-            <div className={card + ' px-[18px] py-[16px]'}>
+            <div className={`${card} px-[18px] py-[16px]`}>
               <div className="mb-[12px] text-[12px] font-extrabold uppercase tracking-[.6px] text-[#111]">
                 By league
               </div>

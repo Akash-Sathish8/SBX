@@ -82,13 +82,13 @@ type SectionKey = (typeof SECTIONS)[number]['key'];
 type PlanItem = { id: string; text: string; sourceId?: string; by?: string };
 type PlanState = Record<SectionKey, PlanItem[]>;
 const blank = (): PlanState => ({ get: [], before: [], seats: [], eat: [], moves: [], after: [] });
-const saveKey = (id: string) => 'sbx-venue-plan:' + id;
+const saveKey = (id: string) => `sbx-venue-plan:${id}`;
 
 // Tips run to 500 chars; the card's Anton name tier needs plan-length lines.
 const MAXLEN = 120;
 const clip = (s: string) => {
   const t = s.trim().replace(/\s+/g, ' ');
-  return t.length > MAXLEN ? t.slice(0, MAXLEN - 1).trimEnd() + '…' : t;
+  return t.length > MAXLEN ? `${t.slice(0, MAXLEN - 1).trimEnd()}…` : t;
 };
 
 // A tappable suggestion: an expert note ('note:<id>') or a fan tip ('tip:<id>').
@@ -166,7 +166,7 @@ function Picker({ venues, onPick }: { venues: Venue[]; onPick: (id: string) => v
       venues.filter(
         x =>
           !ql ||
-          (x.name + ' ' + (x.city || '') + ' ' + (x.state || '') + ' ' + x.teams.map(t => t.displayName).join(' '))
+          `${x.name} ${x.city || ''} ${x.state || ''} ${x.teams.map(t => t.displayName).join(' ')}`
             .toLowerCase()
             .includes(ql)
       ),
@@ -306,7 +306,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
       const bySec: Record<string, Suggestion[]> = {};
       for (const n of notes)
         (bySec[n.section] ||= []).push({
-          id: 'note:' + n.id,
+          id: `note:${n.id}`,
           text: n.body,
           by: 'Snapback',
           expert: true,
@@ -321,10 +321,10 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
       );
       for (const t of ranked)
         (bySec[t.section] ||= []).push({
-          id: 'tip:' + t.id,
+          id: `tip:${t.id}`,
           text: t.body,
           title: t.title || undefined,
-          by: '@' + t.author,
+          by: `@${t.author}`,
           expert: false,
           up: t.up,
           down: t.down,
@@ -350,7 +350,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
         if (!alive || !data) return;
         const j = { data };
         const byChip: Record<string, string> = {};
-        for (const [tid, line] of Object.entries(j.data)) byChip['tip:' + tid] = String(line);
+        for (const [tid, line] of Object.entries(j.data)) byChip[`tip:${tid}`] = String(line);
         setTipHeaders(byChip);
       })
       .catch(() => {});
@@ -385,7 +385,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
     venueName: v.name,
     city: [v.city, v.state].filter(Boolean).join(', '),
     steps: SECTIONS.flatMap(s =>
-      items[s.key].map(it => ({ label: s.card, name: it.text, by: it.by ? 'via ' + it.by : undefined }))
+      items[s.key].map(it => ({ label: s.card, name: it.text, by: it.by ? `via ${it.by}` : undefined }))
     ),
   };
   const anyFilled = plan.steps.length > 0;
@@ -404,7 +404,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
     );
 
   const openSaveDialog = () => {
-    setSaveName(savedPlan?.name ?? 'My ' + v.name + ' guide');
+    setSaveName(savedPlan?.name ?? `My ${v.name} guide`);
     setSaveErr(null);
     setSaveDone(false);
     setSaveOpen(true);
@@ -436,7 +436,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
         <div className="font-display text-[clamp(22px,5vw,30px)] text-[#111] tracking-[.4px] uppercase">{v.name}</div>
         <div className="text-[13px] font-bold uppercase tracking-[.4px] text-[#999] mt-[4px] mb-[18px]">
           {[v.city, v.state].filter(Boolean).join(', ')}
-          {v.teams.length ? ' · ' + v.teams.map(t => t.displayName).join(' · ') : ''}
+          {v.teams.length ? ` · ${v.teams.map(t => t.displayName).join(' · ')}` : ''}
         </div>
         {SECTIONS.map(s => {
           const sugs = s.tipSection ? picks[s.tipSection] || [] : [];
@@ -497,10 +497,9 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
                       return (
                         <button
                           key={sg.id}
-                          className={
-                            'inline-flex items-center gap-[8px] max-w-full text-left font-[inherit] text-[12.5px] font-semibold leading-[1.3] text-[#333] border rounded-[18px] px-[12px] py-[6px] cursor-pointer transition-[border-color,background] duration-[.12s] hover:border-[#caa600] ' +
-                            (on ? 'bg-[#fff3b0] border-[#ecd96b]' : 'bg-white border-[#e2e0d6]')
-                          }
+                          className={`inline-flex items-center gap-[8px] max-w-full text-left font-[inherit] text-[12.5px] font-semibold leading-[1.3] text-[#333] border rounded-[18px] px-[12px] py-[6px] cursor-pointer transition-[border-color,background] duration-[.12s] hover:border-[#caa600] ${
+                            on ? 'bg-[#fff3b0] border-[#ecd96b]' : 'bg-white border-[#e2e0d6]'
+                          }`}
                           title={sg.text}
                           onClick={() => toggleSuggestion(s.key, sg)}
                         >
@@ -510,7 +509,7 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
                           </span>
                           <span className="flex-none text-[#9a7e00] font-extrabold text-[10.5px] uppercase tracking-[.3px] whitespace-nowrap">
                             {sg.by}
-                            {!sg.expert ? ' · ▲' + sg.up + (sg.down > 0 ? ' ▼' + sg.down : '') : ''}
+                            {!sg.expert ? ` · ▲${sg.up}${sg.down > 0 ? ` ▼${sg.down}` : ''}` : ''}
                           </span>
                         </button>
                       );
@@ -529,10 +528,10 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
           tall preview card; ≥900px the sticky preview column is unchanged. */}
       <div className="sticky top-[16px] flex flex-col items-center max-[900px]:static">
         <div className="bld-tabs mb-[12px] max-md:order-2">
-          <button className={'bld-tab' + (fmt === 'story' ? ' on' : '')} onClick={() => setFmt('story')}>
+          <button className={`bld-tab${fmt === 'story' ? ' on' : ''}`} onClick={() => setFmt('story')}>
             Story · 9:16
           </button>
-          <button className={'bld-tab' + (fmt === 'square' ? ' on' : '')} onClick={() => setFmt('square')}>
+          <button className={`bld-tab${fmt === 'square' ? ' on' : ''}`} onClick={() => setFmt('square')}>
             Square · 1:1
           </button>
         </div>

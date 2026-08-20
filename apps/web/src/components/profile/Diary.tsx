@@ -221,7 +221,7 @@ function DiaryRow({
     src ? (
       <img className={logoImg} src={src} alt="" width={22} height={22} loading="lazy" />
     ) : (
-      <span className={logoImg + ' rounded-full bg-[#eee]'} aria-hidden="true" />
+      <span className={`${logoImg} rounded-full bg-[#eee]`} aria-hidden="true" />
     );
   const venueEl = v ? (
     <Link

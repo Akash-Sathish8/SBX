@@ -58,13 +58,13 @@ function GamePage() {
     if (!id) return;
     let alive = true;
     setState({ status: 'loading' });
-    cachedQuery('game:' + id, () => api().games.byId.query({ id, league }))
+    cachedQuery(`game:${id}`, () => api().games.byId.query({ id, league }))
       .then((r: any) => {
         const g = r.find((x: Game) => x.id === id);
         if (!g) throw new Error('not found');
         if (alive) {
           setState({ status: 'ok', g });
-          document.title = 'Snapback · ' + g.away.displayName + ' @ ' + g.home.displayName;
+          document.title = `Snapback · ${g.away.displayName} @ ${g.home.displayName}`;
         }
       })
       .catch(() => {
@@ -219,7 +219,7 @@ function GameContent({ g }: { g: Game }) {
             📷 Fan photo
           </span>
         ) : null}
-        <div className={container + ' relative z-[2] text-center'}>
+        <div className={`${container} relative z-[2] text-center`}>
           <Badge className="mb-[clamp(16px,3vw,24px)] rounded-[5px] border-0 bg-brand px-[13px] py-1.5 text-[12px] font-extrabold tracking-[1.4px] uppercase text-[#111]">
             {SPORTS[g.league].label}
             {g.state === 'in' ? ' · LIVE' : ''}
@@ -250,7 +250,7 @@ function GameContent({ g }: { g: Game }) {
                 </span>
               </>
             ) : null}
-            {g.venue.city ? ', ' + g.venue.city : ''}
+            {g.venue.city ? `, ${g.venue.city}` : ''}
           </div>
           <div className="mt-[clamp(18px,3vw,24px)] flex justify-center">
             {/* full-width 48px CTA on phones — the page's core action */}
@@ -314,10 +314,10 @@ function GameContent({ g }: { g: Game }) {
             </>
           ) : (
             <>
-              <ExpertNotes scope="event" targetId={g.league + ':' + g.id} />
+              <ExpertNotes scope="event" targetId={`${g.league}:${g.id}`} />
               <WhatToKnow
                 scope="event"
-                targetId={g.league + ':' + g.id}
+                targetId={`${g.league}:${g.id}`}
                 leagues={[g.league]}
                 composerOpen={tipOpen}
                 onComposerClose={() => setTipOpen(false)}

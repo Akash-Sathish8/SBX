@@ -93,7 +93,7 @@ function Teams() {
     setConfs(null);
     setErrMsg(null);
     if (isCollegeLeague(league)) {
-      cachedQuery('conferences:' + league, () => api().teams.conferences.query({ league }))
+      cachedQuery(`conferences:${league}`, () => api().teams.conferences.query({ league }))
         .then(r => {
           if (alive) setConfs(r);
         })
@@ -101,7 +101,7 @@ function Teams() {
           if (alive) setErrMsg("Couldn't load conferences.");
         });
     } else {
-      cachedQuery('teams:' + league, () => api().teams.list.query({ league }))
+      cachedQuery(`teams:${league}`, () => api().teams.list.query({ league }))
         .then(r => {
           if (alive) setTeams(r);
         })

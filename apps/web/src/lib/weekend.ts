@@ -12,7 +12,7 @@ export interface WeekendWindow {
 }
 
 export function toStoredUtc(d: Date): string {
-  return d.toISOString().slice(0, 16) + 'Z';
+  return `${d.toISOString().slice(0, 16)}Z`;
 }
 
 export function weekendWindow(now: Date): WeekendWindow {

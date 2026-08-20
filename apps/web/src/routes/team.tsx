@@ -76,13 +76,13 @@ function TeamPage() {
     setTeam(undefined);
     setVenue(undefined);
     setGames(null);
-    cachedQuery('teams:' + league, () => api().teams.list.query({ league }))
-      .then((r: any) => {
-        const t = r.find((x: TeamInfo) => x.id === id) ?? null;
+    cachedQuery(`teams:${league}`, () => api().teams.list.query({ league }))
+      .then(r => {
+        const t = r.find(x => x.id === id) ?? null;
         if (alive) {
           setTeam(t);
           if (t) {
-            document.title = 'Snapback · ' + t.displayName;
+            document.title = `Snapback · ${t.displayName}`;
             if (t.logo) warmImage(t.logo);
           }
         }
@@ -91,8 +91,8 @@ function TeamPage() {
         if (alive) setTeam(null);
       });
     cachedQuery('venues', () => api().venues.list.query())
-      .then((r: any) => {
-        const v = r.find((x: Venue) => x.teams.some(t => t.league === league && t.id === id)) ?? null;
+      .then(r => {
+        const v = r.find(x => x.teams.some(t => t.league === league && t.id === id)) ?? null;
         if (alive) {
           setVenue(v);
           if (v?.image) warmImage(v.image);
@@ -117,7 +117,7 @@ function TeamPage() {
   useEffect(() => {
     if (!league || !team) return;
     let alive = true;
-    cachedQuery('games:next:' + team.abbr, () =>
+    cachedQuery(`games:next:${team.abbr}`, () =>
       api().games.list.query({ league, team: team.abbr, from: todayIso(), limit: 12 })
     )
       .then(r => {
@@ -194,7 +194,7 @@ function TeamContent({
   games: Game[] | null;
   snap: Experience | null;
 }) {
-  const accent = t.color ? (t.color.startsWith('#') ? t.color : '#' + t.color) : '#333';
+  const accent = t.color ? (t.color.startsWith('#') ? t.color : `#${t.color}`) : '#333';
   const teamRecords = useTeamRecords(league);
   const rec = teamRecords?.records[t.id];
   return (
@@ -301,7 +301,7 @@ function TeamContent({
               </Link>
             </div>
           ) : null}
-          {games && games.length ? games.map(g => <GameRow key={g.league + ':' + g.id} g={g} />) : null}
+          {games && games.length ? games.map(g => <GameRow key={`${g.league}:${g.id}`} g={g} />) : null}
         </div>
       </section>
     </>

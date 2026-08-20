@@ -46,7 +46,7 @@ function haystack(g: Game): string {
       day = d.getDate();
     words.push(WD_LONG[d.getDay()], mo, moL, String(day), String(d.getFullYear()), `${mo} ${day}`, `${moL} ${day}`);
   }
-  return matchText(g) + ' ' + words.join(' ');
+  return `${matchText(g)} ${words.join(' ')}`;
 }
 
 // PURE: narrow a pre-sorted game list by a text query; input order is

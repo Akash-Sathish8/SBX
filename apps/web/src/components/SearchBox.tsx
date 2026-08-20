@@ -156,7 +156,7 @@ export function SearchBox({
     }
     const seq = ++seqRef.current;
     const t = setTimeout(() => {
-      cachedQuery('search:' + needle, () => api().search.query.query({ q: needle, limit: 4 }))
+      cachedQuery(`search:${needle}`, () => api().search.query.query({ q: needle, limit: 4 }))
         .then((r: any) => {
           if (seqRef.current !== seq) return;
           setItems(r?.ok ? toItems(r.data as SearchData) : []);
@@ -271,10 +271,9 @@ export function SearchBox({
                       key={it.key}
                       to={it.to}
                       search={it.search as any}
-                      className={
-                        'flex cursor-pointer items-center gap-[11px] border-t border-[#f0efe8] px-[15px] py-[11px] hover:bg-[#fdf6c8]' +
-                        (on ? ' bg-[#fdf6c8]' : '')
-                      }
+                      className={`flex cursor-pointer items-center gap-[11px] border-t border-[#f0efe8] px-[15px] py-[11px] hover:bg-[#fdf6c8]${
+                        on ? ' bg-[#fdf6c8]' : ''
+                      }`}
                       onClick={() => setOpen(false)}
                     >
                       <span className="flex h-[30px] w-[30px] flex-[0_0_auto] items-center justify-center overflow-hidden rounded-[8px] bg-[#f2f1ea]">

@@ -1,4 +1,4 @@
-import { EXPERIENCES, type Experience } from '../data/experiences';
+import { EXPERIENCES } from '../data/experiences';
 // Shared grounding-context builder for the AI assistant.
 //
 // Everything the assistant is allowed to know comes from here: real rows in D1
