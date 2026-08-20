@@ -10,8 +10,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { cn } from '@/lib/cn';
-import { useSearch, useVenues } from '@/api/queries';
-import { matchVenueForExperience } from '@/lib/experienceMatch';
+import { useSearch } from '@/api/queries';
 import { colors } from '@/theme/tokens';
 import { gameDay } from '@/lib/format';
 import { LEAGUE_LABEL } from '@/api/types';
@@ -91,9 +90,6 @@ export default function Explore() {
   const searching = q.trim().length >= 2;
 
   const search = useSearch(q);
-  // Needed only to turn an experience row into a venue link; the list is cached
-  // for a day and the Stadiums tab pulls it anyway.
-  const venues = useVenues(undefined, { enabled: searchOpen });
 
   if (searchOpen) {
     const d = searching ? search.data : undefined;
@@ -152,30 +148,23 @@ export default function Explore() {
               onPress={() => router.push({ pathname: '/game/[id]', params: { id: g.id, league: g.league } })}
             />
           ))}
-          {d?.experiences.map(e => {
-            // The API has always returned these; mobile just never drew them, so
-            // an experience match was invisible — and because the empty state
-            // ignored them too, a search matching only an experience rendered
-            // "No matches". Rank is the identity here, so it leads the row.
-            // Until the venue list lands we don't yet know whether this row has
-            // a destination — render it normally rather than flashing it dimmed.
-            const resolving = !venues.data;
-            const venue = venues.data ? matchVenueForExperience(e.name, venues.data) : null;
-            return (
-              <ResultRow
-                key={`e:${e.rank}`}
-                image={e.image}
-                abbr={`#${e.rank}`}
-                title={e.name}
-                subtitle={`Ranked #${e.rank} in America · ${e.final.toFixed(2)}${e.location ? ` · ${e.location}` : ''}`}
-                disabled={!venue}
-                muted={!resolving && !venue}
-                onPress={() => {
-                  if (venue) router.push({ pathname: '/venue/[id]', params: { id: venue.id } });
-                }}
-              />
-            );
-          })}
+          {d?.experiences.map(e => (
+            // Rank is the identity here, so it leads the row. venueId comes
+            // straight off the search result now that experiences live in D1 —
+            // no venue list to load, and nothing to resolve client-side.
+            <ResultRow
+              key={`e:${e.rank}`}
+              image={e.image}
+              abbr={`#${e.rank}`}
+              title={e.name}
+              subtitle={`Ranked #${e.rank} in America · ${e.final.toFixed(2)}${e.location ? ` · ${e.location}` : ''}`}
+              disabled={!e.venueId}
+              muted={!e.venueId}
+              onPress={() => {
+                if (e.venueId) router.push({ pathname: '/venue/[id]', params: { id: e.venueId } });
+              }}
+            />
+          ))}
           {d && !d.teams.length && !d.venues.length && !d.games.length && !d.experiences.length && (
             <EmptyState title="No matches" caption="Try a team, a stadium, or a matchup." />
           )}

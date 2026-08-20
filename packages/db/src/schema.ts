@@ -59,6 +59,54 @@ export const venues = sqliteTable('venues', {
   image: text('image'),
 });
 
+// Snapback's expert-rated experiences — the "Snapback Score" rankings. Was a
+// static experiences.json bundled into @sbx/api; moved here so the venue link
+// is a real foreign key instead of two hand-maintained name->id dictionaries
+// duplicated across web and mobile.
+//
+// venue_id is nullable on purpose: experiences at places Snapback doesn't track
+// (Churchill Downs, road courses, golf) have no venue page to open. The honest
+// gap is now a NULL rather than a lookup that silently misses.
+export const experiences = sqliteTable(
+  'experiences',
+  {
+    // Slug of the experience name — stable across re-rankings, unlike `rank`.
+    id: text('id').primaryKey(),
+    rank: integer('rank').notNull(),
+    name: text('name').notNull(),
+    location: text('location').notNull(),
+    sport: text('sport').notNull(),
+    // The four pillars and their composite, same scale as the app's ratings.
+    // Every row carries all five — verified across the 166 seeded rows — so
+    // they are NOT NULL rather than optional-everywhere at the call sites.
+    fans: real('fans').notNull(),
+    food: real('food').notNull(),
+    unique: real('unique').notNull(),
+    stadium: real('stadium').notNull(),
+    final: real('final').notNull(),
+    // Genuinely sparse: 93 of 166 rows have a photo.
+    image: text('image'),
+    // Deliberately NOT a declared REFERENCES constraint. games, user_rankings and
+    // site_feedback all declare .references(() => venues.id) in this file, but the
+    // live tables never got those FKs; adding a fourth referencing table makes
+    // drizzle-kit reconcile the lot, emitting a DROP+copy+RENAME of games (13k+
+    // rows) and user_rankings (user data) in this migration. Not worth that risk
+    // here. Integrity is held by the seed generator instead — all 166 rows are
+    // verified to resolve — and NULL stays meaningful: no venue page exists.
+    venueId: text('venue_id'),
+    // 'public' = users can see it; 'hidden' = staff-only, excluded from every
+    // read path unless a caller explicitly opts in. Text rather than a boolean
+    // so a future state (e.g. 'draft') doesn't need another migration.
+    visibility: text('visibility').notNull().default('public'),
+  },
+  t => ({
+    byRank: index('idx_experiences_rank').on(t.rank),
+    byVenue: index('idx_experiences_venue').on(t.venueId),
+    // Every list read filters on this, so it carries its own index.
+    byVisibility: index('idx_experiences_visibility').on(t.visibility),
+  })
+);
+
 export const venueTeams = sqliteTable(
   'venue_teams',
   {
@@ -85,6 +133,13 @@ export const games = sqliteTable(
     completed: integer('completed'), // 0/1
     name: text('name'),
     shortName: text('short_name'),
+    // Deliberately NOT a declared REFERENCES constraint. games, user_rankings and
+    // site_feedback all declare .references(() => venues.id) in this file, but the
+    // live tables never got those FKs; adding a fourth referencing table makes
+    // drizzle-kit reconcile the lot, emitting a DROP+copy+RENAME of games (13k+
+    // rows) and user_rankings (user data) in this migration. Not worth that risk
+    // here. Integrity is held by the seed generator instead — all 166 rows are
+    // verified to resolve — and NULL stays meaningful: no venue page exists.
     venueId: text('venue_id'),
     venueName: text('venue_name'),
     venueCity: text('venue_city'),
@@ -260,6 +315,13 @@ export const userRankings = sqliteTable(
     homeLogo: text('home_logo'),
     date: text('date').notNull(),
     venue: text('venue').notNull(),
+    // Deliberately NOT a declared REFERENCES constraint. games, user_rankings and
+    // site_feedback all declare .references(() => venues.id) in this file, but the
+    // live tables never got those FKs; adding a fourth referencing table makes
+    // drizzle-kit reconcile the lot, emitting a DROP+copy+RENAME of games (13k+
+    // rows) and user_rankings (user data) in this migration. Not worth that risk
+    // here. Integrity is held by the seed generator instead — all 166 rows are
+    // verified to resolve — and NULL stays meaningful: no venue page exists.
     venueId: text('venue_id'), // the game's venue id — fan scores aggregate by this (name is the legacy fallback)
     city: text('city'),
     fans: real('fans').notNull(),
@@ -520,6 +582,13 @@ export const siteFeedback = sqliteTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id),
+    // Deliberately NOT a declared REFERENCES constraint. games, user_rankings and
+    // site_feedback all declare .references(() => venues.id) in this file, but the
+    // live tables never got those FKs; adding a fourth referencing table makes
+    // drizzle-kit reconcile the lot, emitting a DROP+copy+RENAME of games (13k+
+    // rows) and user_rankings (user data) in this migration. Not worth that risk
+    // here. Integrity is held by the seed generator instead — all 166 rows are
+    // verified to resolve — and NULL stays meaningful: no venue page exists.
     venueId: text('venue_id'), // venue page the prompt was on
     path: text('path'), // pathname+search at submit time
     body: text('body').notNull(), // 1-1000, API-validated

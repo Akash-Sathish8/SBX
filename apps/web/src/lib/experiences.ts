@@ -1,11 +1,11 @@
-// Expert experience-rankings shared types + helpers (data: /data/experiences.json,
-// built from the CSV by scripts/build-experiences.mjs). Lives in lib so venue/team
-// pages, the home page, and rankings all consume one definition.
+// Expert experience-rankings shared types + helpers. The rows live in the D1
+// `experiences` table (seeded by scripts/seed-experiences.mjs from the CSV-built
+// experiences.json); this lib is where venue/team pages, the home page, and
+// rankings all consume one definition.
 import type { Venue } from './espn';
 
-// Expert-rated US experience (one row of experiences.json).
-// The dataset lives in @sbx/api and is served by the `experiences.list`
-// procedure — this re-export keeps one definition so web and the API can't drift.
+// Expert-rated US experience (one row of the `experiences` table), re-exported
+// so web and the API can't drift.
 export type { Experience } from '@sbx/api';
 
 // Best-effort: attach a venue photo to team-based experiences (e.g. "Chicago

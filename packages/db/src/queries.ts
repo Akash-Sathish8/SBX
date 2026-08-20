@@ -10,6 +10,7 @@ import {
   teams,
   venues,
   venueTeams,
+  experiences,
   conferences,
   conferenceTeams,
   user,
@@ -30,7 +31,7 @@ import {
   siteFeedback,
   giveawayEntries,
 } from '@sbx/db';
-import type { Game, GameTeam, Venue, TeamInfo, League } from './types';
+import type { Game, GameTeam, Venue, TeamInfo, League, Experience } from './types';
 import { escapeLike } from './sql';
 
 type GameRow = typeof games.$inferSelect;
@@ -105,6 +106,23 @@ export interface GamesQuery {
   venueId?: string; // games AT a venue (the venue log-picker's 5-year history)
   limit?: number;
   order?: 'asc' | 'desc';
+}
+
+/**
+ * The expert-rated experience rankings, best-first.
+ *
+ * `visibility` gates every read: callers get public rows only unless they ask
+ * for hidden ones too, so hiding an experience is a column flip rather than a
+ * delete. Nothing in the app passes includeHidden today — it exists so a staff
+ * surface can, without a second query path.
+ */
+export async function listExperiences(opts: { includeHidden?: boolean } = {}): Promise<Experience[]> {
+  const rows = await db()
+    .select()
+    .from(experiences)
+    .where(opts.includeHidden ? undefined : eq(experiences.visibility, 'public'))
+    .orderBy(asc(experiences.rank));
+  return rows.map(r => ({ ...r, visibility: r.visibility as 'public' | 'hidden' }));
 }
 
 export async function listGames(opts: GamesQuery = {}): Promise<Game[]> {

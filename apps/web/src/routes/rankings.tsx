@@ -16,7 +16,7 @@ import type { Experience } from '../lib/experiences';
 import { expImage } from '../lib/experiences';
 import type { Venue } from '../lib/espn';
 import { collectionBySlug } from '../lib/collections';
-import { matchVenueForExperience } from '../lib/experienceMatch';
+import { venueForExperience } from '../lib/experienceMatch';
 import { api } from '../lib/trpcClient';
 
 // Expert-rated US sports experiences (built from public/data/experiences.csv via
@@ -109,7 +109,7 @@ function Rankings() {
   }, [data, q, sport, col]);
 
   const sel = useMemo(() => list.find(e => e.rank === selRank) ?? list[0] ?? null, [list, selRank]);
-  const selVenue = useMemo(() => (sel ? matchVenueForExperience(sel.name, venues) : null), [sel, venues]);
+  const selVenue = useMemo(() => (sel ? venueForExperience(sel, venues) : null), [sel, venues]);
   const selImage = sel ? (sel.image ?? expImage(sel.name, venues)) : undefined;
   useEffect(() => {
     if (selImage) warmImage(selImage);
