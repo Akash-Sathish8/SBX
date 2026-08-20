@@ -62,6 +62,7 @@ export interface VenueTeam {
   id: string;
   abbr: string;
   displayName: string;
+  color?: string; // team primary, '#rrggbb' — venue hero accent when there's no photo
   logo?: string;
   conference?: string; // college only: the team's conference for this sport
   conferenceShort?: string;

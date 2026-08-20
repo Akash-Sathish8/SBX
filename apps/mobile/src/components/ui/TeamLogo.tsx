@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, font } from '@/theme/tokens';
@@ -10,11 +10,12 @@ import { cardImg } from '@/api/config';
 export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string; size?: number }) {
   // 192px covers the largest render (64px @3x); one bucket = one cached URL.
   const src = cardImg(uri, 192);
-  const [failed, setFailed] = useState(false);
-  // Reset on recycle (FlashList reuses mounted components with new props).
-  useEffect(() => setFailed(false), [src]);
+  // Remember WHICH url failed, not just that one did: on recycle (FlashList
+  // reuses mounted components with new props) a new src is simply != the
+  // failed one, so the fallback clears during render with no reset effect.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (!src || failed) {
+  if (!src || failedSrc === src) {
     return (
       <View
         style={{
@@ -41,7 +42,7 @@ export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string
       contentFit="contain"
       cachePolicy="memory-disk"
       transition={120}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
     />
   );
 }

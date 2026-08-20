@@ -688,7 +688,7 @@ export function WhatToKnow({ scope, targetId }: { scope: 'venue' | 'event'; targ
   const invalidate = useInvalidate();
   const tipsQ = useTips(scope, targetId);
   const synQ = useSectionSynopses(scope, targetId);
-  const tips = tipsQ.data ?? [];
+  const tips = useMemo(() => tipsQ.data ?? [], [tipsQ.data]);
   const tipsKey = ['tips', scope, targetId];
 
   // Which section cards are open (the accordion) and which have their "+N

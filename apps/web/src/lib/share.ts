@@ -7,14 +7,14 @@
 // activation rule silently degrades share() called from timers/async chains.
 
 export function canShareFiles(files: File[]): boolean {
-  const nav = typeof navigator !== 'undefined' ? (navigator as any) : null;
+  const nav = typeof navigator !== 'undefined' ? navigator : null;
   return !!(nav?.canShare && nav.canShare({ files }));
 }
 
 export async function shareImageFile(file: File, title: string, text?: string): Promise<void> {
   // Future: if (isNativeApp()) → Capacitor Share.share() with a written temp file.
   try {
-    await (navigator as any).share({ files: [file], title, text });
+    await navigator.share({ files: [file], title, text });
   } catch {
     /* sheet dismissed by the user — not an error */
   }

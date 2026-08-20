@@ -17,8 +17,8 @@ export function useFanScores(): FanScoreMap | null {
   useEffect(() => {
     let alive = true;
     cachedQuery('fan-scores', () => api().venues.allFanStats.query())
-      .then((r: any) => {
-        if (alive) setMap(r?.ok && r.data ? r.data : {});
+      .then(r => {
+        if (alive) setMap(r);
       })
       .catch(() => {
         if (alive) setMap({});

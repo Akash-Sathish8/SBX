@@ -108,6 +108,7 @@ function VenuePage() {
   useEffect(() => {
     if (!id) return;
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- resets to the loading state before the async venue fetch below; the effect IS the external-system sync
     setVenue(undefined);
     cachedQuery('venues', () => api().venues.list.query())
       .then(r => {
@@ -232,6 +233,7 @@ function VenueContent({
   const [myRating, setMyRating] = useState<VenueRatings | null>(null);
   useEffect(() => {
     const mine = loadMyRankings().find(m => m.venue === v.name);
+    // oxlint-disable-next-line react/set-state-in-effect -- loadMyRankings() reads localStorage; reading it during render would break SSR hydration
     setMyRating(
       mine ? { fans: mine.fans, food: mine.food, unique: mine.unique, stadium: mine.stadium, score: mine.score } : null
     );
@@ -263,7 +265,7 @@ function VenueContent({
     return () => {
       alive = false;
     };
-  }, [v.name]);
+  }, [v.id, v.name]);
 
   // Match this venue to an expert experience (shared logic: pinned override
   // first, then team-name auto-match; event experiences stay unmatched — honest gap).
@@ -278,6 +280,7 @@ function VenueContent({
       forumRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [review, tip, intel]);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- latch, not derived state: ?tip=1 survives the OAuth full-page redirect and is not stripped on close, so deriving tipOpen from it would make the composer impossible to close
     if (tip && user) setTipOpen(true);
   }, [tip, user]);
 
@@ -289,6 +292,7 @@ function VenueContent({
   const [tipPrompt, setTipPrompt] = useState(false);
   const [fromLog, setFromLog] = useState(false); // composer opened via the dialog → its cancel reads "Skip"
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- latch on the ?logged=1 navigation: dismiss sets false then history.back()/strips async, so a derived value would re-open the dialog mid-dismiss
     if (logged) setTipPrompt(true);
   }, [logged]);
   // Strip ?logged from the URL (replace) so refresh/back can't re-fire the
@@ -297,10 +301,11 @@ function VenueContent({
   // moment sign-in completes.
   const stripLogged = (extra?: { tip: 1 }) =>
     navigate({
+      from: '/venue',
       to: '/venue',
-      search: (s: Record<string, unknown>) => {
+      search: s => {
         const { logged: _logged, ...rest } = s;
-        return { ...rest, ...extra } as any;
+        return { ...rest, ...extra };
       },
       replace: true,
     });
@@ -346,6 +351,7 @@ function VenueContent({
   const gwActive = gw || gwVenue;
   useEffect(() => {
     if ((intel || gwVenue) && !logged && !(gwActive ? isGiveawaySuppressed() : isIntelPromptSuppressed()))
+      // oxlint-disable-next-line react/set-state-in-effect -- the gate reads localStorage (isGiveawaySuppressed / isIntelPromptSuppressed); reading it during render would break SSR hydration
       setIntelPrompt(true);
   }, [intel, gwVenue, logged, gwActive]);
   // `?fb=1` — the feedback path's sign-in continuation, mirroring `tip && user`
@@ -354,16 +360,18 @@ function VenueContent({
   // explicitly chose feedback; reopen straight on the form.
   useEffect(() => {
     if (fb && user) {
+      // oxlint-disable-next-line react/set-state-in-effect -- latch: ?fb=1 is the sign-in continuation that survives the Google OAuth full-page redirect; there is no in-page event to move this to
       setIntelStart('feedback');
       setIntelPrompt(true);
     }
   }, [fb, user]);
   const stripIntel = (extra?: { tip?: 1; fb?: 1; gw?: 1 }) =>
     navigate({
+      from: '/venue',
       to: '/venue',
-      search: (s: Record<string, unknown>) => {
+      search: s => {
         const { intel: _intel, fb: _fb, gw: _gw, ...rest } = s;
-        return { ...rest, ...extra } as any;
+        return { ...rest, ...extra };
       },
       replace: true,
     });
@@ -428,15 +436,15 @@ function VenueContent({
     stripIntel();
   };
 
-  const tenantAbbrs = new Set(v.teams.map(t => t.abbr));
   const here = useMemo(() => {
     if (!games) return null;
+    const tenantAbbrs = new Set(v.teams.map(t => t.abbr));
     return games
       .filter(g => g.venue.name === v.name || tenantAbbrs.has(g.home.abbr))
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [games, v.name]);
+  }, [games, v.name, v.teams]);
 
-  const accent = (v.teams[0] as any)?.color;
+  const accent = v.teams[0]?.color;
   // Hero background: the venue's DB photo → a fan field photo → accent gradient.
   const fanHero = heroPhotoForVenue(v.id);
   const heroSrc = v.image || fanHero?.src || null;

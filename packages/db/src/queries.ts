@@ -170,6 +170,7 @@ export async function listVenues(league?: League): Promise<Venue[]> {
       tid: teams.id,
       tabbr: teams.abbr,
       tdisplay: teams.displayName,
+      tcolor: teams.color,
       tlogo: teams.logo,
       confName: conferences.name,
       confShort: conferences.shortName,
@@ -211,6 +212,7 @@ export async function listVenues(league?: League): Promise<Venue[]> {
         id: String(r.tid),
         abbr: r.tabbr ?? '',
         displayName: r.tdisplay ?? '',
+        color: r.tcolor ?? undefined,
         logo: r.tlogo ?? undefined,
         conference: r.confName ?? undefined,
         conferenceShort: r.confShort ?? undefined,
@@ -579,10 +581,11 @@ function parsePlanItems(raw: string): VenuePlanItem[] {
   try {
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return [];
-    return arr.filter(
-      (it: any): it is VenuePlanItem =>
-        it && typeof it.id === 'string' && typeof it.section === 'string' && typeof it.text === 'string'
-    );
+    return arr.filter((it: unknown): it is VenuePlanItem => {
+      if (!it || typeof it !== 'object') return false;
+      const o = it as Record<string, unknown>;
+      return typeof o.id === 'string' && typeof o.section === 'string' && typeof o.text === 'string';
+    });
   } catch {
     return [];
   }

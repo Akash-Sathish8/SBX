@@ -10,6 +10,7 @@
 // `cloudflare:workers` env (NOT process.env), mirroring googleClientId() in auth.ts.
 
 import { env } from 'cloudflare:workers';
+import type { ApiEnv } from '../env';
 import Anthropic from '@anthropic-ai/sdk';
 import { buildContext } from './assistantContext';
 
@@ -41,7 +42,7 @@ export async function runAssistant(
   targetId: string | undefined,
   messages: AssistantTurn[]
 ): Promise<AssistantResult> {
-  const apiKey = (env as any).ANTHROPIC_API_KEY as string | undefined;
+  const apiKey = (env as ApiEnv).ANTHROPIC_API_KEY;
   if (!apiKey) return { ok: false, status: 503, error: 'The assistant is not configured yet.' };
 
   const ctx = await buildContext(scope, targetId);
@@ -65,8 +66,8 @@ export async function runAssistant(
       messages: messages.map(m => ({ role: m.role, content: m.content })),
     });
     const reply = res.content
-      .filter(b => b.type === 'text')
-      .map((b: any) => b.text)
+      .filter((b): b is Anthropic.TextBlock => b.type === 'text')
+      .map(b => b.text)
       .join('')
       .trim();
     return {
@@ -75,7 +76,7 @@ export async function runAssistant(
       title: ctx.title,
       usage: res.usage,
     };
-  } catch (e: any) {
+  } catch (e) {
     if (e instanceof Anthropic.RateLimitError)
       return { ok: false, status: 503, error: 'The assistant is busy right now. Try again in a moment.' };
     if (e instanceof Anthropic.APIError)

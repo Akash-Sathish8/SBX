@@ -42,6 +42,18 @@ function Games() {
   const PAGE = 40;
   const [shown, setShown] = useState(PAGE);
 
+  // Picking a league clears the current slate here, in the handler that caused
+  // it, so the new filter and the emptied list land in the same render (no frame
+  // of the old league's games under the new chip). Re-clicking the active chip
+  // is a no-op, as before — the fetch effect below wouldn't re-run for it.
+  const pickLeague = (l: 'all' | League) => {
+    if (l === filter) return;
+    setFilter(l);
+    setAll(null);
+    setErrMsg(null);
+    setShown(PAGE);
+  };
+
   // Refetch per league: 'all' returns a near-term cross-league window ("what's
   // on"); a specific league returns a timeline window — the last ~45 days of
   // results through the published schedule (asc reads recent → today →
@@ -49,9 +61,6 @@ function Games() {
   // schedule-only league (CFB in July) with its FARTHEST-future game.
   useEffect(() => {
     let alive = true;
-    setAll(null);
-    setErrMsg(null);
-    setShown(PAGE);
     const from = new Date(Date.now() - 45 * 86400_000).toISOString().slice(0, 10);
     cachedQuery(`games:${filter}`, () =>
       api().games.list.query(filter === 'all' ? {} : { league: filter, from, limit: 1500 })
@@ -142,11 +151,11 @@ function Games() {
             className="mb-[18px] flex flex-wrap gap-2.5 max-[640px]:-mx-7 max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:px-7 max-[640px]:pt-1 max-[640px]:pb-3 max-[640px]:[-webkit-overflow-scrolling:touch] max-[640px]:[scroll-snap-type:x_proximity] max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden"
             id="filters"
           >
-            <Button variant="outline" className={chipCls(filter === 'all')} onClick={() => setFilter('all')}>
+            <Button variant="outline" className={chipCls(filter === 'all')} onClick={() => pickLeague('all')}>
               All sports
             </Button>
             {RANKABLE_LEAGUES.map(l => (
-              <Button key={l} variant="outline" className={chipCls(l === filter)} onClick={() => setFilter(l)}>
+              <Button key={l} variant="outline" className={chipCls(l === filter)} onClick={() => pickLeague(l)}>
                 {SPORTS[l].label}
               </Button>
             ))}

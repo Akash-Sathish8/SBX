@@ -149,17 +149,13 @@ export function SearchBox({
   // overwrite a newer one (getJSON dedupes identical queries).
   useEffect(() => {
     const needle = q.trim();
-    if (needle.length < 2) {
-      setItems(null);
-      setIdx(-1);
-      return;
-    }
+    if (needle.length < 2) return;
     const seq = ++seqRef.current;
     const t = setTimeout(() => {
       cachedQuery(`search:${needle}`, () => api().search.query.query({ q: needle, limit: 4 }))
-        .then((r: any) => {
+        .then(r => {
           if (seqRef.current !== seq) return;
-          setItems(r?.ok ? toItems(r.data as SearchData) : []);
+          setItems(toItems(r));
           setIdx(-1);
         })
         .catch(() => {
@@ -203,7 +199,7 @@ export function SearchBox({
     } else if (e.key === 'Enter' && idx >= 0 && items[idx]) {
       e.preventDefault();
       setOpen(false);
-      navigate({ to: items[idx].to, search: items[idx].search as any });
+      navigate({ to: items[idx].to, search: items[idx].search });
     } else if (e.key === 'Escape') setOpen(false);
   };
 
@@ -242,8 +238,15 @@ export function SearchBox({
             big ? 'text-[21px] md:text-[21px]' : 'text-[16px] md:text-[16px]'
           )}
           onChange={e => {
-            setQ(e.target.value);
+            const next = e.target.value;
+            setQ(next);
             setOpen(true);
+            // Too short to search: drop the stale suggestions from the event
+            // that caused it — the effect above only handles real queries.
+            if (next.trim().length < 2) {
+              setItems(null);
+              setIdx(-1);
+            }
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
@@ -270,7 +273,7 @@ export function SearchBox({
                     <Link
                       key={it.key}
                       to={it.to}
-                      search={it.search as any}
+                      search={it.search}
                       className={`flex cursor-pointer items-center gap-[11px] border-t border-[#f0efe8] px-[15px] py-[11px] hover:bg-[#fdf6c8]${
                         on ? ' bg-[#fdf6c8]' : ''
                       }`}

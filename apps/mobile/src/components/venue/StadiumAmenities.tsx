@@ -68,7 +68,9 @@ export function StadiumAmenities({ venueId, venueName }: { venueId: string; venu
   const amenities = useVenueAmenities(venueId);
   const [filter, setFilter] = useState('all');
 
-  const rows = amenities.data?.amenities ?? [];
+  // Memoized so the derived memos below don't rebuild on every render (the
+  // `?? []` fallback is a fresh array each time).
+  const rows = useMemo(() => amenities.data?.amenities ?? [], [amenities.data]);
   const typesPresent = useMemo(() => TYPE_ORDER.filter(t => rows.some(r => r.type === t)), [rows]);
   const shown = filter === 'all' ? rows : rows.filter(r => r.type === filter);
 

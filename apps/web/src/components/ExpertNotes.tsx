@@ -16,16 +16,22 @@ const LABELS: Record<string, string> = {
 // Mirrors the WhatToKnow card order below it: Getting There + Insider Tips lead.
 const ORDER = ['getting-there', 'tips', 'best-seats', 'food', 'before', 'atmosphere'];
 
+const NO_NOTES: Note[] = [];
+
 export function ExpertNotes({ scope, targetId }: { scope: 'venue' | 'event'; targetId: string }) {
-  const [notes, setNotes] = useState<Note[]>([]);
+  // Notes are stored under the target they were fetched for, so a target change
+  // empties the list during render instead of via a reset effect.
+  const [fetched, setFetched] = useState<{ key: string; notes: Note[] } | null>(null);
+  const targetKey = `${scope}:${targetId}`;
+  const notes = fetched?.key === targetKey ? fetched.notes : NO_NOTES;
+
   useEffect(() => {
     if (!targetId) return;
     let alive = true;
-    setNotes([]);
     api()
       .venues.expertNotes.query({ scope, targetId })
       .then(data => {
-        if (alive) setNotes(data);
+        if (alive) setFetched({ key: `${scope}:${targetId}`, notes: data });
       })
       .catch(() => {});
     return () => {

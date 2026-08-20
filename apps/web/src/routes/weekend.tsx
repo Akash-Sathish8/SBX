@@ -46,8 +46,8 @@ function Weekend() {
     cachedQuery(`games:win:${win.from}${win.to}`, () =>
       api().games.list.query({ from: win.from, to: win.to, limit: 1000 })
     )
-      .then((r: any) => {
-        if (alive) setAll(Array.isArray(r?.data) ? r.data : []);
+      .then(r => {
+        if (alive) setAll(r);
       })
       .catch(() => {
         if (alive) setErrMsg("Couldn't load the weekend slate.");

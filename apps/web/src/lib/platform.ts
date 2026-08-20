@@ -4,7 +4,8 @@
 // (hide "Install app", route sharing through the native bridge, etc.).
 
 export function isNativeApp(): boolean {
-  return typeof window !== 'undefined' && !!(window as any).Capacitor;
+  // The Capacitor shell injects this global; nothing types it in a web build.
+  return typeof window !== 'undefined' && !!(window as Window & { Capacitor?: unknown }).Capacitor;
 }
 
 export function isStandalonePWA(): boolean {

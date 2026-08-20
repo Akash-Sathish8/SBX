@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -45,16 +46,18 @@ function Confetti() {
         <span
           key={i}
           className="gw-confetti"
-          style={{
-            left: p.left,
-            background: p.background,
-            width: p.w,
-            height: p.h,
-            animationDelay: p.delay,
-            animationDuration: p.duration,
-            boxShadow: p.inset ? 'inset 0 0 0 1px #222' : undefined,
-            ['--gw-rot' as any]: p.rot,
-          }}
+          style={
+            {
+              left: p.left,
+              background: p.background,
+              width: p.w,
+              height: p.h,
+              animationDelay: p.delay,
+              animationDuration: p.duration,
+              boxShadow: p.inset ? 'inset 0 0 0 1px #222' : undefined,
+              '--gw-rot': p.rot,
+            } as CSSProperties
+          }
         />
       ))}
     </div>
@@ -126,6 +129,7 @@ export function IntelPrompt({
 
   useEffect(() => {
     if (open) {
+      // oxlint-disable-next-line react/set-state-in-effect -- restarts the flow each time venue.tsx reopens this always-mounted dialog; `step`/`text`/`already` are then driven by the buttons below (not derivable), and the open event lives in the parent
       setStep(startAt ?? 'choose');
       setText('');
       setErr(null);

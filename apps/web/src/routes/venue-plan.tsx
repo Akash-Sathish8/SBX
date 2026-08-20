@@ -81,6 +81,12 @@ type SectionKey = (typeof SECTIONS)[number]['key'];
 
 type PlanItem = { id: string; text: string; sourceId?: string; by?: string };
 type PlanState = Record<SectionKey, PlanItem[]>;
+// localStorage is a trust boundary — the saved plan is whatever JSON is in the
+// slot, so each entry is checked before it re-enters PlanState.
+const isPlanItem = (it: unknown): it is PlanItem => {
+  const o = it as Record<string, unknown> | null;
+  return !!o && typeof o.id === 'string' && typeof o.text === 'string';
+};
 const blank = (): PlanState => ({ get: [], before: [], seats: [], eat: [], moves: [], after: [] });
 const saveKey = (id: string) => `sbx-venue-plan:${id}`;
 
@@ -207,11 +213,13 @@ function Editor({ v, planId }: { v: Venue; planId?: string }) {
     try {
       const s = localStorage.getItem(saveKey(v.id));
       if (!s) return blank();
-      const parsed = JSON.parse(s);
+      const parsed: unknown = JSON.parse(s);
+      const bag: Record<string, unknown> =
+        parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
       const out = blank();
       for (const k of Object.keys(out) as SectionKey[]) {
-        if (Array.isArray(parsed?.[k]))
-          out[k] = parsed[k].filter((it: any) => it && typeof it.id === 'string' && typeof it.text === 'string');
+        const raw = bag[k];
+        if (Array.isArray(raw)) out[k] = raw.filter(isPlanItem);
       }
       return out;
     } catch {

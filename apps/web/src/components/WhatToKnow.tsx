@@ -412,16 +412,6 @@ export function WhatToKnow({
     setTipsLoaded(false);
   }, [scope, targetId]);
 
-  // Fresh composer every time it opens.
-  useEffect(() => {
-    if (composerOpen) {
-      setDraft('');
-      setTitle('');
-      setErr(null);
-      setSec(sections[0].key);
-    }
-  }, [composerOpen]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Load tips for this target (client-only; re-runs if the target changes, and
   // on auth change — `mine` and `myVote` depend on who's asking).
   useEffect(() => {
@@ -520,6 +510,16 @@ export function WhatToKnow({
     return { bySection: out, photoOf, pinnedIds };
   }, [tips, scope, targetId]);
 
+  // Fresh composer for its next open. Called from the two paths that close it —
+  // cancel and a successful post — which are the only ways `composerOpen` goes
+  // false: both parents (venue.tsx, game.tsx) close it solely via onComposerClose.
+  const resetComposer = () => {
+    setDraft('');
+    setTitle('');
+    setErr(null);
+    setSec(sections[0].key);
+  };
+
   const submit = async () => {
     const text = draft.trim();
     const head = title.trim();
@@ -529,8 +529,7 @@ export function WhatToKnow({
     try {
       const data = await api().tips.add.mutate({ scope, targetId, section: sec, title: head, body: text });
       setTips(data);
-      setDraft('');
-      setTitle('');
+      resetComposer();
       onComposerClose?.();
       onTipPosted?.();
       // Posting into a collapsed (likely empty) card must not hide the result.
@@ -737,7 +736,7 @@ export function WhatToKnow({
               variant="ghost"
               className="h-auto cursor-pointer px-2.5 py-2 font-sans text-[12.5px] font-bold text-[#888] hover:bg-transparent hover:text-[#141414]"
               onClick={() => {
-                setErr(null);
+                resetComposer();
                 onComposerClose?.();
               }}
             >

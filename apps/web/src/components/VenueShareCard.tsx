@@ -31,7 +31,7 @@ export const VenueShareCard = forwardRef<HTMLDivElement, { plan: VenuePlanCard; 
     const setRefs = (node: HTMLDivElement | null) => {
       localRef.current = node;
       if (typeof ref === 'function') ref(node);
-      else if (ref) (ref as any).current = node;
+      else if (ref) ref.current = node;
     };
     const sig = `${format}|${plan.venueName}|${plan.steps.map(s => s.label + s.name + (s.by || '')).join('¦')}`;
     // Unlike the matchday card, BOTH formats fit-to-frame here (share.css carries

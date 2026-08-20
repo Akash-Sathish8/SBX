@@ -94,6 +94,7 @@ export function useMatchScores(items: ScoreInput[] | null): Record<string, Score
     return () => {
       alive = false;
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- keyed off `sig`, not `items`: `items` is a fresh array on every render, so depending on it would restart the sequential ESPN fetch loop each render
   }, [sig]);
 
   return scores;

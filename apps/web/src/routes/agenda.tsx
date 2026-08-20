@@ -221,9 +221,9 @@ function Editor({ g }: { g: Game }) {
       const b = await renderBlob();
       if (!b) return;
       const file = new File([b], `snapback-agenda-${g.id}.png`, { type: 'image/png' });
-      const nav: any = navigator;
+      const nav: Partial<Navigator> = navigator;
       const text = `Gameday plan: ${teamShort(g, 'away')} @ ${teamShort(g, 'home')} at ${g.venue.name}.`;
-      if (nav.canShare && nav.canShare({ files: [file] }))
+      if (nav.share && nav.canShare && nav.canShare({ files: [file] }))
         await nav.share({ files: [file], title: 'Snapback gameday agenda', text });
       else if (nav.share) await nav.share({ title: 'Snapback gameday agenda', text });
       else {

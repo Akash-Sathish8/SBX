@@ -151,10 +151,11 @@ function RankPage() {
   // Edit: re-open the rate panel for a game already on the ballot.
   const [editing, setEditing] = useState<{ r: MyRank; g: Game } | null>(null);
   const [editErr, setEditErr] = useState<string | null>(null);
-  const [sportFilter, setSportFilter] = useState<'all' | League>('all');
+  const [sportPick, setSportPick] = useState<'all' | League>('all');
 
   // Load once on the client (localStorage is unavailable during SSR).
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- localStorage is client-only; reading it during render would break SSR hydration
     setMine(loadMine());
     setHydrated(true);
   }, []);
@@ -230,15 +231,17 @@ function RankPage() {
   const ranked = useMemo(() => [...mine].sort((a, b) => b.score - a.score), [mine]);
   // Sports the fan has actually ranked, in the canonical league order — the chips.
   const sportsPresent = useMemo(() => RANKABLE_LEAGUES.filter(l => mine.some(r => r.league === l)), [mine]);
+  // React's "adjust state during render" pattern — the documented alternative to a
+  // reset effect. The pick is DESTROYED when the fan deletes their last game in that
+  // sport, not merely masked, so ranking a new game in that sport later does not
+  // silently re-filter the list back to it.
+  if (sportPick !== 'all' && !sportsPresent.includes(sportPick)) setSportPick('all');
+  const sportFilter = sportPick;
   // The rankings shown/shared: all, or filtered to one sport (a per-sport leaderboard).
   const shown = useMemo(
     () => (sportFilter === 'all' ? ranked : ranked.filter(r => r.league === sportFilter)),
     [ranked, sportFilter]
   );
-  // Reset the filter if the fan deletes their last game in that sport.
-  useEffect(() => {
-    if (sportFilter !== 'all' && !sportsPresent.includes(sportFilter)) setSportFilter('all');
-  }, [sportsPresent, sportFilter]);
 
   const toCardRow = (r: MyRank): BallotCardRow => ({
     away: r.away,
@@ -282,8 +285,7 @@ function RankPage() {
   const startEdit = (r: MyRank) => {
     setEditErr(null);
     cachedQuery(`game:${r.gameId}`, () => api().games.byId.query({ id: r.gameId, league: r.league }))
-      .then((res: any) => {
-        const g = (Array.isArray(res?.data) ? res.data : []).find((x: Game) => x.id === r.gameId);
+      .then(g => {
         if (g) {
           setEditing({ r, g });
           setAdding(false);
@@ -360,7 +362,7 @@ function RankPage() {
                     type="button"
                     variant="outline"
                     aria-pressed={sportFilter === 'all'}
-                    onClick={() => setSportFilter('all')}
+                    onClick={() => setSportPick('all')}
                     className={sportChip(sportFilter === 'all')}
                   >
                     All <b className="ml-[5px] font-display text-[15px]">{ranked.length}</b>
@@ -371,7 +373,7 @@ function RankPage() {
                       type="button"
                       variant="outline"
                       aria-pressed={sportFilter === l}
-                      onClick={() => setSportFilter(l)}
+                      onClick={() => setSportPick(l)}
                       className={sportChip(sportFilter === l)}
                     >
                       {SPORTS[l].label}{' '}
@@ -672,6 +674,7 @@ function TeamPicker({
 
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- resets to the loading state for the new league's fetch; the fetch itself is the external system this effect syncs with
     setTeams(null);
     setErr(false);
     cachedQuery(`teams:${league}`, () => api().teams.list.query({ league }))
@@ -763,6 +766,7 @@ function GamePicker({
 
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- resets to the loading state for the new team's fetch; the fetch itself is the external system this effect syncs with
     setGames(null);
     setErr(false);
     // limit 1200: five seasons of one MLB team (spring training included) is

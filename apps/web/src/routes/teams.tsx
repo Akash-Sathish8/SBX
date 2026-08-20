@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { container } from '../lib/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { SearchIcon } from 'lucide-react';
@@ -79,9 +79,11 @@ function Teams() {
   const { league: leagueParam } = Route.useSearch();
   const [league, setLeague] = useState<League>(leagueParam ?? HERO_LEAGUE);
   // Deep link (?league=) wins when it changes under a mounted component.
-  useEffect(() => {
+  const [seenParam, setSeenParam] = useState(leagueParam);
+  if (leagueParam !== seenParam) {
+    setSeenParam(leagueParam);
     if (leagueParam) setLeague(leagueParam);
-  }, [leagueParam]);
+  }
   const [teams, setTeams] = useState<TeamInfo[] | null>(null);
   const [confs, setConfs] = useState<Conf[] | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
@@ -89,6 +91,7 @@ function Teams() {
 
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- clearing stale results is part of syncing this fetch with the new league
     setTeams(null);
     setConfs(null);
     setErrMsg(null);
@@ -115,13 +118,16 @@ function Teams() {
   }, [league]);
 
   const q = query.trim().toLowerCase();
-  const match = (t: { displayName: string; location?: string; abbr: string }) =>
-    !q || `${t.displayName} ${t.location ?? ''} ${t.abbr}`.toLowerCase().includes(q);
+  const match = useCallback(
+    (t: { displayName: string; location?: string; abbr: string }) =>
+      !q || `${t.displayName} ${t.location ?? ''} ${t.abbr}`.toLowerCase().includes(q),
+    [q]
+  );
 
-  const proList = useMemo(() => (teams ? teams.filter(match) : []), [teams, q]);
+  const proList = useMemo(() => (teams ? teams.filter(match) : []), [teams, match]);
   const confList = useMemo(
     () => (confs ? confs.map(c => ({ ...c, teams: c.teams.filter(match) })).filter(c => c.teams.length) : []),
-    [confs, q]
+    [confs, match]
   );
   const loading = teams === null && confs === null && !errMsg;
 

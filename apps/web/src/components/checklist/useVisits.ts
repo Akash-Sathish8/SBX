@@ -28,6 +28,7 @@ export function useVisits(): VisitsState {
   // diary = venue ids on this device's local rankings; signed-in diary is
   // replaced by the server's (which also resolves legacy name-only rows).
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- seeds from localStorage, which is unavailable during SSR; reading it in render would break hydration
     setManual(new Set(loadMyVisits().map(v => v.venueId)));
     setDiary(new Set(loadMyRankings().flatMap(r => (r.venueId ? [r.venueId] : []))));
     setHydrated(true);

@@ -15,19 +15,86 @@ export type { GameTeam, GameVenue, Game, TeamInfo, VenueTeam, Venue, StatusState
 
 const base = (league: League) => `https://site.api.espn.com/apis/site/v2/sports/${SPORTS[league].espnPath}`;
 
+// ---- ESPN wire shapes -------------------------------------------------------
+// These describe what ESPN's public site API *sends*, not our domain model
+// (that is Game/Venue/TeamInfo in @sbx/db). Every field is optional on purpose:
+// ESPN omits them freely between sports and states, and the parsers below
+// already carry `??` fallbacks for exactly that. Typing them optional is what
+// forces those fallbacks to stay.
+
+interface EspnLogo {
+  href?: string;
+  rel?: string[];
+}
+
+interface EspnTeamRef {
+  id?: string | number;
+  abbreviation?: string;
+  location?: string;
+  name?: string;
+  displayName?: string;
+  shortDisplayName?: string;
+  color?: string;
+  alternateColor?: string;
+  logo?: string;
+  logos?: EspnLogo[];
+}
+
+interface EspnCompetitor {
+  team?: EspnTeamRef;
+  score?: string | number;
+  homeAway?: string;
+  winner?: boolean;
+}
+
+interface EspnVenueRef {
+  id?: string | number;
+  fullName?: string;
+  address?: { city?: string; state?: string; zipCode?: string };
+  grass?: boolean;
+  indoor?: boolean;
+  images?: { href?: string }[];
+}
+
+interface EspnCompetition {
+  competitors?: EspnCompetitor[];
+  venue?: EspnVenueRef;
+}
+
+interface EspnEvent {
+  id?: string | number;
+  date?: string;
+  name?: string;
+  shortName?: string;
+  status?: { type?: { state?: string; shortDetail?: string; detail?: string; completed?: boolean } };
+  competitions?: EspnCompetition[];
+}
+
+interface EspnScoreboardResponse {
+  events?: EspnEvent[];
+}
+
+interface EspnTeamsResponse {
+  sports?: { leagues?: { teams?: { team?: EspnTeamRef }[] }[] }[];
+}
+
+interface EspnTeamDetailResponse {
+  team?: { franchise?: { venue?: EspnVenueRef } };
+}
+
 // In-memory response cache (per worker isolate) keyed by URL with a TTL, so
 // repeated calls for the same scoreboard (e.g. several games sharing a date)
 // don't each re-hit ESPN — cutting load and avoiding burst rate-limiting.
-const _jsonCache = new Map<string, { t: number; data: any }>();
+const _jsonCache = new Map<string, { t: number; data: unknown }>();
 
-async function fetchJson(url: string, revalidateSec: number): Promise<any | null> {
+async function fetchJson<T>(url: string, revalidateSec: number): Promise<T | null> {
   const now = Date.now();
   const hit = _jsonCache.get(url);
-  if (hit && now - hit.t < revalidateSec * 1000) return hit.data;
+  if (hit && now - hit.t < revalidateSec * 1000) return hit.data as T;
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
-    const data = await res.json();
+    const data = (await res.json()) as T;
     _jsonCache.set(url, { t: now, data });
     return data;
   } catch {
@@ -43,7 +110,7 @@ function num(score: unknown): number | null {
   return score !== undefined && score !== null && score !== '' ? Number(score) : null;
 }
 
-function parseTeam(c: any): GameTeam {
+function parseTeam(c: EspnCompetitor | undefined): GameTeam {
   const t = c?.team ?? {};
   return {
     id: String(t.id ?? ''),
@@ -61,13 +128,13 @@ function parseTeam(c: any): GameTeam {
   };
 }
 
-function parseGame(ev: any, league: League): Game | null {
+function parseGame(ev: EspnEvent, league: League): Game | null {
   const comp = ev?.competitions?.[0];
   if (!comp) return null;
   const competitors = comp.competitors ?? [];
   if (competitors.length !== 2) return null;
-  const homeC = competitors.find((c: any) => c.homeAway === 'home') ?? competitors[0];
-  const awayC = competitors.find((c: any) => c.homeAway === 'away') ?? competitors[1];
+  const homeC = competitors.find(c => c.homeAway === 'home') ?? competitors[0];
+  const awayC = competitors.find(c => c.homeAway === 'away') ?? competitors[1];
   return {
     id: String(ev.id ?? ''),
     league,
@@ -91,9 +158,9 @@ function parseGame(ev: any, league: League): Game | null {
 // (ESPN returns the current scoreboard window for the league).
 export async function getScoreboard(league: League, dates?: string): Promise<Game[]> {
   const qs = dates ? `?dates=${dates}` : '';
-  const data = await fetchJson(`${base(league)}/scoreboard${qs}`, 45);
+  const data = await fetchJson<EspnScoreboardResponse>(`${base(league)}/scoreboard${qs}`, 45);
   if (!data?.events?.length) return [];
-  return data.events.map((ev: any) => parseGame(ev, league)).filter((g: Game | null): g is Game => g !== null);
+  return data.events.map(ev => parseGame(ev, league)).filter((g): g is Game => g !== null);
 }
 
 export async function getEventsForDate(league: League, date: string): Promise<Game[]> {
@@ -150,31 +217,35 @@ export async function getMatchScore(
 
 // ---- Teams (for the team/logo layer and venue derivation) ----
 
-function pickLogo(logos: any[], match: (href: string) => boolean): string | undefined {
+function pickLogo(logos: EspnLogo[], match: (href: string) => boolean): string | undefined {
   return logos?.find(l => match(String(l?.href ?? '')))?.href;
 }
 
 export async function getTeams(league: League): Promise<TeamInfo[]> {
-  const data = await fetchJson(`${base(league)}/teams`, 6 * 60 * 60);
+  const data = await fetchJson<EspnTeamsResponse>(`${base(league)}/teams`, 6 * 60 * 60);
   const raw = data?.sports?.[0]?.leagues?.[0]?.teams ?? [];
-  return raw
-    .map((entry: any) => entry?.team)
-    .filter(Boolean)
-    .map((t: any): TeamInfo => {
-      const logos: any[] = t.logos ?? [];
-      return {
-        id: String(t.id ?? ''),
-        abbr: t.abbreviation ?? '',
-        location: t.location ?? '',
-        name: t.name ?? '',
-        displayName: t.displayName ?? '',
-        shortDisplayName: t.shortDisplayName ?? t.abbreviation ?? '',
-        color: t.color ? `#${t.color}` : undefined,
-        altColor: t.alternateColor ? `#${t.alternateColor}` : undefined,
-        logo: pickLogo(logos, h => !h.includes('dark') && !h.includes('scoreboard')) ?? logos[0]?.href,
-        logoDark: pickLogo(logos, h => h.includes('500-dark') && !h.includes('scoreboard')),
-      };
-    });
+  return (
+    raw
+      .map(entry => entry?.team)
+      // `filter(Boolean)` does not narrow in TS — a predicate is what drops the
+      // `| undefined` so the mapper below sees a real EspnTeamRef.
+      .filter((t): t is EspnTeamRef => Boolean(t))
+      .map((t): TeamInfo => {
+        const logos: EspnLogo[] = t.logos ?? [];
+        return {
+          id: String(t.id ?? ''),
+          abbr: t.abbreviation ?? '',
+          location: t.location ?? '',
+          name: t.name ?? '',
+          displayName: t.displayName ?? '',
+          shortDisplayName: t.shortDisplayName ?? t.abbreviation ?? '',
+          color: t.color ? `#${t.color}` : undefined,
+          altColor: t.alternateColor ? `#${t.alternateColor}` : undefined,
+          logo: pickLogo(logos, h => !h.includes('dark') && !h.includes('scoreboard')) ?? logos[0]?.href,
+          logoDark: pickLogo(logos, h => h.includes('500-dark') && !h.includes('scoreboard')),
+        };
+      })
+  );
 }
 
 // ---- Venues (derived: every team's home ground) ----
@@ -187,7 +258,7 @@ export async function getVenues(league: League): Promise<Venue[]> {
   const teams = await getTeams(league);
   const detailed = await Promise.all(
     teams.map(async t => {
-      const d = await fetchJson(`${base(league)}/teams/${t.id}`, 24 * 60 * 60);
+      const d = await fetchJson<EspnTeamDetailResponse>(`${base(league)}/teams/${t.id}`, 24 * 60 * 60);
       return { team: t, venue: d?.team?.franchise?.venue };
     })
   );

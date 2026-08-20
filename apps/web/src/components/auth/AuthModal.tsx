@@ -35,6 +35,7 @@ export function AuthModal({ open, mode, onMode, onClose, onLogin, onRegister }: 
 
   useEffect(() => {
     if (open) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clears transient submit state whenever the parent reopens this always-mounted sheet OR switches sign-in/sign-up. `open` is owned by AuthProvider so there is no local event to move it to; `mode` IS settable from inside this component, but the reset must fire for both triggers, so a handler would only cover half of it.
       setError(null);
       setNote(null);
       setBusy(false);

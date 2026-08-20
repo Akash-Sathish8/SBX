@@ -57,6 +57,7 @@ export function LogGameButton({
   // flips the button to "edit". Re-read after each save and on auth change.
   const [mine, setMine] = useState<MyRank | null>(null);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- loadMyRankings() reads localStorage; must stay out of render for SSR/hydration
     setMine(loadMyRankings().find(r => r.gameId === game.id) ?? null);
   }, [game.id, user?.id, open]);
 
@@ -146,16 +147,9 @@ export function LogAtVenueButton({
   useEffect(() => {
     const m: Record<string, number> = {};
     for (const r of loadMyRankings()) m[r.gameId] = r.score;
+    // oxlint-disable-next-line react/set-state-in-effect -- loadMyRankings() reads localStorage; must stay out of render for SSR/hydration
     setRanked(m);
   }, [open, user?.id]);
-  // Fresh filter each time the dialog opens.
-  useEffect(() => {
-    if (open) {
-      setQ('');
-      setDay(null);
-    }
-  }, [open]);
-
   // You can only have attended a game that was PLAYED: completed games only,
   // most recent first (the venue page hands us its full multi-season history).
   const played = useMemo(
@@ -212,6 +206,9 @@ export function LogAtVenueButton({
         )}
         onClick={() => {
           setPicked(null);
+          // Fresh filter each time the dialog opens.
+          setQ('');
+          setDay(null);
           setOpen(true);
         }}
       >

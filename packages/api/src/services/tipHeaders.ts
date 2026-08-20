@@ -9,6 +9,7 @@
 // `npx wrangler secret put ANTHROPIC_API_KEY` (and in .dev.vars locally).
 
 import { env } from 'cloudflare:workers';
+import type { ApiEnv } from '../env';
 import Anthropic from '@anthropic-ai/sdk';
 import { listTips, getTipHeaders, saveTipHeaders } from '@sbx/db';
 
@@ -73,7 +74,7 @@ export async function buildTipHeaders(venueId: string): Promise<Record<string, s
   const missing = tips.filter(t => !(t.id in saved));
 
   if (missing.length) {
-    const apiKey = (env as any).ANTHROPIC_API_KEY as string | undefined;
+    const apiKey = (env as ApiEnv).ANTHROPIC_API_KEY;
     if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
 
     // Construct per-request (env isn't reliably populated at module-eval time in Workers).
@@ -96,8 +97,8 @@ export async function buildTipHeaders(venueId: string): Promise<Record<string, s
       ],
     });
     const text = res.content
-      .filter(b => b.type === 'text')
-      .map((b: any) => b.text)
+      .filter((b): b is Anthropic.TextBlock => b.type === 'text')
+      .map(b => b.text)
       .join('');
     const parsed = JSON.parse(text);
 

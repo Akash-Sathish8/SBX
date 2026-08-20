@@ -12,6 +12,7 @@ import { googleDirections, appleDirections, isIosDevice } from '../lib/maps';
 export function DirectionsButton({ lat, lng, label }: { lat: number; lng: number; label?: string }) {
   const [href, setHref] = useState(() => googleDirections(lat, lng));
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- reads navigator (isIosDevice); must run post-mount so SSR/first client render match
     if (isIosDevice()) setHref(appleDirections(lat, lng, label));
   }, [lat, lng, label]);
   return (

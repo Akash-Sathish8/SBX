@@ -68,8 +68,8 @@ export default function SignIn() {
         if (res.error) throw new Error(res.error.message || 'Sign-up failed');
       }
       await afterAuth();
-    } catch (e: any) {
-      setError(e?.message || 'Something went wrong');
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : 'Something went wrong');
     } finally {
       setBusy(false);
     }

@@ -81,6 +81,7 @@ function Venues() {
       .catch(() => {
         if (alive) setExps([]);
       });
+    // oxlint-disable-next-line react/set-state-in-effect -- seeds the saved anchor from localStorage; reading it during render would break SSR hydration
     setAnchor(loadAnchor());
     return () => {
       alive = false;

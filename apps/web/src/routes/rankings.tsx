@@ -62,6 +62,13 @@ function Rankings() {
   const [venues, setVenues] = useState<Venue[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState(qParam ?? '');
+  // Deep-linked search (?q= from home search results) wins over stale local
+  // state: adopt the new param during render, the frame it changes.
+  const [prevQParam, setPrevQParam] = useState(qParam);
+  if (qParam !== prevQParam) {
+    setPrevQParam(qParam);
+    if (qParam != null) setQ(qParam);
+  }
   const [sport, setSport] = useState('All Sports');
   // Spotlight selection (by rank). Falls back to the first visible row whenever
   // the current pick is filtered out.
@@ -70,11 +77,6 @@ function Rankings() {
   // spotlight card is CSS-hidden ≤767px); desktop/tablet keep the split view.
   const isMobile = useIsMobile();
   const [detailOpen, setDetailOpen] = useState(false);
-
-  // Deep-linked search (?q= from home search results) wins over stale local state.
-  useEffect(() => {
-    if (qParam != null) setQ(qParam);
-  }, [qParam]);
 
   useEffect(() => {
     let alive = true;

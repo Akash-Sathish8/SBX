@@ -4,6 +4,7 @@
 // passed here bundles tables + relations so the relational query builder
 // (db().query.x.findMany({ with })) is available.
 import { env } from 'cloudflare:workers';
+import type { DbEnv } from './env';
 import { drizzle } from 'drizzle-orm/d1';
 import * as tables from './schema';
 import * as relations from './relations';
@@ -15,6 +16,6 @@ export type DB = ReturnType<typeof drizzle<typeof schema>>;
 let _db: DB | null = null;
 
 export function db(): DB {
-  if (!_db) _db = drizzle((env as any).DB as D1Database, { schema });
+  if (!_db) _db = drizzle((env as unknown as DbEnv).DB, { schema });
   return _db;
 }

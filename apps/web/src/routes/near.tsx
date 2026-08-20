@@ -62,6 +62,7 @@ function Near() {
   const [filter, setFilter] = useState<'all' | League>('all');
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- seeds the saved anchor from localStorage and flips the post-hydration flag; both must happen after mount, not during render
     setAnchor(loadAnchor());
     setHydrated(true);
   }, []);
@@ -80,8 +81,8 @@ function Near() {
     cachedQuery('games:near', () =>
       api().games.list.query({ from: toStoredUtc(now), to: toStoredUtc(end), limit: 1000 })
     )
-      .then((r: any) => {
-        if (alive) setGames(Array.isArray(r?.data) ? r.data : []);
+      .then(r => {
+        if (alive) setGames(r);
       })
       .catch(() => {
         if (alive) setGames([]);

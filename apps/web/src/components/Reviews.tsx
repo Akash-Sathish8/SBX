@@ -106,7 +106,12 @@ export function Reviews({
   const [reviews, setReviews] = useState<Review[]>([]);
   const [open, setOpen] = useState(startOpen);
   const [draft, setDraft] = useState('');
-  const [rating, setRating] = useState<number | null>(defaultRating ?? null);
+  // The score attached to the review. `undefined` = untouched, so it tracks
+  // `defaultRating` — venue.tsx resolves the fan's own score from localStorage
+  // after mount, and an untouched picker adopts it the moment it arrives. Once
+  // they pick (or clear, `null`) their choice wins and the prop can't clobber it.
+  const [pickedRating, setPickedRating] = useState<number | null | undefined>(undefined);
+  const rating = pickedRating === undefined ? (defaultRating ?? null) : pickedRating;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   // Field-report photo strip: static photos keyed by venue + author (lowercased).
@@ -255,12 +260,6 @@ export function Reviews({
     };
   }, [scope, targetId, user?.id]);
 
-  // venue.tsx resolves the fan's own score from localStorage after mount, so
-  // adopt it once it arrives — but never clobber a score they've already picked.
-  useEffect(() => {
-    if (defaultRating != null) setRating(cur => (cur == null ? defaultRating : cur));
-  }, [defaultRating]);
-
   // The post-rank handoff sets startOpen, but auth resolves async — so startOpen
   // can flip true after mount (once `user` loads). Open the form when it does.
   useEffect(() => {
@@ -277,7 +276,7 @@ export function Reviews({
       setReviews(data);
       setOpen(false);
       setDraft('');
-      setRating(defaultRating ?? null);
+      setPickedRating(undefined);
     } catch (e) {
       // tRPC surfaces the procedure's message (rate limits, validation) here.
       setErr(e instanceof Error ? e.message : 'Could not post your review.');
@@ -368,7 +367,7 @@ export function Reviews({
                     'h-[30px] min-w-0 cursor-pointer rounded-[6px] border-[1.5px] border-[#d9d9cf] bg-white p-0 font-sans text-[13px] font-extrabold text-[#555] hover:border-[#141414] hover:bg-white hover:text-[#555]',
                     rating === n && 'border-[#141414] bg-brand text-[#141414] hover:bg-brand hover:text-[#141414]'
                   )}
-                  onClick={() => setRating(rating === n ? null : n)}
+                  onClick={() => setPickedRating(rating === n ? null : n)}
                 >
                   {n}
                 </Button>

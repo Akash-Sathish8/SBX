@@ -45,15 +45,21 @@ export function ShareCardModal({
   const [err, setErr] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Size as primitives: `size` is an inline object literal at the call site, so
+  // depending on the object itself would re-rasterise on every parent render.
+  const w = size?.width;
+  const h = size?.height;
+
   useEffect(() => {
     if (!stage) return;
     let alive = true;
     const node = stage.firstElementChild as HTMLElement | null;
     if (!node) {
+      // oxlint-disable-next-line react/set-state-in-effect -- the stage's contents live in the Radix portal and can only be read from the DOM after mount; this is the "nothing to rasterise" arm of that read
       setErr(true);
       return;
     }
-    renderShareCardBlob(node, size)
+    renderShareCardBlob(node, { width: w, height: h })
       .then(b => {
         if (!alive) return;
         setBlob(b);
@@ -65,7 +71,7 @@ export function ShareCardModal({
     return () => {
       alive = false;
     };
-  }, [stage]);
+  }, [stage, w, h]);
   useEffect(
     () => () => {
       if (url) URL.revokeObjectURL(url);
@@ -83,7 +89,7 @@ export function ShareCardModal({
   const doCopy = async () => {
     if (!blob) return;
     try {
-      await (navigator.clipboard as any).write([new (window as any).ClipboardItem({ 'image/png': blob })]);
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

@@ -11,6 +11,10 @@ export class ApiError extends Error {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 // One deterministic auth path: the Better Auth expo plugin keeps the session
 // cookie in SecureStore, and we attach it explicitly on every request rather
 // than trusting iOS's implicit cookie jar.
@@ -23,14 +27,18 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
   if (cookie) headers.cookie = cookie;
 
   const res = await fetch(absUrl(path), { ...init, headers });
-  let json: any = null;
+  let json: unknown = null;
   try {
     json = await res.json();
   } catch {
     // non-JSON body (e.g. HTML error page) — fall through to status check
   }
-  if (!res.ok || json?.ok === false) {
-    throw new ApiError(json?.error || `Request failed (${res.status})`, res.status);
+  // Not every body is the { ok, error } envelope (/data/*.json is a plain
+  // array/record), so narrow before reading either field off it.
+  const body = isRecord(json) ? json : null;
+  if (!res.ok || body?.ok === false) {
+    const message = typeof body?.error === 'string' && body.error ? body.error : `Request failed (${res.status})`;
+    throw new ApiError(message, res.status);
   }
   return json as T;
 }

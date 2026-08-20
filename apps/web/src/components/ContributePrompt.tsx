@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { cachedQuery } from '../lib/dataCache';
 import type { MyRank } from '../lib/myRankings';
-import type { Venue } from '../lib/espn';
 import { api } from '../lib/trpcClient';
 
 // Card chrome shared with SaveRankingsPrompt (was the .sbx-sp-* block).
@@ -22,9 +21,8 @@ export function ContributePrompt({ r, onDismiss }: { r: MyRank; onDismiss: () =>
   useEffect(() => {
     let alive = true;
     cachedQuery('venues', () => api().venues.list.query())
-      .then((res: any) => {
-        const list: Venue[] = Array.isArray(res?.data) ? res.data : [];
-        const match = list.find(v => v.name === r.venue);
+      .then(res => {
+        const match = res.find(v => v.name === r.venue);
         if (alive) setVenueId(match?.id ?? null);
       })
       .catch(() => {});

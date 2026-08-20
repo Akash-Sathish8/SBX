@@ -39,6 +39,7 @@ const TYPE_META: Record<string, { label: string; glyph: string }> = {
 };
 const TYPE_ORDER = Object.keys(TYPE_META);
 const meta = (t: string) => TYPE_META[t] ?? TYPE_META.other;
+const NO_AMENITIES: Amenity[] = [];
 
 // Diagram gate — mirrored in scripts/build-venue-amenities.mjs (review JSON
 // `diagram` flag): schematic only when it won't look embarrassingly empty.
@@ -95,17 +96,29 @@ export function StadiumAmenities({
   venueName: string;
   leagues: League[];
 }) {
-  const [data, setData] = useState<{ officialMapUrl: string | null; amenities: Amenity[] } | null>(null);
-  const [filter, setFilter] = useState('all');
+  // Both the payload and the chip selection are stored under the venue they
+  // belong to, so a venue change empties them during render rather than through
+  // a reset effect (which would first paint the previous venue's rows).
+  const [fetched, setFetched] = useState<{
+    venueId: string;
+    officialMapUrl: string | null;
+    amenities: Amenity[];
+  } | null>(null);
+  const [filterState, setFilterState] = useState<{ venueId: string; value: string } | null>(null);
+
+  const data = fetched?.venueId === venueId ? fetched : null;
+  // Adjust-during-render: drop the previous venue's chip selection outright so it
+  // cannot resurface when the fan navigates back to that venue.
+  if (filterState && filterState.venueId !== venueId) setFilterState(null);
+  const filter = filterState?.value ?? 'all';
+  const setFilter = (value: string) => setFilterState({ venueId, value });
 
   useEffect(() => {
     if (!venueId) return;
     let alive = true;
-    setData(null);
-    setFilter('all');
     cachedQuery(`amenities:${venueId}`, () => api().venues.amenities.query({ venueId }))
-      .then((r: any) => {
-        if (alive && r?.ok && r.data) setData(r.data);
+      .then(r => {
+        if (alive) setFetched({ venueId, ...r });
       })
       .catch(() => {});
     return () => {
@@ -113,7 +126,7 @@ export function StadiumAmenities({
     };
   }, [venueId]);
 
-  const rows = data?.amenities ?? [];
+  const rows = useMemo(() => data?.amenities ?? NO_AMENITIES, [data]);
   const typesPresent = useMemo(() => TYPE_ORDER.filter(t => rows.some(r => r.type === t)), [rows]);
   const shown = filter === 'all' ? rows : rows.filter(r => r.type === filter);
 
@@ -223,7 +236,7 @@ function ConcourseDiagram({
       });
     }
     return out;
-  }, [amenities, nRings]);
+  }, [amenities, T]); // `T` is derived from `nRings`, so it stands in for it
 
   const center = centerGlyph(leagues);
   const legend = levels

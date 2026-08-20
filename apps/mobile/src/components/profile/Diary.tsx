@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Share2 } from 'lucide-react-native';
@@ -65,11 +65,11 @@ export function Diary({
   );
 
   // Sport filter chips — shown once rankings span >1 league (mirrors web).
-  const [sport, setSport] = useState<'all' | League>('all');
+  const [sportPick, setSportPick] = useState<'all' | League>('all');
   const sportsPresent = useMemo(() => RANKABLE_LEAGUES.filter(l => rankings.some(r => r.league === l)), [rankings]);
-  useEffect(() => {
-    if (sport !== 'all' && !sportsPresent.includes(sport)) setSport('all');
-  }, [sportsPresent, sport]);
+  // A picked league can vanish when rankings change (deleted last game of that
+  // sport); fall back to "all" during render rather than in a sync effect.
+  const sport = sportPick !== 'all' && sportsPresent.includes(sportPick) ? sportPick : 'all';
   const shownRows = sport === 'all' ? rows : rows.filter(r => r.league === sport);
 
   return (
@@ -90,14 +90,14 @@ export function Diary({
 
       {sportsPresent.length > 1 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 }}>
-          <SportChip label="All" count={rankings.length} on={sport === 'all'} onPress={() => setSport('all')} />
+          <SportChip label="All" count={rankings.length} on={sport === 'all'} onPress={() => setSportPick('all')} />
           {sportsPresent.map(l => (
             <SportChip
               key={l}
               label={LEAGUE_LABEL[l]}
               count={rankings.filter(r => r.league === l).length}
               on={sport === l}
-              onPress={() => setSport(l)}
+              onPress={() => setSportPick(l)}
             />
           ))}
         </View>

@@ -28,8 +28,8 @@ export function useTeamRecords(league: League | undefined): TeamRecordsPayload |
     if (!league) return;
     let alive = true;
     cachedQuery(`team-records:${league}`, () => api().teams.records.query({ league }))
-      .then((r: any) => {
-        if (alive) setData(r?.ok && r.data ? r.data : { season: null, records: {} });
+      .then(r => {
+        if (alive) setData(r);
       })
       .catch(() => {
         if (alive) setData({ season: null, records: {} });
@@ -52,7 +52,7 @@ export function useLeagueRecords(leagues: League[]): Record<string, TeamRecordsP
     Promise.all(
       key.split(',').map(l =>
         cachedQuery(`team-records:${l}`, () => api().teams.records.query({ league: l }))
-          .then((r: any) => [l, r?.ok && r.data ? r.data : { season: null, records: {} }] as const)
+          .then(r => [l, r] as const)
           .catch(() => [l, { season: null, records: {} }] as const)
       )
     ).then(pairs => {

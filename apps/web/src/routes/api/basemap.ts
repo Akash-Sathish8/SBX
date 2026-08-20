@@ -8,6 +8,14 @@ import { env } from 'cloudflare:workers';
 // pmtiles client detect a swapped archive.
 const KEY = 'basemap.pmtiles';
 
+// The Worker binding THIS route reads. wrangler generates the full Env into
+// apps/web/worker-configuration.d.ts, which is gitignored (and only carries what
+// wrangler.jsonc declared when it was last generated), so the route declares its
+// own narrow view rather than casting `env` to any.
+interface TilesEnv {
+  TILES: R2Bucket;
+}
+
 const baseHeaders = (etag: string) => ({
   'Accept-Ranges': 'bytes',
   'Content-Type': 'application/octet-stream',
@@ -34,7 +42,7 @@ export const Route = createFileRoute('/api/basemap')({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: baseHeaders('"preflight"') }),
       HEAD: async () => {
-        const head = await (env as any).TILES.head(KEY);
+        const head = await (env as unknown as TilesEnv).TILES.head(KEY);
         if (!head) return new Response('Basemap not uploaded', { status: 404 });
         return new Response(null, {
           status: 200,
@@ -42,7 +50,7 @@ export const Route = createFileRoute('/api/basemap')({
         });
       },
       GET: async ({ request }) => {
-        const tiles = (env as any).TILES;
+        const tiles = (env as unknown as TilesEnv).TILES;
         const rangeHeader = request.headers.get('range');
         const range = rangeHeader ? parseRange(rangeHeader) : null;
         if (rangeHeader && !range) return new Response('Bad range', { status: 416 });

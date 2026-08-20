@@ -64,6 +64,7 @@ export default function Rank() {
   // (mirrors the web's /rank?edit= prefill).
   useEffect(() => {
     if (params.gameId && params.league) {
+      // oxlint-disable-next-line react/set-state-in-effect -- one-shot router signal: the funnel state must outlive the params, which this effect clears with router.setParams
       setTeam(null);
       setRate(null);
       setLoadErr(false);
@@ -77,6 +78,7 @@ export default function Rank() {
   useEffect(() => {
     if (!pending) return;
     if (pendingGame.data) {
+      // oxlint-disable-next-line react/set-state-in-effect -- bridges the async useGame result into the funnel; `rate` is also set by GamePicker/handleSave so it can't be derived
       setRate({
         game: pendingGame.data,
         initial: pending.editing ? pick4(pending.editing) : undefined,

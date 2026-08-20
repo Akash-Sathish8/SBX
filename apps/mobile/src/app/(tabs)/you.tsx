@@ -113,7 +113,10 @@ export default function You() {
 
   // Signed in, D1 is authoritative (web rule); the local mirror covers the
   // gap while it loads and is the whole story signed out.
-  const rankings = (signedIn ? serverRankings.data : undefined) ?? myRankings.data ?? [];
+  const rankings = useMemo(
+    () => (signedIn ? serverRankings.data : undefined) ?? myRankings.data ?? [],
+    [signedIn, serverRankings.data, myRankings.data]
+  );
 
   const summary = useMemo(() => {
     const games = rankings.length;
@@ -205,7 +208,7 @@ export default function You() {
   }
 
   const p = profile.data;
-  const username = p?.username ?? (user as any)?.username ?? '';
+  const username = p?.username ?? user?.username ?? '';
   const sinceYear = p?.createdAt ? new Date(p.createdAt).getFullYear() : null;
   const chipLeagues = PRO_LEAGUES.filter(l => (p?.stadiums?.[l]?.visited ?? 0) > 0);
 

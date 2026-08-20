@@ -4,7 +4,14 @@
 // apple-touch-icon already make correct — so `canInstall()` simply stays
 // false and no install UI renders.
 
-let deferredPrompt: any = null;
+// The event Chromium fires as `beforeinstallprompt`. It isn't in lib.dom, so
+// addEventListener hands it to us as a plain `Event`; `prompt()` is optional
+// because only the browsers implementing the proposal attach it.
+interface BeforeInstallPromptEvent extends Event {
+  prompt?: () => Promise<void>;
+}
+
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(l => l());
 
@@ -43,7 +50,7 @@ export async function promptInstall() {
   deferredPrompt = null;
   notify();
   try {
-    await p.prompt();
+    await p.prompt?.();
   } catch {
     /* user dismissed */
   }

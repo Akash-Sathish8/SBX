@@ -115,6 +115,7 @@ function Home() {
     const next = (heroIdx + 1) % HERO_IMAGES.length;
     const img = new Image();
     img.src = HERO_IMAGES[next]; // warm the crossfade target
+    // oxlint-disable-next-line react/set-state-in-effect -- records which hero images this effect has warmed in the browser image cache; the updater is a no-op once both are marked
     setHeroReady(s => (s.has(heroIdx) && s.has(next) ? s : new Set(s).add(heroIdx).add(next)));
   }, [heroIdx]);
 
@@ -209,8 +210,8 @@ function Home() {
               {EXPLORE.map(e => (
                 <Link
                   key={e.label}
-                  to={e.to as any}
-                  search={e.search as any}
+                  to={e.to}
+                  search={e.search}
                   className="inline-flex items-center gap-[11px] rounded-full border-2 border-ink bg-white px-[20px] py-[13px] font-sans text-[15px] font-extrabold uppercase tracking-[.4px] whitespace-nowrap text-ink! shadow-punch transition-[box-shadow,translate] duration-[120ms] hover:-translate-x-px hover:-translate-y-px hover:shadow-punch-brand active:translate-x-[1px] active:translate-y-[1px] active:shadow-none max-md:flex-none max-md:snap-start"
                 >
                   <span
@@ -256,7 +257,7 @@ function Home() {
               <Link
                 key={e.rank}
                 to={e.venueId ? '/venue' : '/rankings'}
-                search={(e.venueId ? { id: e.venueId } : { q: e.name }) as any}
+                search={e.venueId ? { id: e.venueId } : { q: e.name }}
                 className={rankCard}
               >
                 <span className={admit}>

@@ -31,6 +31,7 @@ function PublicProfilePage() {
 
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- request lifecycle: marks the in-flight fetch for the new :username, which is not knowable during render
     setState('loading');
     api()
       .profile.byUsername.query({ username })

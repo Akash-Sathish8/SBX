@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MyRank } from '../../lib/myRankings';
@@ -46,11 +46,12 @@ export function Diary({
   // Sport filter chips: shown with rankings in >1 league, they filter BOTH the
   // visible diary rows and the ballot export (a per-sport leaderboard, like
   // /rank's). Reset if the active sport's last game disappears.
-  const [sport, setSport] = useState<'all' | League>('all');
+  const [sportChoice, setSport] = useState<'all' | League>('all');
   const sportsPresent = useMemo(() => RANKABLE_LEAGUES.filter(l => rankings.some(r => r.league === l)), [rankings]);
-  useEffect(() => {
-    if (sport !== 'all' && !sportsPresent.includes(sport)) setSport('all');
-  }, [sportsPresent, sport]);
+  // Adjust-during-render, not a masking derive: the vanished pick is cleared so it
+  // cannot resurface if the fan later logs another game in that league.
+  if (sportChoice !== 'all' && !sportsPresent.includes(sportChoice)) setSport('all');
+  const sport = sportChoice;
   const shownRows = useMemo(() => (sport === 'all' ? rows : rows.filter(r => r.league === sport)), [rows, sport]);
 
   // Whole-ballot export (own profile only). The CARD ranks by score — it's a

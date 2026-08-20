@@ -52,6 +52,7 @@ function ProfilePage() {
 
   // This device's local rankings render immediately (works signed-out too).
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- loadMyRankings() reads localStorage; reading it during render would break SSR hydration (server returns []), so it must land after mount
     setRankings(loadMyRankings());
     setHydrated(true);
   }, []);
@@ -91,6 +92,7 @@ function ProfilePage() {
   useEffect(() => {
     if (!hydrated) return;
     if (!user) {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncing to the external session: when the session goes away this must drop the D1-owned copies and re-read localStorage, which cannot happen during render
       setFields(EMPTY);
       setReviews([]);
       setPlans([]);

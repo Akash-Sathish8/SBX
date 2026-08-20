@@ -22,7 +22,20 @@ import { hashPassword, verifyPassword } from '../server/password';
 // Just the tables Better Auth manages (keyed by its model names).
 const authSchema = { user, session, account, verification };
 
-const e = () => env as any;
+// The Worker bindings THIS module reads. wrangler generates the full Env into
+// apps/web/worker-configuration.d.ts, which is gitignored and only carries what
+// wrangler.jsonc declares — the secrets below are set with `wrangler secret put`
+// and are genuinely absent until they are, hence optional (googleConfigured()
+// exists for exactly that).
+interface AuthEnv {
+  DB: D1Database;
+  AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+}
+
+const e = () => env as unknown as AuthEnv;
 
 export function googleConfigured(): boolean {
   return Boolean(e().GOOGLE_CLIENT_ID && e().GOOGLE_CLIENT_SECRET);
@@ -112,7 +125,7 @@ function getAuth(): ReturnType<typeof createAuth> {
 // Docs-shaped `auth` export backed by the lazy singleton (see file header).
 export const auth = new Proxy({} as ReturnType<typeof createAuth>, {
   get(_t, prop) {
-    const a = getAuth() as any;
+    const a = getAuth();
     const v = a[prop as keyof typeof a];
     return typeof v === 'function' ? v.bind(a) : v;
   },

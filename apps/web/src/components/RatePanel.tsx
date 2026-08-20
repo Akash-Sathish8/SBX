@@ -81,6 +81,7 @@ export function RatePanel({
   // no number.
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- drops the previous game's benchmark before the fetch below repopulates it
     setFan(null);
     if (game.venue.id || game.venue.name) {
       const qs = [
@@ -116,7 +117,7 @@ export function RatePanel({
     return () => {
       alive = false;
     };
-  }, [game.id, game.venue.name]);
+  }, [game.id, game.venue.id, game.venue.name]);
 
   const exp = useMemo(() => {
     if (!exps.length) return null;

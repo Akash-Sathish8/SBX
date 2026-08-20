@@ -22,6 +22,10 @@ const pillCls = (on: boolean) =>
     on && 'bg-brand hover:bg-brand'
   );
 
+// Shared empty list: `?? []` inline would hand the memo below a new array
+// identity on every render while a league's venues are still loading.
+const NO_VENUES: Venue[] = [];
+
 export const visitedInLeague = (venues: Venue[], visited: Set<string>) =>
   venues.reduce((n, v) => n + (visited.has(v.id) ? 1 : 0), 0);
 
@@ -44,7 +48,7 @@ export function StadiumChecklist({
   alerts?: { value: boolean; onChange: (v: boolean) => void }; // signed-in only
   headerExtra?: ReactNode; // e.g. the share button
 }) {
-  const venues = byLeague?.[league] ?? [];
+  const venues = byLeague?.[league] ?? NO_VENUES;
   // Stable city A–Z — the visual state (color vs gray) carries "visited", so
   // cards never reshuffle under a tap.
   const sorted = useMemo(

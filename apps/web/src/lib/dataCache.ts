@@ -5,12 +5,12 @@
 // moment the user hovers/presses the card that links to it. Mirrors the
 // dedupe-by-key idiom already used by useMatchScores.
 
-const jsonCache = new Map<string, Promise<any>>();
+const jsonCache = new Map<string, Promise<unknown>>();
 
 // Memoised JSON fetch: one in-flight/resolved promise per URL, shared across
 // every route and every intent-warm caller. A failed fetch is evicted so a
 // later call can retry instead of caching the rejection forever.
-export function getJSON<T = any>(url: string): Promise<T> {
+export function getJSON<T = unknown>(url: string): Promise<T> {
   let p = jsonCache.get(url);
   if (!p) {
     p = fetch(url)
@@ -31,7 +31,7 @@ export function getJSON<T = any>(url: string): Promise<T> {
 // the cached entry so later getJSON callers see the newer data too. Use for
 // LIVE data (e.g. /api/games) that must not be pinned to the first snapshot —
 // e.g. the home page's periodic refresh. (Leave /api/venues on getJSON.)
-export function getJSONFresh<T = any>(url: string): Promise<T> {
+export function getJSONFresh<T = unknown>(url: string): Promise<T> {
   const p = fetch(url).then(r => {
     if (!r.ok) throw new Error(`fetch ${url} -> ${r.status}`);
     return r.json();

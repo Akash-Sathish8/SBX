@@ -1,6 +1,7 @@
 // Shareable matchday-plan card — light editorial. Rendered at full pixel size
 // (1080 wide) for export; the builder scales it down for preview.
 import { forwardRef, useRef } from 'react';
+import type { ComponentProps } from 'react';
 import { useShareCardFit } from '../lib/useShareCardFit';
 
 type Spot = { name: string; note?: string; where?: string };
@@ -53,7 +54,7 @@ export const ShareCard = forwardRef<HTMLDivElement, { plan: Plan; format: 'story
   { plan, format },
   ref
 ) {
-  const steps: any[] = [];
+  const steps: ComponentProps<typeof Step>[] = [];
   if (plan.gettingThere)
     steps.push({
       label: 'Getting there',
@@ -84,7 +85,7 @@ export const ShareCard = forwardRef<HTMLDivElement, { plan: Plan; format: 'story
   const setRefs = (node: HTMLDivElement | null) => {
     localRef.current = node;
     if (typeof ref === 'function') ref(node);
-    else if (ref) (ref as any).current = node;
+    else if (ref) ref.current = node;
   };
   const sig = `${format}|${steps.map(s => s.label + s.name + (s.note || '') + (s.where || '')).join('¦')}`;
   useShareCardFit(localRef, sig, { fit: format === 'story', stepsCount: steps.length });

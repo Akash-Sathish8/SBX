@@ -55,7 +55,7 @@ export async function renderShareCardBlob(
 ): Promise<Blob> {
   // 1. ensure the live node is laid out with the real fonts before capture
   try {
-    await (document as any).fonts?.ready;
+    await document.fonts?.ready;
   } catch {
     /* ignore */
   }

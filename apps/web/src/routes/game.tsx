@@ -57,10 +57,11 @@ function GamePage() {
   useEffect(() => {
     if (!id) return;
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- resets to the loading state for the fetch this effect kicks off; the request is the external system being synchronized
     setState({ status: 'loading' });
     cachedQuery(`game:${id}`, () => api().games.byId.query({ id, league }))
-      .then((r: any) => {
-        const g = r.find((x: Game) => x.id === id);
+      .then(g => {
+        // games.byId resolves ONE game (or null) — not a list.
         if (!g) throw new Error('not found');
         if (alive) {
           setState({ status: 'ok', g });
@@ -154,7 +155,7 @@ function GameContent({ g }: { g: Game }) {
   useEffect(() => {
     let alive = true;
     cachedQuery('venues', () => api().venues.list.query())
-      .then((r: any) => {
+      .then(r => {
         if (!alive) return;
         const venues: Venue[] = r;
         const vn = (g.venue.name || '').toLowerCase();
@@ -176,7 +177,7 @@ function GameContent({ g }: { g: Game }) {
     return () => {
       alive = false;
     };
-  }, [g.venue.name, g.home.displayName]);
+  }, [g.venue.name, g.venue.city, g.home.displayName]);
 
   // Hero background: fan field photo → the venue's DB photo → color halves
   // only. The venue resolves async, so the halves paint immediately and the

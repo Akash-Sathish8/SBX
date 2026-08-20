@@ -51,6 +51,7 @@ function ConferencesPage() {
 
   useEffect(() => {
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- clearing stale results is part of syncing this fetch with the new league
     setData(null);
     setErr(null);
     cachedQuery(`conferences:${league}`, () => api().teams.conferences.query({ league }))

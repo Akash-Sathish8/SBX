@@ -12,8 +12,7 @@ export async function resolveVenueByName(name?: string | null): Promise<Venue | 
   const q = (name ?? '').trim().toLowerCase();
   if (!q) return null;
   try {
-    const res: any = await cachedQuery('venues', () => api().venues.list.query());
-    const list: Venue[] = Array.isArray(res?.data) ? res.data : [];
+    const list = await cachedQuery('venues', () => api().venues.list.query());
     return list.find(v => v.name.toLowerCase() === q) ?? null;
   } catch {
     return null;

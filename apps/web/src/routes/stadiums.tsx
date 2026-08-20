@@ -68,8 +68,8 @@ function StadiumsPage() {
   useEffect(() => {
     let alive = true;
     cachedQuery(`next-games:${league}`, () => api().games.nextHome.query({ league }))
-      .then((r: any) => {
-        if (alive) setNextByLeague(p => ({ ...p, [league]: r?.ok && r.data ? r.data : {} }));
+      .then(r => {
+        if (alive) setNextByLeague(p => ({ ...p, [league]: r }));
       })
       .catch(() => {
         if (alive) setNextByLeague(p => ({ ...p, [league]: {} }));

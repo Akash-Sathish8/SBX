@@ -76,6 +76,7 @@ function FeedPage() {
   useEffect(() => {
     let alive = true;
     if (!user) {
+      // oxlint-disable-next-line react/set-state-in-effect -- request lifecycle for the auth-gated fetch: settles/clears the feed when signed out, marks it in-flight when signed in; neither is derivable during render
       setLoading(false);
       setItems([]);
       return;

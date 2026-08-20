@@ -26,7 +26,7 @@ const SUGGESTIONS: Record<Scope, string[]> = {
 function useRouteTarget(): { scope: Scope; targetId?: string; sub: string } {
   const loc = useLocation();
   const path = loc.pathname;
-  const search = (loc.search || {}) as Record<string, any>;
+  const search = loc.search || {};
   if (path === '/venue' && search.id != null && String(search.id)) {
     return { scope: 'venue', targetId: String(search.id), sub: 'About this venue · only Snapback data' };
   }
@@ -52,6 +52,7 @@ export function AssistantChat() {
   // New page context → fresh conversation (the grounding changed).
   const ctxKey = `${scope}:${targetId || ''}`;
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- drops the conversation when app-wide navigation changes the assistant's grounding target; the route is the external input here and the turns (server replies) can't be derived during render
     setTurns([]);
     setErr(null);
     setDraft('');

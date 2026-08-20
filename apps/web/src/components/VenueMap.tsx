@@ -5,6 +5,7 @@ import { cityKey, downtownFor, fmtMiles, haversineMiles, loadCityCoords, type La
 import { nearestAirport, type Airport } from '../lib/airports';
 import { probeBasemap } from '../lib/basemap';
 import { googleDirections, appleDirections, isIosDevice } from '../lib/maps';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { getJSON } from '../lib/dataCache';
 
@@ -74,7 +75,7 @@ function MapCanvas({
     if (!container) return;
     const { anchor, airport, downtown, campus } = spots;
     let alive = true;
-    let map: any;
+    let map: MapLibreMap | undefined;
     let watchdog: ReturnType<typeof setTimeout> | undefined;
     (async () => {
       try {
@@ -85,7 +86,7 @@ function MapCanvas({
         ]);
         if (!alive) return;
         const maplibregl = ml.default;
-        const g = globalThis as any;
+        const g = globalThis as typeof globalThis & { __sbxPmtilesProtocol?: boolean };
         if (!g.__sbxPmtilesProtocol) {
           maplibregl.addProtocol('pmtiles', new pm.Protocol().tile);
           g.__sbxPmtilesProtocol = true;
@@ -122,6 +123,9 @@ function MapCanvas({
           }
           return;
         } // strict-mode double-mount race
+        // `map` is a reassignable `let` (teardown nulls it), so TS widens it back
+        // to `| undefined` inside nested closures — alias it once, post-construction.
+        const m = map;
 
         const chip = (cls: string, text: string) => {
           const el = document.createElement('div');
@@ -138,13 +142,13 @@ function MapCanvas({
           .setLngLat([anchor.lng, anchor.lat])
           .addTo(map);
         const bounds = new maplibregl.LngLatBounds([anchor.lng, anchor.lat], [anchor.lng, anchor.lat]);
-        const landmarks: { marker: any; el: HTMLElement; base: [number, number] }[] = [];
+        const landmarks: { marker: Marker; el: HTMLElement; base: [number, number] }[] = [];
         const addLandmark = (text: string, at: LatLng) => {
           const el = chip(landmarkChipCls, text);
           const base: [number, number] = [0, 4];
           const marker = new maplibregl.Marker({ element: el, anchor: 'top', offset: base })
             .setLngLat([at.lng, at.lat])
-            .addTo(map);
+            .addTo(m);
           landmarks.push({ marker, el, base });
           bounds.extend([at.lng, at.lat]);
         };

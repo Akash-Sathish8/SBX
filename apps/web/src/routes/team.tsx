@@ -73,6 +73,7 @@ function TeamPage() {
   useEffect(() => {
     if (!league || !id) return;
     let alive = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- resets to the loading state for the fetch this effect kicks off; the request is the external system being synchronized
     setTeam(undefined);
     setVenue(undefined);
     setGames(null);
