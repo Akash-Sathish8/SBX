@@ -112,7 +112,11 @@ sanctions in bundledNativeModules) — keep them aligned, or expo-doctor's
 duplicate-native-module check fails. The root `overrides` pins
 `lightningcss@1.30.1`; without it NativeWind v5 dies on `src/global.css` with
 "failed to deserialize; expected an object-like struct named Specifier".
-Verify after any dependency change with `npx expo-doctor` (expect 21/21).
+Verify after any dependency change with `npx expo-doctor`. As of 2026-08-20 it
+reports 20/21 — the dependency-validation check fails on 9 SDK-57 packages
+that have drifted a patch behind (expo 57.0.14 vs 57.0.15, expo-router,
+expo-constants, the image/location/sharing set). Pre-existing drift, not a
+broken project; `npx expo install --check` fixes it when someone wants to.
 
 - Simulator: `npx expo run:ios` (Metro must stay running for dev builds)
 - Akash's iPhone: `npx expo run:ios --device`, Xcode Signing → Personal Team
@@ -120,6 +124,39 @@ Verify after any dependency change with `npx expo-doctor` (expect 21/21).
 - Typecheck: `npx tsc --noEmit`
 - Dev against local backend: `EXPO_PUBLIC_API_URL=http://<lan-ip>:3000` in
   `.env.local`
+
+## EAS
+Linked to **@snapback-sports/snapback-experiences** (project id
+`1336f2b6-fb4c-418c-802e-3ebffa069eac`, created 2026-08-20). The binding is
+`owner` + `slug` in app.json; `extra.eas.projectId` is written by `eas init` —
+never hand-edit it. Whoever runs a build needs a role on the snapback-sports
+Expo org (alexlane@snapbacksports.com is Admin); `npx eas-cli@latest whoami`
+lists your accounts.
+
+`eas.json` profiles:
+- `development` — dev client, internal distribution (matches the device flow above)
+- `simulator` — extends development, builds an iOS simulator binary
+- `preview` — internal-distribution release build
+- `production` — store build, `autoIncrement` on
+
+`cli.appVersionSource: "remote"` means **EAS owns the build number** — bump the
+user-facing `version` in app.json and let EAS increment; never hand-edit build
+numbers (`eas build:version:get` to read them).
+
+Monorepo: run eas commands from `apps/mobile`. eas-cli archives from the
+workspace root it finds via the root `bun.lock`, which is what lets
+`packages/api` + `packages/db` resolve on the builder and carries the root
+`bunfig.toml` linker pin along. The first cloud build is the thing to watch —
+nothing here has been built on EAS yet.
+
+Deliberately NOT changed by the EAS setup: `name` is still "SBX" and the bundle
+id / Android package are still `com.snapbacksports.sbx`, so this remains the
+same store app under a new EAS project name. Changing the bundle id would make
+it a different app on the App Store.
+
+`submit.production` is an empty stub — the first `eas submit -p ios` prompts for
+the Apple ID and App Store Connect app, and needs a paid Apple Developer
+account on the Snapback team.
 
 ## Gates
 - In-app sign-in needs the web repo's auth.ts expo() plugin DEPLOYED (403

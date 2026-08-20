@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "SBX",
-    "slug": "sbx",
+    "slug": "snapback-experiences",
+    "owner": "snapback-sports",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,7 +10,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.snapbacksports.sbx",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.snapbacksports.sbx",
@@ -35,6 +39,12 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1336f2b6-fb4c-418c-802e-3ebffa069eac"
+      }
     }
   }
 }
