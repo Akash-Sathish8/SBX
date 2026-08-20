@@ -36,10 +36,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ROOT = path.resolve(HERE, '..')
-const SOURCE = path.join(ROOT, 'data', 'venue-amenities.source.json')
-const SEED_OUT = path.join(ROOT, 'db', 'seed.venue-amenities.generated.sql')
-const REVIEW_OUT = path.join(ROOT, 'data', 'venue-amenities.review.json')
+const REPO = path.resolve(HERE, '..')
+// See note above: ROOT is apps/web, REPO is the workspace root.
+const ROOT = path.join(REPO, 'apps', 'web')
+const SOURCE = path.join(REPO, 'packages', 'db', 'data', 'venue-amenities.source.json')
+const SEED_OUT = path.join(ROOT, '..', '..', 'packages', 'db', 'seeds', 'seed.venue-amenities.generated.sql')
+const REVIEW_OUT = path.join(REPO, 'packages', 'db', 'data', 'venue-amenities.review.json')
 
 const TYPES = new Set(['restroom', 'charging', 'food', 'drink', 'gate', 'guest-services', 'atm', 'first-aid', 'water', 'merch', 'other'])
 // Diagram gate mirrored in src/components/StadiumAmenities.tsx: a venue draws

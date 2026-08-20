@@ -1,11 +1,13 @@
-// Build public/data/experiences.json from experiences.csv:
+// Build packages/api/src/data/experiences.json from the CSV beside it.
+// The API serves this dataset via the `experiences.list` procedure — it is no
+// longer a static file under apps/web/public.
 //   - drop every non-US experience (per product decision)
 //   - re-rank the remainder #1..N by final score (desc)
 //   - emit the distinct sport list for the filter
 // Re-run after editing the CSV:  node scripts/build-experiences.mjs
 import fs from 'node:fs'
 
-const csv = fs.readFileSync(new URL('../public/data/experiences.csv', import.meta.url), 'utf8').trim()
+const csv = fs.readFileSync(new URL('../packages/api/src/data/experiences.csv', import.meta.url), 'utf8').trim()
 const rows = csv.split('\n').slice(1)
 
 function parseCsvLine(line) {
@@ -140,7 +142,7 @@ const experiences = us.map((e, i) => ({ rank: i + 1, ...e, image: IMAGES[e.name]
 const sports = ['All Sports', ...Array.from(new Set(experiences.map((e) => e.sport))).sort()]
 
 fs.writeFileSync(
-  new URL('../public/data/experiences.json', import.meta.url),
+  new URL('../packages/api/src/data/experiences.json', import.meta.url),
   JSON.stringify({ count: experiences.length, sports, experiences }),
 )
 console.log(`wrote ${experiences.length} US experiences (${all.length - experiences.length} non-US dropped); ${sports.length - 1} sports`)

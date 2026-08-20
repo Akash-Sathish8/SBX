@@ -26,9 +26,11 @@ import { fileURLToPath } from 'node:url'
 import Anthropic from '@anthropic-ai/sdk'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ROOT = path.resolve(HERE, '..')
-const SEED_OUT = path.join(ROOT, 'db', 'seed.section-synopses.generated.sql')
-const REVIEW_OUT = path.join(ROOT, 'data', 'section-synopses.review.json')
+const REPO = path.resolve(HERE, '..')
+// See note above: ROOT is apps/web, REPO is the workspace root.
+const ROOT = path.join(REPO, 'apps', 'web')
+const SEED_OUT = path.join(ROOT, '..', '..', 'packages', 'db', 'seeds', 'seed.section-synopses.generated.sql')
+const REVIEW_OUT = path.join(REPO, 'packages', 'db', 'data', 'section-synopses.review.json')
 
 const MODEL = 'claude-opus-4-8' // synthesis is quality-sensitive + low-volume
 const SECTIONS = ['getting-there', 'tips', 'best-seats', 'food']
