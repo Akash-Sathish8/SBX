@@ -18,7 +18,10 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// Scripts live at <repo>/scripts but still read this app's data/, public/,
+// .wrangler/ and .cache/ — ROOT stays pointed at apps/web on purpose.
+const ROOT = path.join(REPO, 'apps', 'web')
 const OUT = path.join(ROOT, 'public', 'data', 'venue-coords.json')
 const CITY_COORDS = path.join(ROOT, 'public', 'data', 'city-coords.json')
 const DB_DIR = path.join(ROOT, '.wrangler', 'state', 'v3', 'd1', 'miniflare-D1DatabaseObject')

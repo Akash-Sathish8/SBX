@@ -1,0 +1,267 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { Trash2, Pencil, Share2 } from 'lucide-react-native';
+import { AppHeader } from '@/components/AppHeader';
+import { Button } from '@/components/ui/Button';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { BallotShareCard, rankingToCardRow } from '@/components/share/BallotShareCard';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { Display } from '@/components/ui/Type';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { RatePanel } from '@/components/rank/RatePanel';
+import { TeamPicker } from '@/components/rank/TeamPicker';
+import { GamePicker } from '@/components/rank/GamePicker';
+import { useGame, useVenues, deleteRanking } from '@/api/queries';
+import { useSession } from '@/auth/useSession';
+import { removeMyRanking, saveMyRanking, useMyRankings } from '@/lib/myRankings';
+import { avgPillars, type PillarKey } from '@/lib/pillars';
+import { colors, font } from '@/theme/tokens';
+import { score1 } from '@/lib/format';
+import type { Game, League, TeamInfo, UserRanking } from '@/api/types';
+
+// The web /rank add-flow, funnel and all: pick a league → pick the team you
+// went to see → pick the game from its played history → rate it on the four
+// pillars. Deep links ("Log this game" on a game screen) and re-rating an
+// existing row skip the funnel and land straight on the rate step.
+
+type RateTarget = { game: Game; initial?: Record<PillarKey, number>; editing?: UserRanking };
+
+const pick4 = (r: UserRanking): Record<PillarKey, number> => ({
+  fans: r.fans,
+  food: r.food,
+  unique: r.unique,
+  stadium: r.stadium,
+});
+
+export default function Rank() {
+  const params = useLocalSearchParams<{ gameId?: string; league?: League }>();
+  const { signedIn, user } = useSession();
+  const [league, setLeague] = useState<League>('mlb');
+  const [team, setTeam] = useState<TeamInfo | null>(null);
+  const [rate, setRate] = useState<RateTarget | null>(null);
+  const [sharing, setSharing] = useState(false);
+  // Deep-link / re-rate loader: the game to fetch before entering the rate step.
+  const [pending, setPending] = useState<{ id: string; league: League; editing?: UserRanking } | null>(null);
+  const [loadErr, setLoadErr] = useState(false);
+
+  const myRankings = useMyRankings();
+  const venues = useVenues();
+  const scrollRef = useRef<ScrollView>(null);
+
+  // The tab screen stays mounted, so its scroll offset survives navigation —
+  // arriving via "Log this game" (or tapping edit at the bottom of the list)
+  // would otherwise open the rate panel at the top while the view sits at the
+  // bottom. Pin back to the top whenever the funnel advances.
+  useEffect(() => {
+    if (pending || rate || team) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [pending, rate, team]);
+
+  // Deep link from a game detail screen's "Log this game" CTA — or a profile
+  // diary row, in which case the game is already ranked and this is an edit
+  // (mirrors the web's /rank?edit= prefill).
+  useEffect(() => {
+    if (params.gameId && params.league) {
+      // oxlint-disable-next-line react/set-state-in-effect -- one-shot router signal: the funnel state must outlive the params, which this effect clears with router.setParams
+      setTeam(null);
+      setRate(null);
+      setLoadErr(false);
+      const editing = (myRankings.data ?? []).find(r => r.gameId === params.gameId);
+      setPending({ id: params.gameId, league: params.league, editing });
+      router.setParams({ gameId: undefined, league: undefined });
+    }
+  }, [params.gameId, params.league, myRankings.data]);
+
+  const pendingGame = useGame(pending?.id, pending?.league);
+  useEffect(() => {
+    if (!pending) return;
+    if (pendingGame.data) {
+      // oxlint-disable-next-line react/set-state-in-effect -- bridges the async useGame result into the funnel; `rate` is also set by GamePicker/handleSave so it can't be derived
+      setRate({
+        game: pendingGame.data,
+        initial: pending.editing ? pick4(pending.editing) : undefined,
+        editing: pending.editing,
+      });
+      setPending(null);
+    } else if (pendingGame.isError || pendingGame.data === null) {
+      setLoadErr(true);
+      setPending(null);
+    }
+  }, [pending, pendingGame.data, pendingGame.isError]);
+
+  const existing = new Set((myRankings.data ?? []).map(r => r.gameId));
+
+  async function handleSave(game: Game, scores: Record<PillarKey, number>) {
+    // Same MyRank construction the web's /rank page does — venueId is what
+    // fan scores aggregate by.
+    const rank: UserRanking = {
+      gameId: game.id,
+      league: game.league,
+      away: game.away.location || game.away.displayName,
+      home: game.home.location || game.home.displayName,
+      awayLogo: game.away.logo,
+      homeLogo: game.home.logo,
+      date: game.date.slice(0, 10),
+      venue: game.venue.name || '',
+      venueId: game.venue.id,
+      city: game.venue.city,
+      ...scores,
+      score: avgPillars(scores),
+      ts: Date.now(),
+    };
+    await saveMyRanking(rank, { sync: signedIn });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setRate(null);
+    setTeam(null);
+    // The web's post-rate handoff: land on the venue you just rated. The games
+    // API doesn't always carry a venue id, so fall back to a name match.
+    const vid = rank.venueId ?? venues.data?.find(v => v.name.toLowerCase() === rank.venue.trim().toLowerCase())?.id;
+    if (vid) router.push({ pathname: '/venue/[id]', params: { id: vid } });
+  }
+
+  function startEdit(r: UserRanking) {
+    // Fetch the real Game (not the ranking snapshot) so the rate panel's
+    // benchmarks resolve, same as the web's edit deep link.
+    setTeam(null);
+    setRate(null);
+    setLoadErr(false);
+    setPending({ id: r.gameId, league: r.league, editing: r });
+  }
+
+  async function remove(r: UserRanking) {
+    await removeMyRanking(r.gameId);
+    if (signedIn) deleteRanking(r.gameId).catch(() => {});
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <AppHeader />
+      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
+        <SectionHeader
+          eyebrow="Your ballot"
+          title={rate ? 'Rate your experience' : team ? 'Which game?' : 'Log a game'}
+        />
+
+        <View style={{ paddingHorizontal: 16, gap: 14 }}>
+          {loadErr ? (
+            <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.danger }}>
+              Couldn't load that game. Try again.
+            </Text>
+          ) : null}
+          {pending ? (
+            <ActivityIndicator style={{ paddingVertical: 24 }} color={colors.muted} />
+          ) : rate ? (
+            <>
+              <RatePanel
+                game={rate.game}
+                initial={rate.initial}
+                backLabel={rate.editing ? '← Back to my rankings' : '← Pick another game'}
+                saveLabel={rate.editing ? 'Update ranking' : 'Add to my rankings'}
+                onBack={() => setRate(null)}
+                onSave={s => handleSave(rate.game, s)}
+              />
+              {!signedIn && (
+                <Pressable onPress={() => router.push('/sign-in')}>
+                  <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold, textAlign: 'center' }}>
+                    Saved on this phone — sign in to sync it to your profile
+                  </Text>
+                </Pressable>
+              )}
+            </>
+          ) : team ? (
+            <GamePicker
+              league={league}
+              team={team}
+              existing={existing}
+              onBack={() => setTeam(null)}
+              onPick={g => {
+                setLoadErr(false);
+                setRate({ game: g });
+              }}
+            />
+          ) : (
+            <TeamPicker
+              league={league}
+              onLeague={l => {
+                setLeague(l);
+                setTeam(null);
+              }}
+              onPick={t => {
+                setLoadErr(false);
+                setTeam(t);
+              }}
+            />
+          )}
+        </View>
+
+        <SectionHeader eyebrow={`${myRankings.data?.length ?? 0} logged`} title="My rankings" />
+        {myRankings.data?.length ? (
+          <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+            <Button
+              title="Share my rankings"
+              variant="punch"
+              size="sm"
+              icon={<Share2 size={14} color={colors.ink} />}
+              onPress={() => setSharing(true)}
+            />
+          </View>
+        ) : null}
+        {myRankings.data?.length ? (
+          myRankings.data.map((r, i) => (
+            <View
+              key={r.gameId}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                marginHorizontal: 16,
+                marginBottom: 8,
+                backgroundColor: colors.cream,
+                borderWidth: 1,
+                borderColor: colors.line,
+                borderRadius: 9,
+                padding: 10,
+              }}
+            >
+              <Display size={16} color={colors.mutedDark}>
+                {String(i + 1).padStart(2, '0')}
+              </Display>
+              <TeamLogo uri={r.awayLogo} abbr={r.away} size={24} />
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>
+                  {r.away} @ {r.home}
+                </Text>
+                <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 11, color: colors.muted }}>
+                  {r.venue}
+                  {r.date ? ` · ${r.date}` : ''}
+                </Text>
+              </View>
+              <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.gold }}>{score1(r.score)}</Text>
+              <Pressable onPress={() => startEdit(r)} hitSlop={6}>
+                <Pencil size={16} color={colors.muted} />
+              </Pressable>
+              <Pressable onPress={() => remove(r)} hitSlop={6}>
+                <Trash2 size={16} color={colors.danger} />
+              </Pressable>
+            </View>
+          ))
+        ) : (
+          <EmptyState title="Nothing logged yet" caption="Every game you rate lands here, ranked by your scores." />
+        )}
+      </ScrollView>
+
+      {sharing ? (
+        <ShareCardSheet onClose={() => setSharing(false)}>
+          <BallotShareCard
+            rows={(myRankings.data ?? []).map(rankingToCardRow)}
+            total={myRankings.data?.length ?? 0}
+            handle={(user as { username?: string } | null)?.username ?? null}
+          />
+        </ShareCardSheet>
+      ) : null}
+    </View>
+  );
+}

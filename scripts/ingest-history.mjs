@@ -23,6 +23,11 @@
 //
 // Run: node scripts/ingest-history.mjs --apply
 
+import nodePath from 'node:path'
+import { fileURLToPath } from 'node:url'
+// Resolved from THIS file, not the caller's cwd, so the script works from anywhere.
+const SEEDS = nodePath.join(nodePath.dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'db', 'seeds')
+
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
@@ -283,7 +288,7 @@ function emitLeague(lg, games) {
   }
   const files = []
   for (const [season, list] of [...bySeason.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])))) {
-    const path = `db/seed.history-${lg.key}-${season}.generated.sql`
+    const path = `${SEEDS}/seed.history-${lg.key}-${season}.generated.sql`
     const out = ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;', ...list.map(gameInsert), 'COMMIT;']
     writeFileSync(path, out.join('\n') + '\n')
     files.push({ path, league: lg.key, season, count: list.length })
@@ -301,7 +306,7 @@ function dbCounts() {
 
 // ---------------------------------------------------------------------------
 async function main() {
-  mkdirSync('db', { recursive: true })
+  mkdirSync(SEEDS, { recursive: true })
   const byLeague = new Map() // league key -> Map(id -> game)
   const failures = []
 
