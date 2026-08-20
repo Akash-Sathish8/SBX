@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
-import { colors, font } from '@/theme/tokens';
 import { NotchButton } from '@/components/ui/NotchButton';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { useExperiences, useVenues, useVenueStats } from '@/api/queries';
@@ -9,6 +8,7 @@ import { matchExperienceForTeam, matchExperienceForVenue } from '@/lib/experienc
 import { PILLARS, avgPillars, type PillarKey } from '@/lib/pillars';
 import { LEAGUE_LABEL, type Game } from '@/api/types';
 import { PillarRow } from './PillarRow';
+import { STEP_TEXT } from './webParity';
 
 // The gameday rating panel — score a specific game on the four pillars, with
 // live benchmarks (what fans here averaged, what Snapback's experts gave the
@@ -66,56 +66,28 @@ export function RatePanel({
   const fanStats = fan.data && fan.data.count > 0 ? fan.data : null;
 
   return (
-    <View style={{ gap: 16 }}>
-      <Pressable onPress={onBack} hitSlop={6} style={{ alignSelf: 'flex-start' }}>
-        <Text
-          style={{
-            fontFamily: font.sansBold,
-            fontSize: 13,
-            letterSpacing: 0.4,
-            textTransform: 'uppercase',
-            color: colors.muted,
-          }}
-        >
-          {backLabel}
-        </Text>
+    <View className="gap-4">
+      <Pressable onPress={onBack} hitSlop={6} className="self-start">
+        <Text className={STEP_TEXT}>{backLabel}</Text>
       </Pressable>
 
       {/* Game summary — web: rounded-lg border-[2.5px] border-ink-soft bg-[#f4f4f4] px-4 py-[13px] */}
-      <View
-        style={{
-          borderRadius: 8,
-          borderWidth: 2.5,
-          borderColor: colors.inkSoft,
-          backgroundColor: '#f4f4f4',
-          paddingHorizontal: 16,
-          paddingVertical: 13,
-        }}
-      >
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <View className="rounded-lg border-[2.5px] border-ink-soft bg-[#f4f4f4] px-4 py-[13px]">
+        <View className="flex-row flex-wrap items-center gap-2">
           <TeamLogo uri={game.away.logo} abbr={game.away.abbr} size={26} />
-          <Text style={{ fontFamily: font.sansX, fontSize: 18, color: colors.inkSoft }}>{teamShort(game, 'away')}</Text>
-          <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.muted }}>@</Text>
+          <Text className="font-body-x text-[18px] text-ink-soft">{teamShort(game, 'away')}</Text>
+          <Text className="font-body-bold text-[13px] text-muted">@</Text>
           <TeamLogo uri={game.home.logo} abbr={game.home.abbr} size={26} />
-          <Text style={{ fontFamily: font.sansX, fontSize: 18, color: colors.inkSoft }}>{teamShort(game, 'home')}</Text>
+          <Text className="font-body-x text-[18px] text-ink-soft">{teamShort(game, 'home')}</Text>
         </View>
-        <Text
-          style={{
-            marginTop: 6,
-            fontFamily: font.sansSemi,
-            fontSize: 12.5,
-            letterSpacing: 0.3,
-            textTransform: 'uppercase',
-            color: colors.muted,
-          }}
-        >
+        <Text className="mt-1.5 font-body-semi text-[12.5px] uppercase tracking-[.3px] text-muted">
           {LEAGUE_LABEL[game.league]}
           {game.venue.name ? ` · ${game.venue.name}` : ''}
           {game.venue.city ? ` · ${game.venue.city}` : ''} · {fmtDate(game.date)}
         </Text>
       </View>
 
-      <View style={{ gap: 20 }}>
+      <View className="gap-5">
         {PILLARS.map(p => (
           <PillarRow
             key={p.key}
@@ -131,29 +103,17 @@ export function RatePanel({
 
       {/* Footer — web: border-t-2 dashed #ddd pt-5; 44px display score + notched brand CTA.
           RN can't dash a single-side border, so the rule is an SVG line. */}
-      <View style={{ gap: 14 }}>
+      <View className="gap-3.5">
         <Svg height={2} width="100%">
           <Line x1="0" y1="1" x2="100%" y2="1" stroke="#ddd" strokeWidth={2} strokeDasharray="6 4" />
         </Svg>
-        <View
-          style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10, paddingTop: 6 }}
-        >
+        <View className="flex-row items-baseline justify-center gap-2.5 pt-1.5">
           {/* No lineHeight pin: Anton's glyphs overshoot the em box and iOS
               clips them when the line box is forced to fontSize. */}
-          <Text style={{ fontFamily: font.display, fontSize: 44, color: '#111' }}>{total.toFixed(1)}</Text>
-          <Text
-            style={{
-              fontFamily: font.sansBold,
-              fontSize: 12,
-              letterSpacing: 0.5,
-              textTransform: 'uppercase',
-              color: colors.muted,
-            }}
-          >
-            your score
-          </Text>
+          <Text className="font-display text-[44px] text-[#111]">{total.toFixed(1)}</Text>
+          <Text className="font-body-bold text-[12px] uppercase tracking-[.5px] text-muted">your score</Text>
         </View>
-        <NotchButton title={saveLabel} onPress={() => onSave(s)} style={{ alignSelf: 'stretch' }} />
+        <NotchButton title={saveLabel} onPress={() => onSave(s)} className="self-stretch" />
       </View>
     </View>
   );

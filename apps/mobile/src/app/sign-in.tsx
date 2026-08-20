@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { authClient } from '@/auth/authClient';
 import { syncMyRankingsAfterSignIn } from '@/lib/myRankings';
@@ -11,23 +10,14 @@ import { apiData } from '@/api/client';
 import { absUrl } from '@/api/config';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Type';
-import { colors, font } from '@/theme/tokens';
+import { Image } from '@/theme/styled';
+import { colors } from '@/theme/tokens';
 import type { UserRanking } from '@/api/types';
 
-const inputStyle = {
-  backgroundColor: colors.cream,
-  borderWidth: 2,
-  borderColor: colors.line,
-  borderRadius: 9,
-  paddingVertical: 12,
-  paddingHorizontal: 14,
-  fontFamily: font.sans,
-  fontSize: 15,
-  color: colors.ink,
-} as const;
+const INPUT = 'rounded-[9px] border-2 border-line bg-cream px-3.5 py-3 font-body text-[15px] text-ink';
 
 function Field(props: React.ComponentProps<typeof TextInput>) {
-  return <TextInput placeholderTextColor={colors.mutedDark} style={inputStyle} {...props} />;
+  return <TextInput placeholderTextColor={colors.mutedDark} className={INPUT} {...props} />;
 }
 
 export default function SignIn() {
@@ -76,22 +66,13 @@ export default function SignIn() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.inkSoft }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 40, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <View style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <Image
-            source={{ uri: absUrl('/img/logo.png') }}
-            style={{ width: 64, height: 64, borderRadius: 12 }}
-            cachePolicy="disk"
-          />
-          <Display size={26} color="#fff">
-            {mode === 'in' ? 'Welcome back' : 'Join Snapback'}
-          </Display>
+    <KeyboardAvoidingView className="flex-1 bg-ink-soft" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerClassName="gap-3.5 p-6 pt-10" keyboardShouldPersistTaps="handled">
+        <View className="mb-2 items-center gap-2.5">
+          <Image source={{ uri: absUrl('/img/logo.png') }} className="h-16 w-16 rounded-xl" cachePolicy="disk" />
+          <Display className="text-[26px] text-white">{mode === 'in' ? 'Welcome back' : 'Join Snapback'}</Display>
           {mode === 'up' ? (
-            <Text style={{ fontFamily: font.sans, fontSize: 14, color: '#cfcfc6', textAlign: 'center' }}>
+            <Text className="text-center font-body text-[14px] text-[#cfcfc6]">
               Create a free account to save your gameday rankings.
             </Text>
           ) : null}
@@ -126,7 +107,7 @@ export default function SignIn() {
         )}
         <Field placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
 
-        {error ? <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.danger }}>{error}</Text> : null}
+        {error ? <Text className="font-body-semi text-[13px] text-danger">{error}</Text> : null}
 
         <Button
           title={mode === 'in' ? 'Sign in' : 'Create account'}
@@ -136,14 +117,14 @@ export default function SignIn() {
           onPress={submit}
         />
 
-        <Pressable onPress={() => setMode(mode === 'in' ? 'up' : 'in')} style={{ alignItems: 'center', padding: 8 }}>
-          <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.brand }}>
+        <Pressable onPress={() => setMode(mode === 'in' ? 'up' : 'in')} className="items-center p-2">
+          <Text className="font-body-semi text-[13px] text-brand">
             {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
           </Text>
         </Pressable>
 
-        <Pressable onPress={() => router.back()} style={{ alignItems: 'center', padding: 4 }}>
-          <Text style={{ fontFamily: font.sans, fontSize: 13, color: '#9a9a90' }}>Not now</Text>
+        <Pressable onPress={() => router.back()} className="items-center p-1">
+          <Text className="font-body text-[13px] text-[#9a9a90]">Not now</Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

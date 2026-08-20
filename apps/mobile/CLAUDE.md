@@ -31,18 +31,47 @@ deliberately NOT a checklist surface. The personal punch-checklist lives at
 bars).
 
 ## Conventions
-- **Tokens:** `src/theme/tokens.ts` is the TS source (mirrored in the `@theme`
-  block of `src/global.css`; both transcribe the web's `src/styles.css` @theme
-  — keep all three in sync). There is no tailwind.config.js: Tailwind v4 is
-  CSS-first. The one deliberate divergence from web is fonts — RN needs the
-  exact loaded face name per weight, so there is a family token per Barlow
-  weight (`--font-sans-bold: 'Barlow_700Bold'`) instead of web's single stack. Punch shadows come from `src/theme/shadows.ts`
-  (New-Arch `boxShadow`, hard offset — never soften to blur).
+- **Styling is Tailwind, via NativeWind.** Every component styles with
+  `className`; 52 of the 53 .tsx files do (the exception is `app/_layout.tsx`,
+  which is pure navigation config). Compose with `cn()` from `src/lib/cn.ts`
+  (clsx + tailwind-merge) whenever a caller's classes must beat a component's
+  defaults — NativeWind resolves conflicts by CSS source order, NOT by
+  className string order, so `text-[20px]` does not reliably beat a built-in
+  `text-[22px]` without twMerge.
+- **What stays a style prop** (~29 sites, each commented): values computed at
+  runtime — a `size`/`color` prop, a safe-area inset, a measured width, a
+  percentage bar fill, a data-derived hex. Static styles that a class cannot
+  express live in a `StyleSheet.create` at the top of the file, never inline.
+  Three recurring cases: `lineHeight` (NativeWind's `leading-*` compiles to a
+  UNITLESS multiple of the font size, so a fixed pixel leading has no class —
+  **do not reach for `leading-*` to pin one**), `textAlignVertical` (RN-only),
+  and react-native-svg / FlashList / GestureHandlerRootView, which are not
+  NativeWind interop targets. expo-image IS wrapped — import `Image` from
+  `src/theme/styled.ts` to get `className` on it.
+- **Tokens:** the `@theme` block of `src/global.css` is the source of truth;
+  `src/theme/tokens.ts` mirrors it for the places a class cannot reach (props
+  that take a colour — lucide icons, ActivityIndicator, placeholderTextColor,
+  SVG fills — and react-navigation's option objects). Both transcribe the web's
+  `src/styles.css` @theme; keep all three in sync. There is no
+  tailwind.config.js: Tailwind v4 is CSS-first.
+  - **Fonts are `--font-body*`, never `--font-sans*`.** RN needs the exact
+    loaded face per weight, so there is a family token per Barlow weight. They
+    are NOT called `--font-sans` because `nativewind/theme` ships an unlayered
+    `:root { @media ios { --font-sans: System } }` emitted AFTER our @theme
+    layer, and react-native-css flattens layers and resolves in source order —
+    so `font-sans` silently compiles to the iOS system face.
+  - **`metro.config.js` sets `inlineRem: 16`.** react-native-css defaults rem
+    to 14, which knocks Tailwind's scales off-grid (`gap-2.5` → 8.75px). At 16
+    the spacing scale is the 4px grid the design is drawn on: `p-4` = 16px.
+  - Punch shadows are `shadow-punch` / `shadow-punch-lg` / `shadow-punch-brand`
+    (`--shadow-*` tokens; New-Arch `boxShadow`, hard offset — never soften to
+    blur). Share cards keep their own `sc-*` colour namespace: those hexes must
+    match the web export pixel-for-pixel and are deliberately not app chrome.
 - **Primitives first:** build UI from `src/components/ui/` (Button with
   brand/punch variants, TicketCard, StubEdge, Display/Eyebrow, Pill…) before
-  hand-rolling. NativeWind is wired and verified working, but NO component uses
-  `className` yet — all 53 files style with objects. That is why the exported
-  CSS bundle is 0B; it is not a broken pipeline.
+  hand-rolling. They take `className` (and `textClassName` on Button), not
+  `style`; `Display`/`Eyebrow` take size and colour as classes rather than
+  props.
 - **Data comes from tRPC**, not REST. `src/api/trpc.ts` holds the client;
   `src/api/queries.ts` wraps it in TanStack Query hooks. `src/api/types.ts` is
   now 52 lines of types INFERRED from the router (it was 351 hand-written lines

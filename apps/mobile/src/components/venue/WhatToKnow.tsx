@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
 import { ChevronDown } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -14,9 +13,21 @@ import { queryClient } from '@/lib/queryClient';
 import { useSession } from '@/auth/useSession';
 import { photosForAuthor, type FieldPhoto } from '@/lib/fieldPhotos';
 import { timeAgo } from '@/lib/format';
-import { colors, font } from '@/theme/tokens';
-import { punch, punchLg } from '@/theme/shadows';
+import { cn } from '@/lib/cn';
+import { Image } from '@/theme/styled';
+import { colors } from '@/theme/tokens';
 import type { PublicTip, SectionSynopsis } from '@/api/types';
+
+// NativeWind's `leading-*` is a unitless multiple of the font size, so these
+// fixed pixel leadings have no class equivalent and stay in a StyleSheet.
+const styles = StyleSheet.create({
+  synopsisBody: { lineHeight: 20 },
+  legBody: { lineHeight: 19 },
+  verifiedTick: { lineHeight: 11 },
+  deleteX: { lineHeight: 20 },
+  tipTitle: { lineHeight: 19.5 },
+  tipBody: { lineHeight: 21.5 },
+});
 
 // ↔ web src/components/WhatToKnow.tsx — the crowdsourced "what do I need to
 // know?" layer as collapsible section cards: Anton headers with tip/fan counts
@@ -130,16 +141,11 @@ function TipAvatar({
 }) {
   if (verified) {
     return (
+      // Size and ring are props, so the box stays in the style prop.
       <Image
         source={{ uri: absUrl(avatar || '/img/logo.png') }}
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth,
-          borderColor,
-          backgroundColor: colors.cream,
-        }}
+        className="rounded-full bg-cream"
+        style={{ width: size, height: size, borderWidth, borderColor }}
         contentFit="cover"
         cachePolicy="disk"
       />
@@ -147,18 +153,12 @@ function TipAvatar({
   }
   return (
     <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        borderWidth,
-        borderColor,
-        backgroundColor: hashHue(author),
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      className="items-center justify-center rounded-full"
+      style={{ width: size, height: size, borderWidth, borderColor, backgroundColor: hashHue(author) }}
     >
-      <Text style={{ fontFamily: font.sansX, fontSize, color: '#fff' }}>{initials2(author)}</Text>
+      <Text className="font-body-x text-white" style={{ fontSize }}>
+        {initials2(author)}
+      </Text>
     </View>
   );
 }
@@ -184,12 +184,8 @@ function StackAvatar({
 }) {
   return (
     <View
-      style={{
-        marginLeft: overlap ? -Math.round(size * 0.3) : 0,
-        backgroundColor: colors.ink,
-        borderRadius: 999,
-        padding: ringPad,
-      }}
+      className="rounded-full bg-ink"
+      style={{ marginLeft: overlap ? -Math.round(size * 0.3) : 0, padding: ringPad }}
     >
       <TipAvatar
         author={a.author}
@@ -208,8 +204,9 @@ function StackAvatar({
 // to its top edge instead.
 function DashedRule({ color = '#e0ddcf' }: { color?: string }) {
   return (
-    <View style={{ height: 1, overflow: 'hidden' }}>
-      <View style={{ height: 2, borderWidth: 1, borderColor: color, borderStyle: 'dashed' }} />
+    <View className="h-px overflow-hidden">
+      {/* colour is a prop, so it stays in the style prop. */}
+      <View className="h-0.5 border border-dashed" style={{ borderColor: color }} />
     </View>
   );
 }
@@ -222,47 +219,17 @@ function SynopsisBlock({ s }: { s: SectionSynopsis }) {
     { label: 'From the airport', text: s.extra?.fromAirport },
   ].filter((l): l is { label: string; text: string } => Boolean(l.text));
   return (
-    <View
-      style={{
-        marginBottom: 8,
-        borderRadius: 10,
-        borderWidth: 1.5,
-        borderColor: '#e7dca0',
-        backgroundColor: colors.tip,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-      }}
-    >
-      <Text
-        style={{
-          fontFamily: font.sansX,
-          fontSize: 10,
-          letterSpacing: 0.6,
-          textTransform: 'uppercase',
-          color: colors.gold,
-        }}
-      >
-        Fan consensus
-      </Text>
-      <Text style={{ marginTop: 4, fontFamily: font.sansSemi, fontSize: 14, lineHeight: 20, color: colors.ink }}>
+    <View className="mb-2 rounded-[10px] border-[1.5px] border-[#e7dca0] bg-tip px-4 py-3">
+      <Text className="font-body-x text-[10px] uppercase tracking-[.6px] text-gold">Fan consensus</Text>
+      <Text className="mt-1 font-body-semi text-[14px] text-ink" style={styles.synopsisBody}>
         {s.body}
       </Text>
       {legs.length ? (
-        <View style={{ marginTop: 8, gap: 6 }}>
+        <View className="mt-2 gap-1.5">
           {legs.map(l => (
             <View key={l.label}>
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 10,
-                  letterSpacing: 0.5,
-                  textTransform: 'uppercase',
-                  color: '#8a8a7a',
-                }}
-              >
-                {l.label}
-              </Text>
-              <Text style={{ fontFamily: font.sansMedium, fontSize: 13.5, lineHeight: 19, color: '#2a2a2a' }}>
+              <Text className="font-body-x text-[10px] uppercase tracking-[.5px] text-[#8a8a7a]">{l.label}</Text>
+              <Text className="font-body-md text-[13.5px] text-[#2a2a2a]" style={styles.legBody}>
                 {l.text}
               </Text>
             </View>
@@ -270,36 +237,16 @@ function SynopsisBlock({ s }: { s: SectionSynopsis }) {
         </View>
       ) : null}
       {s.extra?.items?.length ? (
-        <View style={{ marginTop: 8, gap: 6 }}>
+        <View className="mt-2 gap-1.5">
           {s.extra.items.map((it, i) => (
-            <View
-              key={i}
-              style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 }}
-            >
-              <Text style={{ fontFamily: font.sansX, fontSize: 13.5, color: colors.ink }}>{it.item}</Text>
+            <View key={i} className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+              <Text className="font-body-x text-[13.5px] text-ink">{it.item}</Text>
               {it.vendor && it.vendor.toLowerCase() !== it.item.toLowerCase() ? (
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13.5, color: colors.muted }}>· {it.vendor}</Text>
+                <Text className="font-body-semi text-[13.5px] text-muted">· {it.vendor}</Text>
               ) : null}
               {it.sectionNumber ? (
-                <View
-                  style={{
-                    borderRadius: 4,
-                    borderWidth: 1.5,
-                    borderColor: colors.ink,
-                    backgroundColor: colors.brand,
-                    paddingHorizontal: 6,
-                    paddingVertical: 1,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: font.sansX,
-                      fontSize: 9,
-                      letterSpacing: 0.4,
-                      textTransform: 'uppercase',
-                      color: colors.ink,
-                    }}
-                  >
+                <View className="rounded-[4px] border-[1.5px] border-ink bg-brand px-1.5 py-px">
+                  <Text className="font-body-x text-[9px] uppercase tracking-[.4px] text-ink">
                     Sec {it.sectionNumber.replace(/^sec(tion)?\.?\s*/i, '')}
                   </Text>
                 </View>
@@ -315,54 +262,25 @@ function SynopsisBlock({ s }: { s: SectionSynopsis }) {
 // Compact ▲ net ▼ pill — quiet until pressed: yellow up, red-washed down.
 function VotePill({ tip, onVote }: { tip: PublicTip; onVote: (t: PublicTip, dir: 1 | -1) => void }) {
   return (
-    <View
-      style={{
-        marginTop: 8,
-        alignSelf: 'flex-start',
-        flexDirection: 'row',
-        borderRadius: 999,
-        borderWidth: 1.5,
-        borderColor: 'rgba(20,20,20,0.13)',
-        overflow: 'hidden',
-      }}
-    >
+    <View className="mt-2 flex-row self-start overflow-hidden rounded-full border-[1.5px] border-[rgba(20,20,20,0.13)]">
       <Pressable
         onPress={() => onVote(tip, 1)}
         hitSlop={6}
         accessibilityLabel="Upvote tip"
-        style={{
-          paddingHorizontal: 9,
-          paddingVertical: 5,
-          backgroundColor: tip.myVote === 1 ? colors.brand : 'transparent',
-        }}
+        className={cn('px-[9px] py-[5px]', tip.myVote === 1 ? 'bg-brand' : 'bg-transparent')}
       >
-        <Text style={{ fontFamily: font.sansX, fontSize: 10, color: tip.myVote === 1 ? '#141414' : '#9a9a90' }}>▲</Text>
+        <Text className={cn('font-body-x text-[10px]', tip.myVote === 1 ? 'text-[#141414]' : 'text-[#9a9a90]')}>▲</Text>
       </Pressable>
-      <Text
-        style={{
-          minWidth: 16,
-          textAlign: 'center',
-          alignSelf: 'center',
-          fontFamily: font.sansX,
-          fontSize: 11.5,
-          color: '#3a3a34',
-        }}
-      >
+      <Text className="min-w-4 self-center text-center font-body-x text-[11.5px] text-[#3a3a34]">
         {tip.up - tip.down}
       </Text>
       <Pressable
         onPress={() => onVote(tip, -1)}
         hitSlop={6}
         accessibilityLabel="Downvote tip"
-        style={{
-          paddingHorizontal: 9,
-          paddingVertical: 5,
-          backgroundColor: tip.myVote === -1 ? 'rgba(226,72,61,0.14)' : 'transparent',
-        }}
+        className={cn('px-[9px] py-[5px]', tip.myVote === -1 ? 'bg-[rgba(226,72,61,0.14)]' : 'bg-transparent')}
       >
-        <Text style={{ fontFamily: font.sansX, fontSize: 10, color: tip.myVote === -1 ? colors.danger : '#9a9a90' }}>
-          ▼
-        </Text>
+        <Text className={cn('font-body-x text-[10px]', tip.myVote === -1 ? 'text-danger' : 'text-[#9a9a90]')}>▼</Text>
       </Pressable>
     </View>
   );
@@ -390,129 +308,56 @@ function TipRow({
   return (
     <View>
       {!first ? <DashedRule /> : null}
-      <View style={{ flexDirection: 'row', gap: 16, paddingVertical: 16 }}>
+      <View className="flex-row gap-4 py-4">
         {photo ? (
           <Pressable
             onPress={() => onPhoto(tip, photo)}
             accessibilityLabel={`View photo: ${photo.area}`}
-            style={{
-              width: 112,
-              aspectRatio: 4 / 3,
-              borderRadius: 9,
-              borderWidth: 2,
-              borderColor: colors.ink,
-              overflow: 'hidden',
-              ...punch,
-            }}
+            className="aspect-[4/3] w-28 overflow-hidden rounded-[9px] border-2 border-ink shadow-punch"
           >
             <Image
               source={{ uri: absUrl(photo.src) }}
-              style={{ width: '100%', height: '100%', backgroundColor: '#e9e9e6' }}
+              className="h-full w-full bg-[#e9e9e6]"
               contentFit="cover"
               cachePolicy="disk"
             />
-            <View
-              style={{
-                position: 'absolute',
-                left: 6,
-                bottom: 6,
-                borderRadius: 3,
-                borderWidth: 1.5,
-                borderColor: colors.ink,
-                backgroundColor: colors.brand,
-                paddingHorizontal: 6,
-                paddingVertical: 2,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 8,
-                  letterSpacing: 0.5,
-                  textTransform: 'uppercase',
-                  color: colors.ink,
-                }}
-              >
-                {photo.area}
-              </Text>
+            <View className="absolute bottom-1.5 left-1.5 rounded-[3px] border-[1.5px] border-ink bg-brand px-1.5 py-0.5">
+              <Text className="font-body-x text-[8px] uppercase tracking-[.5px] text-ink">{photo.area}</Text>
             </View>
           </Pressable>
         ) : null}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginBottom: 5 }}>
+        <View className="min-w-0 flex-1">
+          <View className="mb-[5px] flex-row flex-wrap items-center gap-[7px]">
             <TipAvatar author={tip.author} avatar={tip.avatar} verified={tip.verified} size={24} fontSize={9} />
-            <Text
-              style={{
-                fontFamily: font.sansX,
-                fontSize: 12,
-                letterSpacing: 0.2,
-                textTransform: 'uppercase',
-                color: colors.ink,
-              }}
-            >
-              {tip.author}
-            </Text>
+            <Text className="font-body-x text-[12px] uppercase tracking-[.2px] text-ink">{tip.author}</Text>
             {tip.verified ? (
-              <View
-                style={{
-                  width: 14,
-                  height: 14,
-                  borderRadius: 7,
-                  backgroundColor: colors.ink,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontFamily: font.sansX, fontSize: 9, lineHeight: 11, color: colors.brand }}>✓</Text>
+              <View className="h-3.5 w-3.5 items-center justify-center rounded-full bg-ink">
+                <Text className="font-body-x text-[9px] text-brand" style={styles.verifiedTick}>
+                  ✓
+                </Text>
               </View>
             ) : null}
             {pinned ? (
-              <View
-                style={{
-                  borderRadius: 4,
-                  borderWidth: 1,
-                  borderColor: '#e7dca0',
-                  backgroundColor: colors.tip,
-                  paddingHorizontal: 5,
-                  paddingVertical: 1,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: font.sansX,
-                    fontSize: 8.5,
-                    letterSpacing: 0.5,
-                    textTransform: 'uppercase',
-                    color: colors.gold,
-                  }}
-                >
-                  Pinned
-                </Text>
+              <View className="rounded-[4px] border border-[#e7dca0] bg-tip px-[5px] py-px">
+                <Text className="font-body-x text-[8.5px] uppercase tracking-[.5px] text-gold">Pinned</Text>
               </View>
             ) : (
-              <Text style={{ fontFamily: font.sansSemi, fontSize: 11, color: '#a3a091' }}>
-                {timeAgo(tip.createdAt)}
-              </Text>
+              <Text className="font-body-semi text-[11px] text-[#a3a091]">{timeAgo(tip.createdAt)}</Text>
             )}
             {tip.mine ? (
-              <Pressable
-                onPress={() => onDelete(tip)}
-                hitSlop={8}
-                accessibilityLabel="Delete tip"
-                style={{ marginLeft: 'auto' }}
-              >
-                <Text style={{ fontSize: 17, lineHeight: 20, color: '#bbb' }}>×</Text>
+              <Pressable onPress={() => onDelete(tip)} hitSlop={8} accessibilityLabel="Delete tip" className="ml-auto">
+                <Text className="text-[17px] text-[#bbb]" style={styles.deleteX}>
+                  ×
+                </Text>
               </Pressable>
             ) : null}
           </View>
           {tip.title ? (
-            <Text
-              style={{ marginBottom: 3, fontFamily: font.sansX, fontSize: 15, lineHeight: 19.5, color: colors.ink }}
-            >
+            <Text className="mb-[3px] font-body-x text-[15px] text-ink" style={styles.tipTitle}>
               {tip.title}
             </Text>
           ) : null}
-          <Text style={{ fontFamily: font.sansMedium, fontSize: 14.5, lineHeight: 21.5, color: '#2a2a2a' }}>
+          <Text className="font-body-md text-[14.5px] text-[#2a2a2a]" style={styles.tipBody}>
             {tip.body}
           </Text>
           <VotePill tip={tip} onVote={onVote} />
@@ -554,54 +399,37 @@ function SectionCard({
   const rest = list.slice(3);
   const restAuthors = uniqueAuthors(rest);
   return (
-    <View
-      style={{ borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.cream, ...punchLg }}
-    >
+    <View className="rounded-2xl border-2 border-ink bg-cream shadow-punch-lg">
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
-        style={{
-          gap: 8,
-          paddingHorizontal: 20,
-          paddingTop: 18,
-          paddingBottom: open ? 4 : 18,
-        }}
+        className={cn('gap-2 px-5 pt-[18px]', open ? 'pb-1' : 'pb-[18px]')}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ flex: 1 }}>
+        <View className="flex-row items-center gap-3.5">
+          <View className="flex-1">
             {/* No lineHeight pin — Anton overshoots the em box and iOS clips
                 the cap tops when the line box is forced (see RatePanel). */}
-            <Display size={28}>{section.label}</Display>
+            <Display className="text-[28px]">{section.label}</Display>
           </View>
+          {/* lucide renders an <Svg>; the chevron flip is a computed rotation. */}
           <ChevronDown size={24} color={colors.ink} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View className="flex-row items-center gap-2">
           {authors.length ? (
-            <View style={{ flexDirection: 'row' }}>
+            <View className="flex-row">
               {authors.slice(0, 5).map((a, i) => (
                 <StackAvatar key={(a.verified ? 'v:' : 'u:') + a.author} a={a} size={22} fontSize={8} overlap={i > 0} />
               ))}
             </View>
           ) : null}
-          <Text
-            style={{
-              fontFamily: font.sansX,
-              fontSize: 11,
-              letterSpacing: 0.6,
-              textTransform: 'uppercase',
-              color: colors.muted,
-            }}
-          >
+          <Text className="font-body-x text-[11px] uppercase tracking-[.6px] text-muted">
             {list.length} {list.length === 1 ? 'tip' : 'tips'} · {authors.length}{' '}
             {authors.length === 1 ? 'fan' : 'fans'}
           </Text>
         </View>
       </Pressable>
       {open ? (
-        <Animated.View
-          entering={FadeIn.duration(140)}
-          style={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 24 }}
-        >
+        <Animated.View entering={FadeIn.duration(140)} className="px-5 pt-1.5 pb-6">
           {syn ? <SynopsisBlock s={syn} /> : null}
           {list.length ? (
             <>
@@ -618,24 +446,13 @@ function SectionCard({
                 />
               ))}
               {rest.length ? (
-                <View style={{ borderTopWidth: 1.5, borderTopColor: colors.ink, paddingTop: 16 }}>
+                <View className="border-t-[1.5px] border-t-ink pt-4">
                   <Pressable
                     onPress={onToggleMore}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                      alignSelf: 'flex-start',
-                      borderRadius: 999,
-                      borderWidth: 1.5,
-                      borderColor: '#e7dca0',
-                      backgroundColor: colors.tip,
-                      paddingHorizontal: 14,
-                      paddingVertical: 7,
-                    }}
+                    className="flex-row items-center gap-2 self-start rounded-full border-[1.5px] border-[#e7dca0] bg-tip px-3.5 py-[7px]"
                   >
                     {!more && restAuthors.length ? (
-                      <View style={{ flexDirection: 'row' }}>
+                      <View className="flex-row">
                         {restAuthors.slice(0, 4).map((a, i) => (
                           <StackAvatar
                             key={(a.verified ? 'v:' : 'u:') + a.author}
@@ -650,15 +467,7 @@ function SectionCard({
                         ))}
                       </View>
                     ) : null}
-                    <Text
-                      style={{
-                        fontFamily: font.sansX,
-                        fontSize: 12,
-                        letterSpacing: 0.5,
-                        textTransform: 'uppercase',
-                        color: colors.ink,
-                      }}
-                    >
+                    <Text className="font-body-x text-[12px] uppercase tracking-[.5px] text-ink">
                       {more ? 'Show less ←' : `+${rest.length} more ${rest.length === 1 ? 'tip' : 'tips'} from fans →`}
                     </Text>
                   </Pressable>
@@ -668,11 +477,9 @@ function SectionCard({
           ) : (
             <View>
               <DashedRule color="#ddd" />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 11 }}>
-                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} />
-                <Text style={{ fontFamily: font.sansBold, fontSize: 12.5, color: '#999' }}>
-                  No tips yet. Be the first.
-                </Text>
+              <View className="flex-row items-center gap-2 pt-[11px]">
+                <View className="h-[7px] w-[7px] rounded-[4px] bg-brand" />
+                <Text className="font-body-bold text-[12.5px] text-[#999]">No tips yet. Be the first.</Text>
               </View>
             </View>
           )}
@@ -831,7 +638,7 @@ export function WhatToKnow({ scope, targetId }: { scope: 'venue' | 'event'; targ
         targetId={targetId}
         onPosted={sectionKey => setOpenSecs(p => ({ ...p, [sectionKey]: true }))}
       />
-      <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 24 }}>
+      <View className="gap-6 px-4 pb-2.5">
         {sections.map(s => (
           <View key={s.key}>
             <SectionCard

@@ -10,8 +10,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useSearch } from '@/api/queries';
-import { colors, font } from '@/theme/tokens';
-import { punch } from '@/theme/shadows';
+import { colors } from '@/theme/tokens';
 import { gameDay } from '@/lib/format';
 import { LEAGUE_LABEL } from '@/api/types';
 
@@ -30,40 +29,14 @@ function FeatureCard({ icon: Icon, title, caption, to }: (typeof FEATURES)[numbe
   return (
     <Pressable
       onPress={() => router.push(to)}
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          marginHorizontal: 16,
-          backgroundColor: colors.cream,
-          borderWidth: 2,
-          borderColor: colors.ink,
-          borderRadius: 10,
-          paddingHorizontal: 13,
-          paddingVertical: 13,
-        },
-        punch,
-      ]}
+      className="mx-4 flex-row items-center gap-3 rounded-[10px] border-2 border-ink bg-cream p-[13px] shadow-punch"
     >
-      <View
-        style={{ backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, borderRadius: 9, padding: 8 }}
-      >
+      <View className="rounded-[9px] border-2 border-ink bg-brand p-2">
         <Icon size={19} color={colors.ink} strokeWidth={2.4} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text
-          style={{
-            fontFamily: font.sansX,
-            fontSize: 13,
-            textTransform: 'uppercase',
-            letterSpacing: 0.4,
-            color: colors.ink,
-          }}
-        >
-          {title}
-        </Text>
-        <Text style={{ fontFamily: font.sans, fontSize: 12, color: colors.muted, marginTop: 1 }}>{caption}</Text>
+      <View className="flex-1">
+        <Text className="font-body-x text-[13px] uppercase tracking-[.4px] text-ink">{title}</Text>
+        <Text className="mt-px font-body text-[12px] text-muted">{caption}</Text>
       </View>
       <ChevronRight size={17} color={colors.mutedDark} />
     </Pressable>
@@ -84,25 +57,14 @@ function ResultRow({
   onPress: () => void;
 }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 10,
-        paddingHorizontal: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.line,
-      }}
-    >
+    <Pressable onPress={onPress} className="flex-row items-center gap-3 border-b border-b-line px-4 py-2.5">
       <TeamLogo uri={image} abbr={abbr} size={34} />
-      <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}>
+      <View className="flex-1">
+        <Text numberOfLines={1} className="font-body-bold text-[14px] text-ink">
           {title}
         </Text>
         {subtitle ? (
-          <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 12, color: colors.muted }}>
+          <Text numberOfLines={1} className="font-body text-[12px] text-muted">
             {subtitle}
           </Text>
         ) : null}
@@ -121,21 +83,10 @@ export default function Explore() {
   if (searchOpen) {
     const d = searching ? search.data : undefined;
     return (
-      <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View className="flex-1 bg-paper">
         <AppHeader />
-        <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: colors.cream,
-              borderWidth: 2,
-              borderColor: colors.ink,
-              borderRadius: 10,
-              paddingHorizontal: 12,
-            }}
-          >
+        <View className="px-4 pt-4 pb-2">
+          <View className="flex-row items-center gap-2 rounded-[10px] border-2 border-ink bg-cream px-3">
             <Search size={17} color={colors.muted} strokeWidth={2.5} />
             <TextInput
               autoFocus
@@ -144,7 +95,7 @@ export default function Explore() {
               value={q}
               onChangeText={setQ}
               autoCorrect={false}
-              style={{ flex: 1, paddingVertical: 11, fontFamily: font.sans, fontSize: 15, color: colors.ink }}
+              className="flex-1 py-[11px] font-body text-[15px] text-ink"
             />
             <Pressable
               onPress={() => {
@@ -152,7 +103,7 @@ export default function Explore() {
                 setSearchOpen(false);
               }}
             >
-              <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>Cancel</Text>
+              <Text className="font-body-semi text-[13px] text-gold">Cancel</Text>
             </Pressable>
           </View>
         </View>
@@ -198,12 +149,12 @@ export default function Explore() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View className="flex-1 bg-paper">
       <AppHeader />
-      <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
+      <ScrollView contentContainerClassName="pb-7">
         <HomeHero onSearchPress={() => setSearchOpen(true)} />
         <SectionHeader eyebrow="What's inside" title="Your gameday HQ" />
-        <View style={{ gap: 10 }}>
+        <View className="gap-2.5">
           {FEATURES.map(f => (
             <FeatureCard key={f.title} {...f} />
           ))}

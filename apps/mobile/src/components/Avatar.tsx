@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
-import { Image } from 'expo-image';
-import { colors, font } from '@/theme/tokens';
+import { Image } from '@/theme/styled';
+import { colors } from '@/theme/tokens';
 import { initials } from '@/lib/format';
 
 // users.avatar is 'data:image/...' | 'preset:N' | null (see web schema).
@@ -22,31 +22,23 @@ export function Avatar({ avatar, name, size = 44 }: { avatar?: string | null; na
     return (
       <Image
         source={{ uri: avatar }}
-        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.paper }}
+        className="rounded-full bg-paper"
+        style={{ width: size, height: size }}
         cachePolicy="memory"
       />
     );
   }
+  // Both the box and its type scale off the `size` prop, and the chip colour is
+  // data (a preset hex), so those three stay in the style prop.
   const bg = presetColor(avatar);
   return (
     <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: bg,
-        borderWidth: 2,
-        borderColor: colors.ink,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      className="items-center justify-center rounded-full border-2 border-ink"
+      style={{ width: size, height: size, backgroundColor: bg }}
     >
       <Text
-        style={{
-          fontFamily: font.display,
-          fontSize: size * 0.42,
-          color: bg === AVATAR_PRESETS[0] ? colors.ink : '#fff',
-        }}
+        className="font-display"
+        style={{ fontSize: size * 0.42, color: bg === AVATAR_PRESETS[0] ? colors.ink : '#fff' }}
       >
         {initials(name)}
       </Text>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
 
 // The web's notched ticket-corner CTA (.notchBtn on /rank): a clip-path
 // polygon with 10px cuts at the top-right and bottom-left corners and a hard
@@ -14,18 +14,24 @@ const NOTCH = 10;
 const SHADOW = 5;
 const SHADOW_PRESSED = 2;
 
+// The <Svg> layers are react-native-svg, not NativeWind interop targets.
+const styles = StyleSheet.create({
+  shadowLayer: { position: 'absolute', left: SHADOW, top: SHADOW },
+  faceLayer: { position: 'absolute' },
+});
+
 const points = (w: number, h: number) => `${w - NOTCH},0 ${w},${NOTCH} ${w},${h} ${NOTCH},${h} 0,${h - NOTCH} 0,0`;
 
 export function NotchButton({
   title,
   onPress,
   color = '#f7df02',
-  style,
+  className,
 }: {
   title: string;
   onPress?: () => void;
   color?: string;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
 }) {
   const [pressed, setPressed] = useState(false);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -40,16 +46,11 @@ export function NotchButton({
         Haptics.selectionAsync().catch(() => {});
       }}
       onPressOut={() => setPressed(false)}
-      style={[{ alignSelf: 'flex-start' }, style]}
+      className={cn('self-start', className)}
     >
-      <View style={{ paddingRight: SHADOW, paddingBottom: SHADOW }}>
+      <View className="pr-[5px] pb-[5px]">
         {size ? (
-          <Svg
-            width={size.w}
-            height={size.h}
-            style={{ position: 'absolute', left: SHADOW, top: SHADOW }}
-            pointerEvents="none"
-          >
+          <Svg width={size.w} height={size.h} style={styles.shadowLayer} pointerEvents="none">
             <Polygon points={points(size.w, size.h)} fill="#222222" />
           </Svg>
         ) : null}
@@ -57,29 +58,16 @@ export function NotchButton({
           onLayout={e =>
             setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })
           }
-          style={{
-            paddingHorizontal: 24,
-            paddingVertical: 13,
-            alignItems: 'center',
-            transform: [{ translateX: shift }, { translateY: shift }],
-          }}
+          className="items-center px-6 py-[13px]"
+          // The press-flat offset is computed, so it stays a style.
+          style={{ transform: [{ translateX: shift }, { translateY: shift }] }}
         >
           {size ? (
-            <Svg width={size.w} height={size.h} style={{ position: 'absolute' }} pointerEvents="none">
+            <Svg width={size.w} height={size.h} style={styles.faceLayer} pointerEvents="none">
               <Polygon points={points(size.w, size.h)} fill={color} />
             </Svg>
           ) : null}
-          <Text
-            style={{
-              fontFamily: font.sansBold,
-              fontSize: 15,
-              letterSpacing: 0.8,
-              textTransform: 'uppercase',
-              color: '#111',
-            }}
-          >
-            {title}
-          </Text>
+          <Text className="font-body-bold text-[15px] uppercase tracking-[.8px] text-[#111]">{title}</Text>
         </View>
       </View>
     </Pressable>

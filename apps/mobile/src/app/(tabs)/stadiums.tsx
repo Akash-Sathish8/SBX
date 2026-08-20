@@ -1,8 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import { Image } from 'expo-image';
 import { Search } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { TeamLogo } from '@/components/ui/TeamLogo';
@@ -12,10 +11,17 @@ import { useExperiences, useFanScores, useVenues } from '@/api/queries';
 import { matchExperienceForVenue } from '@/lib/experienceMatch';
 import { acquireAnchor, cityKey, haversineMiles, loadAnchor, useCityCoords, type Anchor } from '@/lib/geo';
 import { cardImg } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
-import { punch } from '@/theme/shadows';
+import { cn } from '@/lib/cn';
+import { Image } from '@/theme/styled';
 import { score1 } from '@/lib/format';
 import { LEAGUE_LABEL, PRO_LEAGUES, type League, type Venue } from '@/api/types';
+
+// FlashList is not a NativeWind interop target, so its content padding is a
+// StyleSheet rather than a contentContainerClassName.
+const styles = StyleSheet.create({ listContent: { paddingHorizontal: 10, paddingBottom: 28 } });
+
+const SCORE_PILL = 'flex-row items-center gap-1 rounded-full';
+const HERO_META = 'font-body-semi text-[11px] mt-2';
 
 // ↔ web src/routes/venues.tsx — the EVERY VENUE explore page: dark hero with
 // search, league tally chips (counts), conference sub-filter for the college
@@ -53,33 +59,13 @@ function CountChip({
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-          backgroundColor: active ? colors.brand : '#fff',
-          borderWidth: 2,
-          borderColor: colors.inkSoft,
-          borderRadius: 6,
-          paddingHorizontal: 12,
-          paddingVertical: 7,
-        },
-        punch,
-      ]}
+      className={cn(
+        'flex-row items-center gap-1.5 rounded-[6px] border-2 border-ink-soft px-3 py-[7px] shadow-punch',
+        active ? 'bg-brand' : 'bg-white'
+      )}
     >
-      {count != null && <Text style={{ fontFamily: font.display, fontSize: 15, color: colors.ink }}>{count}</Text>}
-      <Text
-        style={{
-          fontFamily: font.sansBold,
-          fontSize: 12,
-          letterSpacing: 0.4,
-          textTransform: 'uppercase',
-          color: colors.inkSoft,
-        }}
-      >
-        {label}
-      </Text>
+      {count != null && <Text className="font-display text-[15px] text-ink">{count}</Text>}
+      <Text className="font-body-bold text-[12px] uppercase tracking-[.4px] text-ink-soft">{label}</Text>
     </Pressable>
   );
 }
@@ -89,26 +75,9 @@ function SubChip({ text, active, onPress }: { text: string; active: boolean; onP
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        backgroundColor: active ? colors.brand : '#fff',
-        borderWidth: 2,
-        borderColor: colors.inkSoft,
-        borderRadius: 6,
-        paddingHorizontal: 11,
-        paddingVertical: 6,
-      }}
+      className={cn('rounded-[6px] border-2 border-ink-soft px-[11px] py-1.5', active ? 'bg-brand' : 'bg-white')}
     >
-      <Text
-        style={{
-          fontFamily: font.sansBold,
-          fontSize: 11,
-          letterSpacing: 0.3,
-          textTransform: 'uppercase',
-          color: colors.inkSoft,
-        }}
-      >
-        {text}
-      </Text>
+      <Text className="font-body-bold text-[11px] uppercase tracking-[.3px] text-ink-soft">{text}</Text>
     </Pressable>
   );
 }
@@ -119,119 +88,51 @@ function VenueCard({ venue, expert, fan }: { venue: Venue; expert?: number; fan?
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venue.id } })}
-      style={{ flex: 1, margin: 6 }}
+      className="m-1.5 flex-1"
     >
-      <View
-        style={[
-          {
-            borderWidth: 2,
-            borderColor: colors.ink,
-            borderRadius: 10,
-            overflow: 'hidden',
-            backgroundColor: colors.cream,
-          },
-          punch,
-        ]}
-      >
+      <View className="overflow-hidden rounded-[10px] border-2 border-ink bg-cream shadow-punch">
         <View>
           <Image
             source={{ uri: cardImg(venue.image) }}
-            style={{ width: '100%', height: 88, backgroundColor: '#101010' }}
+            className="h-[88px] w-full bg-[#101010]"
             contentFit="cover"
             cachePolicy="disk"
           />
           {tags ? (
-            <View
-              style={{
-                position: 'absolute',
-                top: 6,
-                left: 6,
-                backgroundColor: colors.brand,
-                borderRadius: 3,
-                paddingHorizontal: 6,
-                paddingVertical: 2,
-                boxShadow: '2px 2px 0 0 #000',
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 8.5,
-                  letterSpacing: 0.5,
-                  textTransform: 'uppercase',
-                  color: '#111',
-                }}
-              >
-                {tags}
-              </Text>
+            <View className="absolute left-1.5 top-1.5 rounded-[3px] bg-brand px-1.5 py-0.5 shadow-[2px_2px_0_0_#000]">
+              <Text className="font-body-x text-[8.5px] uppercase tracking-[.5px] text-[#111]">{tags}</Text>
             </View>
           ) : null}
         </View>
-        <View style={{ padding: 8, gap: 4 }}>
-          <Text
-            numberOfLines={1}
-            style={{ fontFamily: font.sansX, fontSize: 11, textTransform: 'uppercase', color: colors.ink }}
-          >
+        <View className="gap-1 p-2">
+          <Text numberOfLines={1} className="font-body-x text-[11px] uppercase text-ink">
             {venue.name}
           </Text>
-          <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 10.5, color: colors.muted }}>
+          <Text numberOfLines={1} className="font-body text-[10.5px] text-muted">
             {[venue.city, venue.state].filter(Boolean).join(', ')}
           </Text>
           {teams.length > 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View className="flex-row items-center gap-[5px]">
               {teams.slice(0, 3).map(t => (
                 <TeamLogo key={t.id} uri={t.logo} abbr={t.abbr} size={15} />
               ))}
-              <Text
-                numberOfLines={1}
-                style={{ flexShrink: 1, fontFamily: font.sansSemi, fontSize: 10, color: colors.mutedDark }}
-              >
+              <Text numberOfLines={1} className="shrink font-body-semi text-[10px] text-muted-dark">
                 {teams.map(t => t.abbr).join(' · ')}
               </Text>
             </View>
           )}
           {(expert != null || (fan && fan.count > 0)) && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 }}>
+            <View className="mt-px flex-row items-center gap-[5px]">
               {expert != null && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4,
-                    backgroundColor: colors.inkSoft,
-                    borderRadius: 999,
-                    paddingHorizontal: 7,
-                    paddingVertical: 2,
-                  }}
-                >
-                  <Text style={{ fontFamily: font.display, fontSize: 11, color: colors.brand }}>
-                    {expert.toFixed(1)}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: font.sansSemi, fontSize: 8, color: '#d5d5cc', textTransform: 'uppercase' }}
-                  >
-                    Expert
-                  </Text>
+                <View className={cn(SCORE_PILL, 'bg-ink-soft px-[7px] py-0.5')}>
+                  <Text className="font-display text-[11px] text-brand">{expert.toFixed(1)}</Text>
+                  <Text className="font-body-semi text-[8px] uppercase text-[#d5d5cc]">Expert</Text>
                 </View>
               )}
               {fan && fan.count > 0 && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4,
-                    backgroundColor: colors.brand,
-                    borderWidth: 1.5,
-                    borderColor: colors.ink,
-                    borderRadius: 999,
-                    paddingHorizontal: 7,
-                    paddingVertical: 1.5,
-                  }}
-                >
-                  <Text style={{ fontFamily: font.display, fontSize: 11, color: colors.ink }}>{score1(fan.score)}</Text>
-                  <Text
-                    style={{ fontFamily: font.sansSemi, fontSize: 8, color: colors.ink, textTransform: 'uppercase' }}
-                  >
+                <View className={cn(SCORE_PILL, 'border-[1.5px] border-ink bg-brand px-[7px] py-[1.5px]')}>
+                  <Text className="font-display text-[11px] text-ink">{score1(fan.score)}</Text>
+                  <Text className="font-body-semi text-[8px] uppercase text-ink">
                     {fan.count} fan{fan.count === 1 ? '' : 's'}
                   </Text>
                 </View>
@@ -332,7 +233,7 @@ export default function Venues() {
   }, [venues.data, filter, conf, q, sort, anchor, coords.data, expScore]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View className="flex-1 bg-paper">
       <AppHeader />
       <FlashList<Venue>
         data={list}
@@ -342,66 +243,21 @@ export default function Venues() {
         keyboardDismissMode="on-drag"
         renderItem={({ item }) => <VenueCard venue={item} expert={expScore[item.id]} fan={fanScores.data?.[item.id]} />}
         ListHeaderComponent={
-          <View style={{ marginHorizontal: -10, marginBottom: 8 }}>
+          <View className="-mx-2.5 mb-2">
             {/* dark hero, web /venues parity */}
-            <View
-              style={{
-                backgroundColor: colors.inkSoft,
-                paddingHorizontal: 16,
-                paddingTop: 22,
-                paddingBottom: 18,
-                borderBottomWidth: 3,
-                borderBottomColor: colors.ink,
-              }}
-            >
-              <View
-                style={{
-                  alignSelf: 'flex-start',
-                  backgroundColor: colors.brand,
-                  borderRadius: 3,
-                  paddingHorizontal: 9,
-                  paddingVertical: 4,
-                  boxShadow: '3px 3px 0 0 #000',
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: font.sansBold,
-                    fontSize: 10,
-                    letterSpacing: 1.1,
-                    textTransform: 'uppercase',
-                    color: '#111',
-                  }}
-                >
+            <View className="border-b-[3px] border-b-ink bg-ink-soft px-4 pt-[22px] pb-[18px]">
+              <View className="self-start rounded-[3px] bg-brand px-[9px] py-1 shadow-[3px_3px_0_0_#000]">
+                <Text className="font-body-bold text-[10px] uppercase tracking-[1.1px] text-[#111]">
                   NFL · NBA · MLB · NHL · CFB · CBB
                 </Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginBottom: 14 }}>
-                <Display size={34} color="#fff">
-                  Every
-                </Display>
-                <View
-                  style={{
-                    backgroundColor: colors.brand,
-                    paddingHorizontal: 8,
-                    paddingBottom: 2,
-                    boxShadow: '4px 4px 0 0 #000',
-                  }}
-                >
-                  <Display size={34}>Venue</Display>
+              <View className="mt-3 mb-3.5 flex-row items-center gap-2">
+                <Display className="text-[34px] text-white">Every</Display>
+                <View className="bg-brand px-2 pb-0.5 shadow-[4px_4px_0_0_#000]">
+                  <Display className="text-[34px]">Venue</Display>
                 </View>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 8,
-                  backgroundColor: '#fff',
-                  borderRadius: 10,
-                  paddingHorizontal: 12,
-                  boxShadow: '4px 4px 0 0 #000',
-                }}
-              >
+              <View className="flex-row items-center gap-2 rounded-[10px] bg-white px-3 shadow-[4px_4px_0_0_#000]">
                 <Search size={16} color="#9a9a92" strokeWidth={2.5} />
                 <TextInput
                   placeholder="Search a venue, team, or city…"
@@ -409,11 +265,11 @@ export default function Venues() {
                   value={q}
                   onChangeText={setQ}
                   autoCorrect={false}
-                  style={{ flex: 1, paddingVertical: 11, fontFamily: font.sansMedium, fontSize: 14, color: colors.ink }}
+                  className="flex-1 py-[11px] font-body-md text-[14px] text-ink"
                 />
                 {q.length > 0 && (
                   <Pressable onPress={() => setQ('')} hitSlop={8}>
-                    <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>Clear</Text>
+                    <Text className="font-body-semi text-[13px] text-gold">Clear</Text>
                   </Pressable>
                 )}
               </View>
@@ -425,7 +281,7 @@ export default function Venues() {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 onContentSizeChange={() => chipsRef.current?.scrollTo({ x: 0, animated: false })}
-                contentContainerStyle={{ gap: 10, paddingTop: 16, paddingRight: 16, paddingBottom: 4 }}
+                contentContainerClassName="gap-2.5 pt-4 pr-4 pb-1"
               >
                 <CountChip label="All venues" active={filter === 'all'} onPress={() => pickFilter('all')} />
                 {CHIP_LEAGUES.map(l => (
@@ -442,7 +298,7 @@ export default function Venues() {
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 8, paddingTop: 10, paddingRight: 16 }}
+                  contentContainerClassName="gap-2 pt-2.5 pr-4"
                 >
                   <SubChip text="All conferences" active={conf === null} onPress={() => setConf(null)} />
                   {confList.map(c => (
@@ -455,48 +311,22 @@ export default function Venues() {
                   ))}
                 </ScrollView>
               )}
-              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                <Text
-                  style={{
-                    fontFamily: font.sansX,
-                    fontSize: 11,
-                    letterSpacing: 0.8,
-                    textTransform: 'uppercase',
-                    color: '#bdbdb5',
-                  }}
-                >
-                  Sort
-                </Text>
+              <View className="mt-3 flex-row flex-wrap items-center gap-2">
+                <Text className="font-body-x text-[11px] uppercase tracking-[.8px] text-[#bdbdb5]">Sort</Text>
                 <SubChip text="Top rated" active={sort === 'top'} onPress={() => pickSort('top')} />
                 <SubChip text="Near you" active={sort === 'near'} onPress={() => pickSort('near')} />
                 <SubChip text="A–Z" active={sort === 'az'} onPress={() => pickSort('az')} />
               </View>
               {sort === 'near' && anchor && !locErr && (
-                <Text style={{ marginTop: 8, fontFamily: font.sansSemi, fontSize: 11, color: '#bdbdb5' }}>
-                  Nearest to {anchor.label}
-                </Text>
+                <Text className={cn(HERO_META, 'text-[#bdbdb5]')}>Nearest to {anchor.label}</Text>
               )}
-              {sort === 'near' && locErr && (
-                <Text style={{ marginTop: 8, fontFamily: font.sansSemi, fontSize: 11, color: colors.brand }}>
-                  {locErr}
-                </Text>
-              )}
+              {sort === 'near' && locErr && <Text className={cn(HERO_META, 'text-brand')}>{locErr}</Text>}
             </View>
           </View>
         }
         ListEmptyComponent={
           venues.isLoading ? (
-            <Text
-              style={{
-                paddingHorizontal: 16,
-                paddingTop: 12,
-                fontFamily: font.sans,
-                fontSize: 13,
-                color: colors.muted,
-              }}
-            >
-              Loading venues…
-            </Text>
+            <Text className="px-4 pt-3 font-body text-[13px] text-muted">Loading venues…</Text>
           ) : (
             <EmptyState
               title="No venues here"
@@ -504,7 +334,7 @@ export default function Venues() {
             />
           )
         }
-        contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 28 }}
+        contentContainerStyle={styles.listContent}
         refreshing={venues.isRefetching}
         onRefresh={() => {
           venues.refetch();

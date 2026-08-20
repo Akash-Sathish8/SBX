@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -10,7 +10,8 @@ import { patchProfile, useProfile, useVenues } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { queryClient } from '@/lib/queryClient';
 import { useSession } from '@/auth/useSession';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 
 // ↔ web src/components/profile/EditProfileModal.tsx — avatar (upload → 128px
 // cover-cropped data URL, or a preset color), display name, bio, and up to 4
@@ -43,25 +44,14 @@ async function assetToDataUrl(asset: ImagePicker.ImagePickerAsset): Promise<stri
   return `data:image/jpeg;base64,${out.base64}`;
 }
 
-const label = {
-  fontFamily: font.sansX,
-  fontSize: 12,
-  letterSpacing: 0.5,
-  textTransform: 'uppercase',
-  color: '#111',
-} as const;
-const count = { fontFamily: font.sansBold, fontSize: 11, color: colors.muted } as const;
-const input = {
-  backgroundColor: '#fff',
-  borderWidth: 2,
-  borderColor: colors.ink,
-  borderRadius: 7,
-  paddingHorizontal: 12,
-  paddingVertical: 9,
-  fontFamily: font.sans,
-  fontSize: 14,
-  color: colors.ink,
-} as const;
+const LABEL = 'font-body-x text-[12px] uppercase tracking-[.5px] text-[#111]';
+const COUNT = 'font-body-bold text-[11px] text-muted';
+const INPUT = 'rounded-[7px] border-2 border-ink bg-white px-3 py-[9px] font-body text-[14px] text-ink';
+const FIELD = 'gap-[9px]';
+const FIELD_HEAD = 'flex-row justify-between';
+
+// textAlignVertical is a React Native-only style with no Tailwind utility.
+const styles = StyleSheet.create({ multiline: { textAlignVertical: 'top' } });
 
 export default function EditProfile() {
   const { signedIn } = useSession();
@@ -129,36 +119,30 @@ export default function EditProfile() {
   return (
     <>
       <Stack.Screen options={{ title: 'EDIT PROFILE' }} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: 40 }}
-        >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-[18px] p-[18px] pb-10">
           {/* Avatar */}
-          <View style={{ gap: 9 }}>
-            <Text style={label}>Avatar</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View className={FIELD}>
+            <Text className={LABEL}>Avatar</Text>
+            <View className="flex-row items-center gap-3.5">
               <Avatar avatar={avatar} name={p?.displayName || p?.username} size={64} />
               <Button title="Upload" variant="punch" size="sm" onPress={pickImage} />
               {avatar ? <Button title="Remove" variant="outline" size="sm" onPress={() => setAvatar(null)} /> : null}
             </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <View className="flex-row flex-wrap gap-2">
               {AVATAR_PRESETS.map((c, i) => {
                 const on = avatar === `preset:${i}`;
                 return (
+                  // The swatch fill is the preset colour itself, so it stays a style.
                   <Pressable
                     key={c}
                     accessibilityLabel={`Preset ${i + 1}`}
                     onPress={() => setAvatar(`preset:${i}`)}
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: 15,
-                      backgroundColor: c,
-                      borderWidth: 2,
-                      borderColor: colors.ink,
-                      ...(on ? { boxShadow: `0 0 0 3px ${colors.gold}` } : null),
-                    }}
+                    className={cn(
+                      'h-[30px] w-[30px] rounded-full border-2 border-ink',
+                      on && 'shadow-[0_0_0_3px_#b6a900]'
+                    )}
+                    style={{ backgroundColor: c }}
                   />
                 );
               })}
@@ -166,13 +150,13 @@ export default function EditProfile() {
           </View>
 
           {/* Display name */}
-          <View style={{ gap: 9 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={label}>Display name</Text>
-              <Text style={count}>{displayName.length}/40</Text>
+          <View className={FIELD}>
+            <View className={FIELD_HEAD}>
+              <Text className={LABEL}>Display name</Text>
+              <Text className={COUNT}>{displayName.length}/40</Text>
             </View>
             <TextInput
-              style={input}
+              className={INPUT}
               maxLength={40}
               placeholder="The name shown on your profile (e.g. Jack Settleman)"
               placeholderTextColor={colors.mutedDark}
@@ -182,13 +166,14 @@ export default function EditProfile() {
           </View>
 
           {/* Bio */}
-          <View style={{ gap: 9 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={label}>Bio</Text>
-              <Text style={count}>{bio.length}/280</Text>
+          <View className={FIELD}>
+            <View className={FIELD_HEAD}>
+              <Text className={LABEL}>Bio</Text>
+              <Text className={COUNT}>{bio.length}/280</Text>
             </View>
             <TextInput
-              style={[input, { minHeight: 84, textAlignVertical: 'top' }]}
+              className={cn(INPUT, 'min-h-[84px]')}
+              style={styles.multiline}
               multiline
               maxLength={280}
               placeholder="Season-ticket holder. Ballpark hunter. Tell people what you're about."
@@ -199,41 +184,32 @@ export default function EditProfile() {
           </View>
 
           {/* Favorites */}
-          <View style={{ gap: 9 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={label}>Favorite venues</Text>
-              <Text style={count}>{favorites.length}/4</Text>
+          <View className={FIELD}>
+            <View className={FIELD_HEAD}>
+              <Text className={LABEL}>Favorite venues</Text>
+              <Text className={COUNT}>{favorites.length}/4</Text>
             </View>
             {favorites.length ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View className="flex-row flex-wrap gap-2">
                 {favorites.map(id => (
                   <Pressable
                     key={id}
                     onPress={() => toggleFav(id)}
-                    style={{
-                      backgroundColor: colors.brand,
-                      borderWidth: 2,
-                      borderColor: colors.ink,
-                      borderRadius: 20,
-                      paddingHorizontal: 11,
-                      paddingVertical: 4,
-                    }}
+                    className="rounded-[20px] border-2 border-ink bg-brand px-[11px] py-1"
                   >
-                    <Text style={{ fontFamily: font.sansX, fontSize: 12, color: colors.ink }}>{venueName(id)} ×</Text>
+                    <Text className="font-body-x text-[12px] text-ink">{venueName(id)} ×</Text>
                   </Pressable>
                 ))}
               </View>
             ) : null}
             <TextInput
-              style={input}
+              className={INPUT}
               placeholder="Search venues to pin…"
               placeholderTextColor={colors.mutedDark}
               value={search}
               onChangeText={setSearch}
             />
-            <View
-              style={{ maxHeight: 190, borderWidth: 2, borderColor: colors.line, borderRadius: 7, overflow: 'hidden' }}
-            >
+            <View className="max-h-[190px] overflow-hidden rounded-[7px] border-2 border-line">
               <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
                 {matches.map(v => {
                   const on = favorites.includes(v.id);
@@ -243,25 +219,16 @@ export default function EditProfile() {
                       key={v.id}
                       disabled={full}
                       onPress={() => toggleFav(v.id)}
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        gap: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 9,
-                        borderBottomWidth: 1,
-                        borderBottomColor: '#f0f0f0',
-                        backgroundColor: on ? '#fffbe0' : '#fff',
-                        opacity: full ? 0.4 : 1,
-                      }}
+                      className={cn(
+                        'flex-row justify-between gap-2.5 border-b border-b-[#f0f0f0] px-3 py-[9px]',
+                        on ? 'bg-[#fffbe0]' : 'bg-white',
+                        full && 'opacity-40'
+                      )}
                     >
-                      <Text
-                        numberOfLines={1}
-                        style={{ flexShrink: 1, fontFamily: font.sansBold, fontSize: 14, color: '#222' }}
-                      >
+                      <Text numberOfLines={1} className="shrink font-body-bold text-[14px] text-[#222]">
                         {v.name}
                       </Text>
-                      <Text style={{ fontFamily: font.sans, fontSize: 12, color: colors.muted }}>{v.city ?? ''}</Text>
+                      <Text className="font-body text-[12px] text-muted">{v.city ?? ''}</Text>
                     </Pressable>
                   );
                 })}
@@ -269,9 +236,9 @@ export default function EditProfile() {
             </View>
           </View>
 
-          {err ? <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.danger }}>{err}</Text> : null}
+          {err ? <Text className="font-body-bold text-[13px] text-danger">{err}</Text> : null}
 
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
+          <View className="flex-row justify-end gap-2.5">
             <Button title="Cancel" variant="outline" onPress={close} />
             <Button title={busy ? 'Saving…' : 'Save profile'} variant="punch" loading={busy} onPress={save} />
           </View>

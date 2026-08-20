@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { View, Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { colors, font } from '@/theme/tokens';
 import { cardImg } from '@/api/config';
 
 // Team logo with an initials fallback — shown when there's no URL AND when
@@ -17,19 +16,12 @@ export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string
 
   if (!src || failedSrc === src) {
     return (
+      // size is a prop, so the box and its type scale stay in the style prop.
       <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: colors.paper,
-          borderWidth: 1,
-          borderColor: colors.line,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        className="items-center justify-center rounded-full border border-line bg-paper"
+        style={{ width: size, height: size }}
       >
-        <Text style={{ fontFamily: font.sansBold, fontSize: size * 0.32, color: colors.muted }}>
+        <Text className="font-body-bold text-muted" style={{ fontSize: size * 0.32 }}>
           {(abbr || '?').slice(0, 3).toUpperCase()}
         </Text>
       </View>

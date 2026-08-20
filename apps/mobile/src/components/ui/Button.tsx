@@ -1,51 +1,40 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { colors, font } from '@/theme/tokens';
-import { punch, punchNone } from '@/theme/shadows';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 
 type Variant = 'brand' | 'punch' | 'outline' | 'ghost' | 'dark';
 type Size = 'sm' | 'md' | 'lg';
 
-const base: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 6,
-  borderRadius: 9,
+const BASE = 'flex-row items-center justify-center gap-1.5 rounded-[9px]';
+
+const sizes: Record<Size, string> = {
+  sm: 'px-3 py-[7px]',
+  md: 'px-[18px] py-[11px]',
+  lg: 'px-[22px] py-3.5',
 };
 
-const sizes: Record<Size, ViewStyle> = {
-  sm: { paddingVertical: 7, paddingHorizontal: 12 },
-  md: { paddingVertical: 11, paddingHorizontal: 18 },
-  lg: { paddingVertical: 14, paddingHorizontal: 22 },
-};
+const textSizes: Record<Size, string> = { sm: 'text-[12px]', md: 'text-[14px]', lg: 'text-[16px]' };
 
-const textSizes: Record<Size, number> = { sm: 12, md: 14, lg: 16 };
-
-const variants: Record<Variant, { view: ViewStyle; text: TextStyle }> = {
-  brand: {
-    view: { backgroundColor: colors.brand },
-    text: { color: colors.ink },
-  },
+const variants: Record<Variant, { view: string; text: string }> = {
+  brand: { view: 'bg-brand', text: 'text-ink' },
   // The web's ticket-language CTA: yellow, 2px ink border, hard punch shadow
   // that flattens on press (the whole button translates into its shadow).
-  punch: {
-    view: { backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, ...punch },
-    text: { color: colors.ink },
-  },
-  outline: {
-    view: { backgroundColor: colors.cream, borderWidth: 2, borderColor: colors.ink },
-    text: { color: colors.ink },
-  },
-  ghost: {
-    view: { backgroundColor: 'transparent' },
-    text: { color: colors.ink },
-  },
-  dark: {
-    view: { backgroundColor: colors.ink },
-    text: { color: colors.brand },
-  },
+  punch: { view: 'bg-brand border-2 border-ink shadow-punch', text: 'text-ink' },
+  outline: { view: 'bg-cream border-2 border-ink', text: 'text-ink' },
+  ghost: { view: 'bg-transparent', text: 'text-ink' },
+  dark: { view: 'bg-ink', text: 'text-brand' },
+};
+
+// The ActivityIndicator's tint is a prop, not a style, so it cannot come from
+// a class — this mirrors each variant's text colour.
+const spinner: Record<Variant, string> = {
+  brand: colors.ink,
+  punch: colors.ink,
+  outline: colors.ink,
+  ghost: colors.ink,
+  dark: colors.brand,
 };
 
 export function Button({
@@ -56,8 +45,8 @@ export function Button({
   disabled,
   loading,
   icon,
-  style,
-  textStyle,
+  className,
+  textClassName,
 }: {
   title: string;
   onPress?: () => void;
@@ -66,17 +55,13 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   icon?: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
-  textStyle?: StyleProp<TextStyle>;
+  className?: string;
+  textClassName?: string;
 }) {
   const [pressed, setPressed] = useState(false);
   const v = variants[variant];
-  const pressedStyle: ViewStyle =
-    variant === 'punch' && pressed
-      ? { transform: [{ translateX: 3 }, { translateY: 3 }], ...punchNone }
-      : pressed
-        ? { opacity: 0.82 }
-        : {};
+  const pressedClass =
+    variant === 'punch' && pressed ? 'translate-x-[3px] translate-y-[3px] shadow-none' : pressed ? 'opacity-[.82]' : '';
   return (
     <Pressable
       accessibilityRole="button"
@@ -87,21 +72,10 @@ export function Button({
         Haptics.selectionAsync().catch(() => {});
       }}
       onPressOut={() => setPressed(false)}
-      style={[base, sizes[size], v.view, pressedStyle, (disabled || loading) && { opacity: 0.45 }, style]}
+      className={cn(BASE, sizes[size], v.view, pressedClass, (disabled || loading) && 'opacity-45', className)}
     >
-      {loading ? <ActivityIndicator size="small" color={String(v.text.color)} /> : icon}
-      <Text
-        style={[
-          {
-            fontFamily: font.sansX,
-            fontSize: textSizes[size],
-            letterSpacing: 0.6,
-            textTransform: 'uppercase',
-          },
-          v.text,
-          textStyle,
-        ]}
-      >
+      {loading ? <ActivityIndicator size="small" color={spinner[variant]} /> : icon}
+      <Text className={cn('font-body-x uppercase tracking-[.6px]', textSizes[size], v.text, textClassName)}>
         {title}
       </Text>
     </Pressable>

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import { Image } from 'expo-image';
 import { Check, Share2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { Button } from '@/components/ui/Button';
@@ -15,9 +14,14 @@ import { useSession } from '@/auth/useSession';
 import { toggleMyVisit, useMyLocalVisits } from '@/lib/myVisits';
 import { useMyRankings } from '@/lib/myRankings';
 import { cardImg } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
-import { punch } from '@/theme/shadows';
+import { cn } from '@/lib/cn';
+import { Image } from '@/theme/styled';
+import { colors } from '@/theme/tokens';
 import type { League, Venue } from '@/api/types';
+
+// FlashList is not a NativeWind interop target, so its content padding is a
+// StyleSheet rather than a contentContainerClassName.
+const styles = StyleSheet.create({ listContent: { paddingHorizontal: 10, paddingBottom: 28 } });
 
 // The personal stadium checklist — punch the buildings you've been to, league
 // by league. Lived on the Stadiums tab until the venues-focus restructure
@@ -40,66 +44,35 @@ const LEAGUE_NOUN: Partial<Record<League, string>> = {
 
 function StadiumTile({ venue, visited, onToggle }: { venue: Venue; visited: boolean; onToggle: () => void }) {
   return (
-    <Pressable onPress={onToggle} style={{ flex: 1, margin: 6 }}>
+    <Pressable onPress={onToggle} className="m-1.5 flex-1">
       <View
-        style={[
-          {
-            borderWidth: 2,
-            borderColor: visited ? colors.ink : colors.line,
-            borderRadius: 10,
-            overflow: 'hidden',
-            backgroundColor: colors.cream,
-            opacity: visited ? 1 : 0.72,
-          },
-          visited && punch,
-        ]}
+        className={cn(
+          'overflow-hidden rounded-[10px] border-2 bg-cream',
+          visited ? 'border-ink shadow-punch' : 'border-line opacity-[.72]'
+        )}
       >
         <View>
           <Image
             source={{ uri: cardImg(venue.image) }}
-            style={{ width: '100%', height: 88, backgroundColor: '#e9e9e6' }}
+            className="h-[88px] w-full bg-[#e9e9e6]"
             contentFit="cover"
             cachePolicy="disk"
           />
-          {!visited && (
-            <View
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: 'rgba(244,244,241,0.55)',
-              }}
-            />
-          )}
+          {!visited && <View className="absolute inset-0 bg-[rgba(244,244,241,0.55)]" />}
           {visited && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 6,
-                right: 6,
-                backgroundColor: colors.brand,
-                borderWidth: 2,
-                borderColor: colors.ink,
-                borderRadius: 14,
-                padding: 3,
-              }}
-            >
+            <View className="absolute right-1.5 top-1.5 rounded-[14px] border-2 border-ink bg-brand p-[3px]">
               <Check size={13} color={colors.ink} strokeWidth={3.5} />
             </View>
           )}
         </View>
-        <View style={{ padding: 8 }}>
+        <View className="p-2">
           <Text
             numberOfLines={1}
-            style={{
-              fontFamily: font.sansX,
-              fontSize: 11,
-              textTransform: 'uppercase',
-              color: visited ? colors.ink : colors.muted,
-            }}
+            className={cn('font-body-x text-[11px] uppercase', visited ? 'text-ink' : 'text-muted')}
           >
             {venue.name}
           </Text>
-          <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 10.5, color: colors.muted }}>
+          <Text numberOfLines={1} className="font-body text-[10.5px] text-muted">
             {[venue.city, venue.state].filter(Boolean).join(', ')}
           </Text>
         </View>
@@ -159,31 +132,25 @@ export default function Checklist() {
         ListHeaderComponent={
           <View>
             <SectionHeader eyebrow="Punch the ticket" title="The checklist" />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 12 }}
-            >
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4 pb-3">
               {LEAGUES.map(l => (
                 <Pill key={l.key} label={l.label} active={league === l.key} onPress={() => setLeague(l.key)} />
               ))}
             </ScrollView>
-            <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={{ fontFamily: font.sansX, fontSize: 13, color: colors.ink, textTransform: 'uppercase' }}>
+            <View className="gap-1.5 px-4 pb-2.5">
+              <View className="flex-row justify-between">
+                <Text className="font-body-x text-[13px] uppercase text-ink">
                   {done} of {list.length} punched
                 </Text>
-                <Text style={{ fontFamily: font.sans, fontSize: 12, color: colors.muted }}>
+                <Text className="font-body text-[12px] text-muted">
                   {signedIn ? 'Synced to your profile' : 'Saved on this phone'}
                 </Text>
               </View>
-              <View style={{ height: 10, backgroundColor: colors.ink, borderRadius: 6, overflow: 'hidden' }}>
+              <View className="h-2.5 overflow-hidden rounded-[6px] bg-ink">
+                {/* Fill width is the completion percentage. */}
                 <View
-                  style={{
-                    width: `${list.length ? Math.round((done / list.length) * 100) : 0}%`,
-                    height: '100%',
-                    backgroundColor: colors.brand,
-                  }}
+                  className="h-full bg-brand"
+                  style={{ width: `${list.length ? Math.round((done / list.length) * 100) : 0}%` }}
                 />
               </View>
               {done > 0 && (
@@ -193,13 +160,13 @@ export default function Checklist() {
                   size="sm"
                   icon={<Share2 size={14} color={colors.ink} />}
                   onPress={() => setSharing(true)}
-                  style={{ marginTop: 8 }}
+                  className="mt-2"
                 />
               )}
             </View>
           </View>
         }
-        contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 28 }}
+        contentContainerStyle={styles.listContent}
         refreshing={venues.isRefetching}
         onRefresh={() => {
           venues.refetch();

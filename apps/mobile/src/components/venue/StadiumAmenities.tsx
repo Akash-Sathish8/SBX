@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useVenueAmenities } from '@/api/queries';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
 import type { VenueAmenity } from '@/api/types';
 
 // ↔ web src/components/StadiumAmenities.tsx — in-stadium amenity intel
@@ -11,6 +11,10 @@ import type { VenueAmenity } from '@/api/types';
 // nothing until a venue has curated rows. v1 ports the flat grouped list only
 // — the web's schematic bowl diagram is popover-per-marker interaction the
 // web itself degrades away from; the list is the canonical surface.
+
+// NativeWind's `leading-*` is a unitless multiple of the font size, so this
+// fixed pixel leading has no class equivalent.
+const styles = StyleSheet.create({ row: { lineHeight: 20 } });
 
 const TYPE_META: Record<string, { label: string; glyph: string }> = {
   restroom: { label: 'Restrooms', glyph: '🚻' },
@@ -40,23 +44,10 @@ function FilterChip({ text, active, onPress }: { text: string; active: boolean; 
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        borderWidth: 2,
-        borderColor: colors.inkSoft,
-        borderRadius: 999,
-        paddingHorizontal: 12,
-        paddingVertical: 5,
-        backgroundColor: active ? colors.inkSoft : '#fff',
-      }}
+      className={cn('rounded-full border-2 border-ink-soft px-3 py-[5px]', active ? 'bg-ink-soft' : 'bg-white')}
     >
       <Text
-        style={{
-          fontFamily: font.sansX,
-          fontSize: 11,
-          letterSpacing: 0.4,
-          textTransform: 'uppercase',
-          color: active ? '#fff' : colors.inkSoft,
-        }}
+        className={cn('font-body-x text-[11px] uppercase tracking-[.4px]', active ? 'text-white' : 'text-ink-soft')}
       >
         {text}
       </Text>
@@ -104,47 +95,21 @@ export function StadiumAmenities({ venueId, venueName }: { venueId: string; venu
   return (
     <View>
       <SectionHeader eyebrow="In the stadium" title="Find your way around" />
-      <View style={{ paddingHorizontal: 16, gap: 12 }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-            marginTop: -6,
-          }}
-        >
-          <Text
-            style={{
-              flexShrink: 1,
-              fontFamily: font.sansSemi,
-              fontSize: 12,
-              textTransform: 'uppercase',
-              letterSpacing: 0.5,
-              color: colors.muted,
-            }}
-          >
+      <View className="gap-3 px-4">
+        <View className="-mt-1.5 flex-row items-center justify-between gap-2.5">
+          <Text className="shrink font-body-semi text-[12px] uppercase tracking-[.5px] text-muted">
             Restrooms, food, charging & gates at {venueName}
           </Text>
           {amenities.data?.officialMapUrl ? (
             <Pressable onPress={() => Linking.openURL(amenities.data!.officialMapUrl!).catch(() => {})} hitSlop={6}>
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  letterSpacing: 0.4,
-                  color: colors.inkSoft,
-                  textDecorationLine: 'underline',
-                }}
-              >
+              <Text className="font-body-x text-[11px] uppercase tracking-[.4px] text-ink-soft underline">
                 Official map ↗
               </Text>
             </Pressable>
           ) : null}
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
           {['all', ...typesPresent].map(t => (
             <FilterChip
               key={t}
@@ -156,44 +121,30 @@ export function StadiumAmenities({ venueId, venueName }: { venueId: string; venu
         </ScrollView>
 
         {groups.length === 0 ? (
-          <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.muted }}>
+          <Text className="font-body-semi text-[13px] text-muted">
             No {filter === 'all' ? 'amenities' : meta(filter).label.toLowerCase()} listed here yet.
           </Text>
         ) : (
           groups.map(g => (
             <View key={g.key}>
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 11.5,
-                  letterSpacing: 0.6,
-                  textTransform: 'uppercase',
-                  color: colors.inkSoft,
-                  borderBottomWidth: 2,
-                  borderBottomColor: colors.inkSoft,
-                  paddingBottom: 4,
-                  marginBottom: 7,
-                }}
-              >
+              <Text className="mb-[7px] border-b-2 border-b-ink-soft pb-1 font-body-x text-[11.5px] uppercase tracking-[.6px] text-ink-soft">
                 {g.label}
               </Text>
-              <View style={{ gap: 6 }}>
+              <View className="gap-1.5">
                 {g.items.map(a => (
-                  <Text key={a.id} style={{ fontFamily: font.sans, fontSize: 13.5, lineHeight: 20, color: '#2c2c2c' }}>
+                  <Text key={a.id} className="font-body text-[13.5px] text-[#2c2c2c]" style={styles.row}>
                     {meta(a.type).glyph}
                     {'  '}
-                    <Text style={{ fontFamily: font.sansBold }}>{a.name || meta(a.type).label}</Text>
+                    <Text className="font-body-bold">{a.name || meta(a.type).label}</Text>
                     {a.section ? (
-                      <Text
-                        style={{ fontFamily: font.sansBold, fontSize: 11.5, letterSpacing: 0.3, color: colors.muted }}
-                      >
+                      <Text className="font-body-bold text-[11.5px] tracking-[.3px] text-muted">
                         {'  '}NEAR SEC {a.section}
                       </Text>
                     ) : null}
-                    {a.note ? <Text style={{ color: colors.muted }}> — {a.note}</Text> : null}
+                    {a.note ? <Text className="text-muted"> — {a.note}</Text> : null}
                     {a.sourceUrl ? (
                       <Text
-                        style={{ fontSize: 12, color: '#888' }}
+                        className="text-[12px] text-[#888]"
                         onPress={() => Linking.openURL(a.sourceUrl!).catch(() => {})}
                       >
                         {' '}

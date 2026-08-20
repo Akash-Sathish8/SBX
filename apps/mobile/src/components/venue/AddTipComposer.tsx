@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button } from '@/components/ui/Button';
@@ -7,7 +7,8 @@ import { postTip } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { queryClient } from '@/lib/queryClient';
 import { useSession } from '@/auth/useSession';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 import type { PublicTip } from '@/api/types';
 
 // ↔ web src/components/WhatToKnow.tsx AddTipButton/composer — fans add a tip
@@ -83,16 +84,11 @@ const EVENT_SECTIONS = [
   },
 ];
 
-const inputStyle = {
-  backgroundColor: colors.cream,
-  borderWidth: 2,
-  borderColor: colors.line,
-  borderRadius: 10,
-  padding: 11,
-  fontFamily: font.sans,
-  fontSize: 14,
-  color: colors.ink,
-} as const;
+const INPUT = 'rounded-[10px] border-2 border-line bg-cream p-[11px] font-body text-[14px] text-ink';
+const COUNTER = 'self-end font-body text-[10.5px] text-muted-dark';
+
+// textAlignVertical is a React Native-only style with no Tailwind utility.
+const styles = StyleSheet.create({ multiline: { textAlignVertical: 'top' } });
 
 export function AddTipComposer({
   scope = 'venue',
@@ -115,13 +111,13 @@ export function AddTipComposer({
   if (!open) {
     // The web's dark rounded-full "+ Add a tip" pill.
     return (
-      <View style={{ paddingHorizontal: 16, paddingBottom: 14 }}>
+      <View className="px-4 pb-3.5">
         <Button
           title={signedIn ? '+ Add a tip' : '+ Sign in to add a tip'}
           variant="dark"
           size="md"
-          style={{ borderRadius: 999, alignSelf: 'flex-start', paddingHorizontal: 24, paddingVertical: 12 }}
-          textStyle={{ fontSize: 13, letterSpacing: 0.5, color: '#fff' }}
+          className="self-start rounded-full px-6 py-3"
+          textClassName="text-[13px] tracking-[.5px] text-white"
           onPress={() => {
             if (!signedIn) {
               router.push('/sign-in');
@@ -163,70 +159,38 @@ export function AddTipComposer({
   }
 
   return (
-    <View
-      style={{
-        marginHorizontal: 16,
-        marginBottom: 12,
-        backgroundColor: colors.cream,
-        borderWidth: 2,
-        borderColor: colors.ink,
-        borderRadius: 10,
-        padding: 12,
-        gap: 10,
-      }}
-    >
-      <Text
-        style={{
-          fontFamily: font.sansX,
-          fontSize: 12,
-          textTransform: 'uppercase',
-          letterSpacing: 0.5,
-          color: colors.ink,
-        }}
-      >
-        Add a tip
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+    <View className="mx-4 mb-3 gap-2.5 rounded-[10px] border-2 border-ink bg-cream p-3">
+      <Text className="font-body-x text-[12px] uppercase tracking-[.5px] text-ink">Add a tip</Text>
+      <View className="flex-row flex-wrap gap-1.5">
         {SECTIONS.map(s => (
           <Pressable
             key={s.key}
             onPress={() => setSection(s)}
-            style={{
-              borderWidth: 2,
-              borderColor: section.key === s.key ? colors.ink : colors.line,
-              backgroundColor: section.key === s.key ? colors.brand : '#fff',
-              borderRadius: 999,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
-            }}
+            className={cn(
+              'rounded-full border-2 px-2.5 py-1',
+              section.key === s.key ? 'border-ink bg-brand' : 'border-line bg-white'
+            )}
           >
             <Text
-              style={{
-                fontFamily: font.sansBold,
-                fontSize: 11,
-                textTransform: 'uppercase',
-                color: section.key === s.key ? colors.ink : colors.muted,
-              }}
+              className={cn('font-body-bold text-[11px] uppercase', section.key === s.key ? 'text-ink' : 'text-muted')}
             >
               {s.label}
             </Text>
           </Pressable>
         ))}
       </View>
-      <View style={{ gap: 4 }}>
+      <View className="gap-1">
         <TextInput
           placeholder={section.titlePh}
           placeholderTextColor={colors.mutedDark}
           value={title}
           onChangeText={setTitle}
           maxLength={60}
-          style={inputStyle}
+          className={INPUT}
         />
-        <Text style={{ alignSelf: 'flex-end', fontFamily: font.sans, fontSize: 10.5, color: colors.mutedDark }}>
-          {title.length}/60
-        </Text>
+        <Text className={COUNTER}>{title.length}/60</Text>
       </View>
-      <View style={{ gap: 4 }}>
+      <View className="gap-1">
         <TextInput
           placeholder={section.hint}
           placeholderTextColor={colors.mutedDark}
@@ -234,14 +198,13 @@ export function AddTipComposer({
           onChangeText={setBody}
           maxLength={500}
           multiline
-          style={[inputStyle, { minHeight: 84, textAlignVertical: 'top' }]}
+          className={cn(INPUT, 'min-h-[84px]')}
+          style={styles.multiline}
         />
-        <Text style={{ alignSelf: 'flex-end', fontFamily: font.sans, fontSize: 10.5, color: colors.mutedDark }}>
-          {body.length}/500
-        </Text>
+        <Text className={COUNTER}>{body.length}/500</Text>
       </View>
-      {err ? <Text style={{ fontFamily: font.sansSemi, fontSize: 12.5, color: colors.danger }}>{err}</Text> : null}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      {err ? <Text className="font-body-semi text-[12.5px] text-danger">{err}</Text> : null}
+      <View className="flex-row gap-2">
         <Button
           title="Post tip"
           variant="brand"
@@ -249,7 +212,7 @@ export function AddTipComposer({
           loading={posting}
           disabled={!title.trim() || !body.trim()}
           onPress={submit}
-          style={{ flex: 1 }}
+          className="flex-1"
         />
         <Button title="Cancel" variant="ghost" size="sm" onPress={() => setOpen(false)} />
       </View>

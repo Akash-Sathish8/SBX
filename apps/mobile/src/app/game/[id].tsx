@@ -8,22 +8,21 @@ import { Button } from '@/components/ui/Button';
 import { Display, Eyebrow } from '@/components/ui/Type';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useGame, useMatchScore } from '@/api/queries';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 import { gameDay, gameTime } from '@/lib/format';
 import type { GameTeam, League } from '@/api/types';
 import { LEAGUE_LABEL } from '@/api/types';
 
 function BigTeam({ team, score }: { team: GameTeam; score: number | null }) {
   return (
-    <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+    <View className="flex-1 items-center gap-1.5">
       <TeamLogo uri={team.logo} abbr={team.abbr} size={64} />
-      <Text numberOfLines={2} style={{ fontFamily: font.sansX, fontSize: 13, color: colors.ink, textAlign: 'center' }}>
+      <Text numberOfLines={2} className="text-center font-body-x text-[13px] text-ink">
         {team.displayName}
       </Text>
       {score != null && (
-        <Display size={30} color={team.winner ? colors.ink : colors.muted}>
-          {score}
-        </Display>
+        <Display className={cn('text-[30px]', team.winner ? 'text-ink' : 'text-muted')}>{score}</Display>
       )}
     </View>
   );
@@ -56,44 +55,33 @@ export default function GameDetail() {
   return (
     <>
       <Stack.Screen options={{ title: g.shortName || 'GAME' }} />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 14 }}>
-        <TicketCard style={{ padding: 16, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Eyebrow color={colors.gold}>{LEAGUE_LABEL[g.league]}</Eyebrow>
-            <View style={{ flex: 1 }} />
-            {isLive && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.live }} />}
-            <Text
-              style={{
-                fontFamily: font.sansSemi,
-                fontSize: 12,
-                textTransform: 'uppercase',
-                color: isLive ? colors.live : colors.muted,
-              }}
-            >
+      <ScrollView contentContainerClassName="gap-3.5 p-4 pb-8">
+        <TicketCard className="gap-3 p-4">
+          <View className="flex-row items-center gap-2">
+            <Eyebrow className="text-gold">{LEAGUE_LABEL[g.league]}</Eyebrow>
+            <View className="flex-1" />
+            {isLive && <View className="h-2 w-2 rounded-[4px] bg-live" />}
+            <Text className={cn('font-body-semi text-[12px] uppercase', isLive ? 'text-live' : 'text-muted')}>
               {g.state === 'pre' ? `${gameDay(g.date)} · ${gameTime(g.date)}` : detail}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+          <View className="flex-row items-start gap-2">
             <BigTeam team={g.away} score={showScores ? awayScore : null} />
-            <Display size={18} color={colors.mutedDark} style={{ marginTop: 22 }}>
-              @
-            </Display>
+            <Display className="mt-[22px] text-[18px] text-muted-dark">@</Display>
             <BigTeam team={g.home} score={showScores ? homeScore : null} />
           </View>
           <StubEdge bg={colors.paper} />
           {g.venue.name ? (
             <Pressable
               onPress={() => g.venue.id && router.push({ pathname: '/venue/[id]', params: { id: g.venue.id } })}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              className="flex-row items-center gap-2"
             >
               <MapPin size={15} color={colors.gold} />
-              <Text style={{ flex: 1, fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>
+              <Text className="flex-1 font-body-bold text-[13px] text-ink">
                 {g.venue.name}
                 {g.venue.city ? `, ${g.venue.city}` : ''}
               </Text>
-              {g.venue.id && (
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: colors.gold }}>Venue guide →</Text>
-              )}
+              {g.venue.id && <Text className="font-body-semi text-[12px] text-gold">Venue guide →</Text>}
             </Pressable>
           ) : null}
         </TicketCard>
@@ -104,7 +92,7 @@ export default function GameDetail() {
           size="lg"
           onPress={() => router.push({ pathname: '/(tabs)/rank', params: { gameId: g.id, league: g.league } })}
         />
-        <Text style={{ fontFamily: font.sans, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
+        <Text className="text-center font-body text-[12.5px] text-muted">
           Were you in the building? Rate it on the four pillars and it joins your rankings.
         </Text>
       </ScrollView>

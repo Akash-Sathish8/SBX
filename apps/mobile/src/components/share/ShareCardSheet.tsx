@@ -6,7 +6,7 @@ import * as Sharing from 'expo-sharing';
 import * as Haptics from 'expo-haptics';
 import { Share2, X } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
-import { colors, font } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { CARD_W, CARD_H } from './scaffold';
 
 // Native counterpart of the web's ShareCardModal, simpler by construction: the
@@ -47,24 +47,17 @@ export function ShareCardSheet({ onClose, children }: { onClose: () => void; chi
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: 'rgba(12,12,9,0.92)',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 24,
-        }}
-      >
+      <View className="flex-1 items-center justify-center bg-[rgba(12,12,9,0.92)] p-6">
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        {/* Every box below is derived from the measured preview scale. */}
         <View style={{ width: CARD_W * scale, height: CARD_H * scale }}>
           {/* full-size card, scale()d into the preview box (scale is about the
               center, hence the centering offsets) */}
           <View
             ref={shot}
             collapsable={false}
+            className="absolute"
             style={{
-              position: 'absolute',
               width: CARD_W,
               height: CARD_H,
               left: (CARD_W * scale - CARD_W) / 2,
@@ -78,20 +71,7 @@ export function ShareCardSheet({ onClose, children }: { onClose: () => void; chi
             onPress={onClose}
             hitSlop={8}
             accessibilityLabel="Close"
-            style={{
-              position: 'absolute',
-              top: -12,
-              right: -12,
-              width: 30,
-              height: 30,
-              borderRadius: 15,
-              backgroundColor: colors.brand,
-              borderWidth: 2,
-              borderColor: colors.ink,
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `2px 2px 0 0 ${colors.ink}`,
-            }}
+            className="absolute -right-3 -top-3 h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-ink bg-brand shadow-[2px_2px_0_0_#141410]"
           >
             <X size={16} color={colors.ink} strokeWidth={3} />
           </Pressable>
@@ -102,17 +82,9 @@ export function ShareCardSheet({ onClose, children }: { onClose: () => void; chi
           loading={busy}
           icon={<Share2 size={15} color={colors.ink} />}
           onPress={share}
-          style={{ marginTop: 22, alignSelf: 'stretch' }}
+          className="mt-[22px] self-stretch"
         />
-        <Text
-          style={{
-            marginTop: 10,
-            fontFamily: font.sans,
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.55)',
-            textAlign: 'center',
-          }}
-        >
+        <Text className="mt-2.5 text-center font-body text-[12px] text-[rgba(255,255,255,0.55)]">
           Save, AirDrop or post it from the share sheet
         </Text>
       </View>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Avatar } from '@/components/Avatar';
@@ -12,13 +12,16 @@ import { Display, Eyebrow } from '@/components/ui/Type';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { follow, unfollow, usePublicProfile, useInvalidate } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
-import { colors, font } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
+
+// NativeWind's `leading-*` is a unitless multiple of the font size, so this
+// fixed pixel leading has no class equivalent.
+const styles = StyleSheet.create({ bio: { lineHeight: 19 } });
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <Display size={18}>{value}</Display>
+    <View className="flex-1 items-center">
+      <Display className="text-[18px]">{value}</Display>
       <Eyebrow>{label}</Eyebrow>
     </View>
   );
@@ -58,16 +61,16 @@ export default function PublicProfile() {
   return (
     <>
       <Stack.Screen options={{ title: `@${p.username}`.toUpperCase() }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <View style={{ padding: 16 }}>
-          <TicketCard style={{ padding: 16, gap: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <ScrollView contentContainerClassName="pb-8">
+        <View className="p-4">
+          <TicketCard className="gap-3 p-4">
+            <View className="flex-row items-center gap-3.5">
               <Avatar avatar={p.avatar} name={p.displayName || p.username} size={54} />
-              <View style={{ flex: 1 }}>
-                <Display size={19} numberOfLines={1}>
+              <View className="flex-1">
+                <Display className="text-[19px]" numberOfLines={1}>
                   {p.displayName || p.username}
                 </Display>
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>@{p.username}</Text>
+                <Text className="font-body-semi text-[13px] text-gold">@{p.username}</Text>
               </View>
               {!p.mine && (
                 <Button
@@ -80,9 +83,11 @@ export default function PublicProfile() {
               )}
             </View>
             {p.bio ? (
-              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>{p.bio}</Text>
+              <Text className="font-body text-[13px] text-muted" style={styles.bio}>
+                {p.bio}
+              </Text>
             ) : null}
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+            <View className="flex-row border-t border-t-line pt-3">
               <Stat label="Logged" value={p.rankings.length} />
               <Stat label="Followers" value={p.followers} />
               <Stat label="Following" value={p.following} />
@@ -95,38 +100,23 @@ export default function PublicProfile() {
           p.rankings.slice(0, 15).map((r, i) => (
             <View
               key={r.gameId}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                marginHorizontal: 16,
-                marginBottom: 8,
-                backgroundColor: colors.cream,
-                borderWidth: 1,
-                borderColor: colors.line,
-                borderRadius: 9,
-                padding: 10,
-              }}
+              className="mx-4 mb-2 flex-row items-center gap-2.5 rounded-[9px] border border-line bg-cream p-2.5"
             >
-              <Display size={15} color={colors.mutedDark}>
-                {String(i + 1).padStart(2, '0')}
-              </Display>
+              <Display className="text-[15px] text-muted-dark">{String(i + 1).padStart(2, '0')}</Display>
               <TeamLogo uri={r.awayLogo} abbr={r.away} size={22} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>
+              <View className="flex-1">
+                <Text numberOfLines={1} className="font-body-bold text-[13px] text-ink">
                   {r.away} @ {r.home}
                 </Text>
-                <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 11, color: colors.muted }}>
+                <Text numberOfLines={1} className="font-body text-[11px] text-muted">
                   {r.venue}
                 </Text>
               </View>
-              <Text style={{ fontFamily: font.display, fontSize: 15, color: colors.gold }}>{score1(r.score)}</Text>
+              <Text className="font-display text-[15px] text-gold">{score1(r.score)}</Text>
             </View>
           ))
         ) : (
-          <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
-            No games logged yet.
-          </Text>
+          <Text className="px-4 font-body text-[13px] text-muted">No games logged yet.</Text>
         )}
 
         {p.reviews.length > 0 && (

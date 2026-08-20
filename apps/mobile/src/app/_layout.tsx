@@ -1,6 +1,6 @@
 import '../global.css';
 import { useEffect } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClientProvider, focusManager } from '@tanstack/react-query';
 import { TRPCProvider, trpcClient } from '@/api/trpc';
@@ -19,7 +19,13 @@ import {
 import { queryClient } from '@/lib/queryClient';
 import { colors, font } from '@/theme/tokens';
 
+// Everything below the GestureHandlerRootView is navigation CONFIG, not view
+// styling: react-navigation takes header/content styling as option objects, so
+// these are the app's one legitimate home for style literals.
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+const styles = StyleSheet.create({ root: { flex: 1 } });
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -46,7 +52,8 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    // GestureHandlerRootView is not a NativeWind interop target.
+    <GestureHandlerRootView style={styles.root}>
       <QueryClientProvider client={queryClient}>
         <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
           <StatusBar style="dark" />

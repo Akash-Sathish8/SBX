@@ -1,31 +1,19 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '@/theme/tokens';
-import { punch } from '@/theme/shadows';
+import { View } from 'react-native';
+import { cn } from '@/lib/cn';
 
 // Cream ticket stock with a 2px ink border and hard punch shadow — the base
 // surface of the Snapback ticket language.
 export function TicketCard({
   children,
-  style,
+  className,
   shadow = true,
 }: {
   children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
   shadow?: boolean;
 }) {
   return (
-    <View
-      style={[
-        {
-          backgroundColor: colors.cream,
-          borderWidth: 2,
-          borderColor: colors.ink,
-          borderRadius: 10,
-        },
-        shadow && punch,
-        style,
-      ]}
-    >
+    <View className={cn('rounded-[10px] border-2 border-ink bg-cream', shadow && 'shadow-punch', className)}>
       {children}
     </View>
   );
