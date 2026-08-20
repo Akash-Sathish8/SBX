@@ -69,7 +69,7 @@ export function Slider({
         style={{ height: HIT_H, justifyContent: 'center' }}
         accessible
         accessibilityRole="adjustable"
-        accessibilityValue={{ min, max, now: Math.round(value * 10) / 10 }}
+        accessibilityValue={{ min, max, now: Math.round(value) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => {
           const delta = e.nativeEvent.actionName === 'increment' ? 1 : -1
