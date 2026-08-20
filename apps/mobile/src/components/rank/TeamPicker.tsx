@@ -22,11 +22,13 @@ export function TeamPicker({
   onLeague,
   onPick,
 }: {
-  league: League;
+  league: League | null;
   onLeague: (l: League) => void;
   onPick: (t: TeamInfo) => void;
 }) {
-  const teams = useTeams(league);
+  // No league picked yet = nothing fetched. Opening the tab should cost zero
+  // requests; the roster for a sport only loads once you choose that sport.
+  const teams = useTeams(league ?? undefined, { enabled: Boolean(league) });
   const [q, setQ] = useState('');
 
   const ql = q.trim().toLowerCase();
@@ -44,9 +46,9 @@ export function TeamPicker({
 
   return (
     <View className="gap-3.5">
-      <Text className={STEP_TEXT}>Step 1 · Which team did you go see?</Text>
+      <Text className={STEP_TEXT}>{league ? 'Step 1 · Which team did you go see?' : 'Step 1 · Pick a sport'}</Text>
       <LeagueTabs league={league} onLeague={onLeague} />
-      <SearchBox value={q} onChangeText={setQ} placeholder="Search a team…" />
+      {league ? <SearchBox value={q} onChangeText={setQ} placeholder="Search a team…" /> : null}
 
       {teams.isLoading ? <Text className={LOADING_TEXT}>Loading teams…</Text> : null}
       {teams.isError ? <Text className={EMPTY_TEXT}>Couldn't load teams. Try again.</Text> : null}

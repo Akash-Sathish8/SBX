@@ -19,6 +19,10 @@ export const gamesRouter = router({
           team: z.string().optional(),
           venueId: z.string().optional(),
           limit: z.number().int().positive().optional(),
+          // listGames caps rows (2000) and defaults to ascending, so a limited
+          // window silently drops its NEWEST games. Callers paginating recent
+          // history pass 'desc' to make the cap bite the oldest instead.
+          order: z.enum(['asc', 'desc']).optional(),
         })
         .optional()
     )
@@ -30,6 +34,7 @@ export const gamesRouter = router({
         team: input?.team,
         venueId: input?.venueId,
         limit: input?.limit,
+        order: input?.order,
       })
     ),
 

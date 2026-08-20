@@ -6,19 +6,27 @@ import type { AssistantTurn, Game, League, SearchData, UserRanking } from './typ
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
-export function useGames(params: {
-  league?: League;
-  from?: string;
-  to?: string;
-  venueId?: string;
-  team?: string;
-  limit?: number;
-}) {
+export function useGames(
+  params: {
+    league?: League;
+    from?: string;
+    to?: string;
+    venueId?: string;
+    team?: string;
+    limit?: number;
+    order?: 'asc' | 'desc';
+  },
+  // keepPrevious: hold the last window's rows while a WIDER one loads, so a
+  // paginating list (the log funnel's GamePicker) doesn't blank out mid-scroll.
+  opts?: { enabled?: boolean; keepPrevious?: boolean }
+) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v != null) qs.set(k, String(v));
   return useQuery({
     queryKey: ['games', qs.toString()],
     queryFn: () => trpcClient.games.list.query(params),
+    enabled: opts?.enabled ?? true,
+    placeholderData: opts?.keepPrevious ? prevData => prevData : undefined,
     staleTime: 2 * MIN,
   });
 }
@@ -34,11 +42,18 @@ export function useGame(id: string | undefined, league: League | undefined) {
   });
 }
 
-export function useVenues(league?: League) {
+// Shared so a one-off queryClient.fetchQuery hits the same cache entry as the
+// hook (the rank flow needs this list once, at save time, without subscribing).
+export const venuesQuery = (league?: League) => ({
+  queryKey: ['venues', league ?? 'all'],
+  queryFn: () => trpcClient.venues.list.query({ league }),
+  staleTime: 24 * HOUR,
+});
+
+export function useVenues(league?: League, opts?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: ['venues', league ?? 'all'],
-    queryFn: () => trpcClient.venues.list.query({ league }),
-    staleTime: 24 * HOUR,
+    ...venuesQuery(league),
+    enabled: opts?.enabled ?? true,
   });
 }
 
@@ -47,10 +62,11 @@ export function useVenue(id: string | undefined) {
   return { ...venues, venue: id ? venues.data?.find(v => v.id === id) : undefined };
 }
 
-export function useTeams(league?: League) {
+export function useTeams(league?: League, opts?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['teams', league ?? 'all'],
     queryFn: () => trpcClient.teams.list.query({ league }),
+    enabled: opts?.enabled ?? true,
     staleTime: 24 * HOUR,
   });
 }

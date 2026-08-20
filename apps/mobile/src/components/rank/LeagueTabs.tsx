@@ -6,7 +6,7 @@ import { LEAGUE_LABEL, RANKABLE_LEAGUES, type League } from '@/api/types';
 // onto one phone row: same square-cornered 2px #111 chips with a brand-yellow
 // active fill, sized down and evenly split so all six leagues fit a single
 // line on any device.
-export function LeagueTabs({ league, onLeague }: { league: League; onLeague: (l: League) => void }) {
+export function LeagueTabs({ league, onLeague }: { league: League | null; onLeague: (l: League) => void }) {
   return (
     <View className="flex-row gap-1.5">
       {RANKABLE_LEAGUES.map(l => (
