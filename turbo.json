@@ -34,6 +34,13 @@
     "deploy": {
       "dependsOn": ["build", "test"],
       "cache": false
+    },
+    "cf:typegen": {
+      "inputs": ["wrangler.jsonc", "package.json"],
+      "outputs": ["worker-configuration.d.ts"]
+    },
+    "web#typecheck": {
+      "dependsOn": ["^build", "web#cf:typegen"]
     }
   }
 }

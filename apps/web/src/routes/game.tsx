@@ -297,6 +297,7 @@ function GameContent({ g }: { g: Game }) {
             <>
               <ExpertNotes scope="venue" targetId={venue.id} />
               <WhatToKnow
+                key={`venue:${venue.id}`}
                 scope="venue"
                 targetId={venue.id}
                 leagues={venue.teams.length ? venue.teams.map(t => t.league) : [g.league]}
@@ -317,6 +318,7 @@ function GameContent({ g }: { g: Game }) {
             <>
               <ExpertNotes scope="event" targetId={`${g.league}:${g.id}`} />
               <WhatToKnow
+                key={`event:${g.league}:${g.id}`}
                 scope="event"
                 targetId={`${g.league}:${g.id}`}
                 leagues={[g.league]}

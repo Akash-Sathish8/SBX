@@ -13,12 +13,13 @@
     "dev:mobile": "turbo run dev --filter=./apps/mobile",
     "build": "turbo run build",
     "test": "turbo run test",
-    "format": "oxfmt --write",
-    "lint": "oxfmt --check && oxlint",
-    "check": "format && turbo run lint -- --fix",
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "check": "oxfmt && oxlint --fix",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean && bun x rimraf .turbo node_modules",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "format:check": "oxfmt --check"
   },
   "devDependencies": {
     "@types/bun": "latest",

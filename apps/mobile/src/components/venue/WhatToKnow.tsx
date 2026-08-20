@@ -699,11 +699,8 @@ export function WhatToKnow({ scope, targetId }: { scope: 'venue' | 'event'; targ
   // Open photo viewer for a tapped tip thumbnail (paged across that author's set).
   const [lbx, setLbx] = useState<{ photos: FieldPhoto[]; index: number; credit: string } | null>(null);
 
-  useEffect(() => {
-    openInit.current = false;
-    setOpenSecs({});
-    setExpanded({});
-  }, [scope, targetId]);
+  // No reset effect: callers pass a `key` keyed on scope+targetId, so a target
+  // change remounts this component and every piece of state resets with it.
 
   const synMap = useMemo(() => {
     const map: Record<string, SectionSynopsis> = {};

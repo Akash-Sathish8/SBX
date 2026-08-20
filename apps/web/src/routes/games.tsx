@@ -77,18 +77,21 @@ function Games() {
   }, [filter]);
 
   const q = query.trim().toLowerCase();
+  // One stable past/upcoming boundary for the session. Reading the clock during
+  // render is impure (and the split only ever needed a single snapshot).
+  const [now] = useState(() => Date.now());
+
   // Searching = hunting for a SPECIFIC game: most recent result first, then
   // upcoming soonest-first. Browsing keeps the timeline order.
   const list = useMemo(() => {
     if (!all) return [];
     const matches = all.filter(g => !q || matchText(g).indexOf(q) > -1);
     if (!q) return matches;
-    const now = Date.now();
     const ts = (g: Game) => new Date(g.date).getTime();
     const past = matches.filter(g => ts(g) <= now).sort((a, b) => b.date.localeCompare(a.date));
     const upcoming = matches.filter(g => ts(g) > now).sort((a, b) => a.date.localeCompare(b.date));
     return [...past, ...upcoming];
-  }, [all, q]);
+  }, [all, q, now]);
   const showList = filter !== 'all' || !!q || reveal;
   // Today's slate (local calendar day) — the honest default view.
   const today = useMemo(() => {

@@ -262,9 +262,14 @@ export function Reviews({
 
   // The post-rank handoff sets startOpen, but auth resolves async — so startOpen
   // can flip true after mount (once `user` loads). Open the form when it does.
-  useEffect(() => {
+  // React's "adjust state when a prop changes" pattern. `open` is also driven by
+  // the user (they can close the form), so it cannot simply be derived — but the
+  // sync belongs in render, not an effect.
+  const [seenStartOpen, setSeenStartOpen] = useState(startOpen);
+  if (startOpen !== seenStartOpen) {
+    setSeenStartOpen(startOpen);
     if (startOpen) setOpen(true);
-  }, [startOpen]);
+  }
 
   const submit = async () => {
     const text = draft.trim();

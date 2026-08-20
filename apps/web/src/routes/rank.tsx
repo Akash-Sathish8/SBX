@@ -268,18 +268,6 @@ function RankPage() {
       filename: `snapback-rating-${r.gameId}.png`,
     });
 
-  // Deep link (?edit=<gameId>) from the profile Diary: open that game's edit
-  // panel once the ballot has hydrated. Consumed at most once per visit.
-  const editConsumed = useRef(false);
-  useEffect(() => {
-    if (!hydrated || !editParam || editConsumed.current) return;
-    const r = mine.find(m => m.gameId === editParam);
-    if (r) {
-      editConsumed.current = true;
-      startEdit(r);
-    }
-  }, [hydrated, editParam, mine]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Row click -> re-open the rate panel, pre-filled. The panel needs the real
   // Game (benchmarks resolve from it), so fetch it by id first.
   const startEdit = (r: MyRank) => {
@@ -293,6 +281,19 @@ function RankPage() {
       })
       .catch(() => setEditErr("Couldn't load that game to re-rate it."));
   };
+  // Deep link (?edit=<gameId>) from the profile Diary: open that game's edit
+  // panel once the ballot has hydrated. Consumed at most once per visit.
+  const editConsumed = useRef(false);
+  useEffect(() => {
+    if (!hydrated || !editParam || editConsumed.current) return;
+    const r = mine.find(m => m.gameId === editParam);
+    if (r) {
+      editConsumed.current = true;
+      // oxlint-disable-next-line react/set-state-in-effect -- startEdit clears the error synchronously, but the trigger is the ?edit= URL param: an external input with no in-component event to hang this off. Fires at most once per visit (editConsumed).
+      startEdit(r);
+    }
+  }, [hydrated, editParam, mine]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Show the picker up front when the list is empty; otherwise it's behind "Add".
   const showAdd = adding || (hydrated && mine.length === 0);
 

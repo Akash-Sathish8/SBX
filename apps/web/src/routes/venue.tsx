@@ -608,6 +608,7 @@ function VenueContent({
           <div className={ssubCls}>Insider tips &amp; reviews from fans who've actually been to {v.name}</div>
           <ExpertNotes scope="venue" targetId={v.id} />
           <WhatToKnow
+            key={`venue:${v.id}`}
             scope="venue"
             targetId={v.id}
             leagues={v.teams.map(t => t.league)}

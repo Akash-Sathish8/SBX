@@ -405,12 +405,8 @@ export function WhatToKnow({
   // auto-open below waits for BOTH fetches); {} once resolved, even on error.
   const [synopses, setSynopses] = useState<Record<string, Synopsis> | null>(null);
   const [tipsLoaded, setTipsLoaded] = useState(false);
-  useEffect(() => {
-    openInit.current = false;
-    setOpenSecs(null);
-    setSynopses(null);
-    setTipsLoaded(false);
-  }, [scope, targetId]);
+  // No reset effect: callers pass a `key` keyed on scope+targetId, so a target
+  // change remounts this component and every piece of state resets with it.
 
   // Load tips for this target (client-only; re-runs if the target changes, and
   // on auth change — `mine` and `myVote` depend on who's asking).

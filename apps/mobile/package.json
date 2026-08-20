@@ -11,7 +11,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "dev": "expo start",
-    "check-types": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@better-auth/expo": "1.6.23",

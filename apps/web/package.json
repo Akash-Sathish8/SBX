@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
-    "cf:typegen": "wrangler types dev",
+    "cf:typegen": "wrangler types",
     "db:generate": "bun --cwd ../../packages/db run db:generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",

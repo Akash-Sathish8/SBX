@@ -200,7 +200,7 @@ export default function VenueDetail() {
         <ExpertNotes scope="venue" targetId={venue.id} />
 
         <SectionHeader eyebrow="From fans who went" title="What to know" />
-        <WhatToKnow scope="venue" targetId={venue.id} />
+        <WhatToKnow key={`venue:${venue.id}`} scope="venue" targetId={venue.id} />
 
         <SectionHeader eyebrow="The word" title="Reviews" />
         <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>

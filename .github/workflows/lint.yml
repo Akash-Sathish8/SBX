@@ -27,5 +27,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Separate steps on purpose: chaining these with `&&` meant a formatting
+      # failure short-circuited the linter and reported a false green.
+      - name: Check formatting
+        run: bun run format:check
+
       - name: Run lint
+        if: '!cancelled()'
         run: bun run lint
