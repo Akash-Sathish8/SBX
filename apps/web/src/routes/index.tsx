@@ -12,7 +12,6 @@ import { SPORTS, LEAGUES, COLLEGE_LEAGUES } from '../lib/sports';
 import { cardImg } from '../lib/img';
 import type { Venue } from '../lib/espn';
 import { expImage, type Experience } from '../lib/experiences';
-import { matchVenueForExperience } from '../lib/experienceMatch';
 import { FanScorePill, useFanScores } from '../components/FanScore';
 import { ChecklistBand } from '../components/checklist/ChecklistBand';
 import { COLLECTIONS } from '../lib/collections';
@@ -149,7 +148,7 @@ function Home() {
         ? exps.slice(0, 7).map(e => ({
             ...e,
             image: e.image ?? expImage(e.name, venues ?? []),
-            venueId: matchVenueForExperience(e.name, venues ?? [])?.id,
+            venueId: e.venueId ?? undefined,
           }))
         : null,
     [exps, venues]

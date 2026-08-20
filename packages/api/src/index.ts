@@ -41,5 +41,7 @@ export const responseMeta = createResponseMeta(appRouter);
 export const createCaller = createCallerFactory(appRouter);
 
 export type { Context, AuthUser } from './trpc/context';
-export { EXPERIENCES } from './data/experiences';
-export type { Experience, ExperiencesPayload } from './data/experiences';
+// experiences.json is now only a SEED input (scripts/seed-experiences.mjs) —
+// the runtime type is the D1 row.
+export type { Experience } from '@sbx/db';
+export type ExperiencesPayload = { count: number; sports: string[]; experiences: import('@sbx/db').Experience[] };

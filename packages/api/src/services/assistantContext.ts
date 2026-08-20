@@ -1,4 +1,3 @@
-import { EXPERIENCES } from '../data/experiences';
 // Shared grounding-context builder for the AI assistant.
 //
 // Everything the assistant is allowed to know comes from here: real rows in D1
@@ -24,6 +23,7 @@ import {
   type Tip,
   type Review,
   type VenueFanStats,
+  listExperiences,
 } from '@sbx/db';
 import type { Game, Venue } from '../lib/espn';
 import { SPORTS, isLeague, type League } from '../lib/sports';
@@ -185,7 +185,8 @@ export async function getEventContext(targetId: string): Promise<AssistantContex
 // venue/game (home, /venues, /rankings, …). Grounded in Snapback's experience
 // rankings (the core ranked dataset) plus a short overview of what the site covers.
 export async function getGeneralContext(): Promise<AssistantContext> {
-  const exps = EXPERIENCES.experiences;
+  // From D1, so a hidden experience never reaches the assistant either.
+  const exps = await listExperiences();
   const ranked = exps.map(
     e =>
       `#${e.rank} ${e.name} (${e.location}, ${e.sport}): fans ${e.fans}, food ${e.food}, unique ${e.unique}, stadium ${e.stadium}, overall ${e.final}`
