@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
@@ -29,7 +29,21 @@ export function Slider({
   step?: number;
 }) {
   const [width, setWidth] = useState(0);
+
+  // Tick once per whole-number crossing. This lives in an effect, keyed on the
+  // COMMITTED value, rather than inside the gesture callbacks: a ref reachable
+  // from a closure built during render trips react(refs), and the linter cannot
+  // tell that a gesture callback is deferred. Driving it from `value` also gives
+  // the accessibility increment/decrement actions haptics, which the old
+  // gesture-only version never fired.
   const lastWhole = useRef(Math.round(value));
+  useEffect(() => {
+    const whole = Math.round(value);
+    if (whole !== lastWhole.current) {
+      lastWhole.current = whole;
+      Haptics.selectionAsync().catch(() => {});
+    }
+  }, [value]);
 
   // The thumb travels edge-to-edge inside the track, so position maps against
   // (width - THUMB) with the touch x re-centered on the thumb.
@@ -39,13 +53,7 @@ export function Slider({
     const ratio = Math.min(1, Math.max(0, (x - THUMB / 2) / travel));
     const raw = min + ratio * (max - min);
     const snapped = Math.min(max, Math.max(min, Math.round(raw / step) * step));
-    const next = Math.round(snapped * 10) / 10;
-    const whole = Math.round(next);
-    if (whole !== lastWhole.current) {
-      lastWhole.current = whole;
-      Haptics.selectionAsync().catch(() => {});
-    }
-    onChange(next);
+    onChange(Math.round(snapped * 10) / 10);
   };
 
   // Value moves only once a gesture COMMITS — pan activation (±4px horizontal)
