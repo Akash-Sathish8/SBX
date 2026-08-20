@@ -16,7 +16,7 @@
     "./sql": "./src/sql.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "build": "tsc --noEmit false --declaration --emitDeclarationOnly --outDir dist"
   },

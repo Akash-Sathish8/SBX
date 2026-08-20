@@ -28,7 +28,7 @@
     "lint": {
       "dependsOn": ["^lint"]
     },
-    "check-types": {
+    "typecheck": {
       "dependsOn": ["^build"]
     },
     "deploy": {

@@ -15,9 +15,8 @@
     "test": "turbo run test",
     "format": "oxfmt --write",
     "lint": "oxfmt --check && oxlint",
-    "check-types": "turbo run check-types",
     "check": "format && turbo run lint -- --fix",
-    "type-check": "turbo run type-check",
+    "typecheck": "turbo run typecheck",
     "clean": "turbo run clean && bun x rimraf .turbo node_modules",
     "doctor": "npx react-doctor@latest"
   },
