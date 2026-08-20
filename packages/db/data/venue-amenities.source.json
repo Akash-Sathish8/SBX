@@ -3,12 +3,7 @@
     "venueName": "Yankee Stadium",
     "asOf": "2026-07-21",
     "officialMapUrl": "https://www.mlb.com/yankees/ballpark/concourse-map",
-    "levels": [
-      "Field Level (100s)",
-      "Main Level (200s)",
-      "Terrace Level (300s)",
-      "Grandstand (400s)"
-    ],
+    "levels": ["Field Level (100s)", "Main Level (200s)", "Terrace Level (300s)", "Grandstand (400s)"],
     "amenities": [
       {
         "type": "food",
@@ -74,10 +69,7 @@
     "venueName": "Madison Square Garden",
     "asOf": "2026-07-21",
     "officialMapUrl": "https://www.msg.com/madison-square-garden/venue-guide/",
-    "levels": [
-      "Madison Concourse (100s)",
-      "Garden Concourse (200s)"
-    ],
+    "levels": ["Madison Concourse (100s)", "Garden Concourse (200s)"],
     "amenities": [
       {
         "type": "gate",
@@ -125,11 +117,7 @@
     "venueName": "SoFi Stadium",
     "asOf": "2026-07-21",
     "officialMapUrl": "https://www.sofistadium.com/plan-your-visit/a-z-guide",
-    "levels": [
-      "Level 3 (100s & 200s)",
-      "Level 6 (300s & 400s)",
-      "Level 8 (500s)"
-    ],
+    "levels": ["Level 3 (100s & 200s)", "Level 6 (300s & 400s)", "Level 8 (500s)"],
     "amenities": [
       {
         "type": "charging",
@@ -287,11 +275,7 @@
     "venueName": "Mercedes-Benz Stadium",
     "asOf": "2026-07-21",
     "officialMapUrl": "https://www.mercedesbenzstadium.com/a-to-z-guide",
-    "levels": [
-      "100 Concourse",
-      "200 Concourse",
-      "300 Concourse"
-    ],
+    "levels": ["100 Concourse", "200 Concourse", "300 Concourse"],
     "amenities": [
       {
         "type": "guest-services",

@@ -1,10 +1,10 @@
-import { Pressable, Text, View } from 'react-native'
-import { Image } from 'expo-image'
-import { router } from 'expo-router'
-import { colors, font } from '@/theme/tokens'
-import { punch } from '@/theme/shadows'
-import { cardImg } from '@/api/config'
-import type { Venue } from '@/api/types'
+import { Pressable, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { colors, font } from '@/theme/tokens';
+import { punch } from '@/theme/shadows';
+import { cardImg } from '@/api/config';
+import type { Venue } from '@/api/types';
 
 // Photo-ticket grid tile for a venue.
 export function VenueTicket({ venue }: { venue: Venue }) {
@@ -51,5 +51,5 @@ export function VenueTicket({ venue }: { venue: Venue }) {
         </View>
       </View>
     </Pressable>
-  )
+  );
 }

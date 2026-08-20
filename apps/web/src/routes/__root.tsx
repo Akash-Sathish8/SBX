@@ -1,11 +1,11 @@
-import { useEffect } from 'react'
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import { prewarmShared } from '../lib/dataCache'
-import { initPwa } from '../lib/pwa'
-import { AuthProvider } from '../components/auth/AuthProvider'
-import { AssistantChat } from '../components/AssistantChat'
+import { useEffect } from 'react';
+import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router';
+import { prewarmShared } from '../lib/dataCache';
+import { initPwa } from '../lib/pwa';
+import { AuthProvider } from '../components/auth/AuthProvider';
+import { AssistantChat } from '../components/AssistantChat';
 
-import appCss from '../styles.css?url'
+import appCss from '../styles.css?url';
 // Eagerly preload every page's stylesheet at startup so client-side navigation
 // applies page CSS from cache near-instantly — mitigates the flash of unstyled
 // content (FOUC) from the per-route <link> loading after the HTML paints. Kept as
@@ -13,8 +13,8 @@ import appCss from '../styles.css?url'
 // that styles each page on first/SSR paint, incl. CSS shared across routes.
 // (entries drop out of this list as each page converts to Tailwind and its
 // css file is deleted — games/venues/teams/conferences are already gone)
-import agendaCss from '../pages/agenda.css?url'
-import shareCss from '../pages/share.css?url'
+import agendaCss from '../pages/agenda.css?url';
+import shareCss from '../pages/share.css?url';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -57,13 +57,16 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
-})
+});
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   // Warm the JSON every interior route shares (games index, fan intel) + the
   // logo right after first paint, so the first navigation already has its data.
   // initPwa: service-worker registration (prod only) + install-prompt capture.
-  useEffect(() => { prewarmShared(); initPwa() }, [])
+  useEffect(() => {
+    prewarmShared();
+    initPwa();
+  }, []);
   return (
     <html lang="en">
       <head>
@@ -78,5 +81,5 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

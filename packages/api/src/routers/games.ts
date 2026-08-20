@@ -1,31 +1,37 @@
-import { z } from 'zod'
-import { router, publicProcedure } from '../trpc/init'
-import { listGames, getGame, getNextHomeGames } from '@sbx/db'
-import { getMatchScore } from '../lib/espn'
-import { isLeague } from '../lib/sports'
-import type { League } from '../lib/sports'
+import { z } from 'zod';
+import { router, publicProcedure } from '../trpc/init';
+import { listGames, getGame, getNextHomeGames } from '@sbx/db';
+import { getMatchScore } from '../lib/espn';
+import { isLeague } from '../lib/sports';
+import type { League } from '../lib/sports';
 
-const leagueOpt = z.string().refine(isLeague, 'league must be a known league').optional()
+const leagueOpt = z.string().refine(isLeague, 'league must be a known league').optional();
 
 export const gamesRouter = router({
   list: publicProcedure
     .meta({ cache: 'public, s-maxage=20, stale-while-revalidate=60' })
-    .input(z.object({
-      league: leagueOpt,
-      from: z.string().optional(),
-      to: z.string().optional(),
-      team: z.string().optional(),
-      venueId: z.string().optional(),
-      limit: z.number().int().positive().optional(),
-    }).optional())
-    .query(({ input }) => listGames({
-      league: input?.league as League | undefined,
-      from: input?.from,
-      to: input?.to,
-      team: input?.team,
-      venueId: input?.venueId,
-      limit: input?.limit,
-    })),
+    .input(
+      z
+        .object({
+          league: leagueOpt,
+          from: z.string().optional(),
+          to: z.string().optional(),
+          team: z.string().optional(),
+          venueId: z.string().optional(),
+          limit: z.number().int().positive().optional(),
+        })
+        .optional()
+    )
+    .query(({ input }) =>
+      listGames({
+        league: input?.league as League | undefined,
+        from: input?.from,
+        to: input?.to,
+        team: input?.team,
+        venueId: input?.venueId,
+        limit: input?.limit,
+      })
+    ),
 
   byId: publicProcedure
     .meta({ cache: 'public, s-maxage=20, stale-while-revalidate=60' })
@@ -39,11 +45,13 @@ export const gamesRouter = router({
 
   matchScore: publicProcedure
     .meta({ cache: 'public, s-maxage=45, stale-while-revalidate=60' })
-    .input(z.object({
-      league: z.string().refine(isLeague, 'league must be a known league'),
-      date: z.string().min(1),
-      home: z.string().min(1),
-      away: z.string().min(1),
-    }))
+    .input(
+      z.object({
+        league: z.string().refine(isLeague, 'league must be a known league'),
+        date: z.string().min(1),
+        home: z.string().min(1),
+        away: z.string().min(1),
+      })
+    )
     .query(({ input }) => getMatchScore(input.league as never, input.date, input.home, input.away)),
-})
+});

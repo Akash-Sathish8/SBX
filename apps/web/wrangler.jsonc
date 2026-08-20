@@ -12,8 +12,8 @@
   "routes": [
     {
       "pattern": "sbx.snapbacksports.com",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   // Keep the workers.dev URL and per-version preview URLs alive alongside the
   // custom domain (adding `routes` would otherwise disable both by default).
@@ -23,18 +23,18 @@
     "enabled": true,
     // Full logging for launch visibility; lower (e.g. 0.1) to cap log cost
     // once traffic is steady.
-    "head_sampling_rate": 1
+    "head_sampling_rate": 1,
   },
   // Refresh today's live game scores in D1 every 2 minutes (src/server/cron.ts).
   "triggers": {
-    "crons": ["*/2 * * * *"]
+    "crons": ["*/2 * * * *"],
   },
   // Better Auth needs its public origin to build the Google OAuth redirect_uri
   // (https://<origin>/api/auth/callback/google — register that in the Google
   // Cloud console). Secrets AUTH_SECRET / GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
   // are set with `wrangler secret put ...`.
   "vars": {
-    "BETTER_AUTH_URL": "https://sbx.snapbacksports.com"
+    "BETTER_AUTH_URL": "https://sbx.snapbacksports.com",
   },
   // SBX system-of-record (local dev uses a local SQLite file and ignores the
   // id). Schema is defined in Drizzle (src/server/db/schema.ts);
@@ -46,8 +46,8 @@
       "binding": "DB",
       "database_name": "sbx-db",
       "database_id": "02ff973c-14b4-4e4f-83f1-6b8c154e18ac",
-      "migrations_dir": "../../packages/db/drizzle"
-    }
+      "migrations_dir": "../../packages/db/drizzle",
+    },
   ],
   // Protomaps vector basemap for the venue-page map, served with HTTP ranges by
   // /api/basemap. Local dev uses wrangler's R2 simulator:
@@ -62,7 +62,7 @@
   "r2_buckets": [
     {
       "binding": "TILES",
-      "bucket_name": "sbx-tiles"
-    }
-  ]
+      "bucket_name": "sbx-tiles",
+    },
+  ],
 }

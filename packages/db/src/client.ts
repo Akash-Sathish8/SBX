@@ -3,18 +3,18 @@
 // lazily), so `db()` is called at query time, not at module load. The schema
 // passed here bundles tables + relations so the relational query builder
 // (db().query.x.findMany({ with })) is available.
-import { env } from 'cloudflare:workers'
-import { drizzle } from 'drizzle-orm/d1'
-import * as tables from './schema'
-import * as relations from './relations'
+import { env } from 'cloudflare:workers';
+import { drizzle } from 'drizzle-orm/d1';
+import * as tables from './schema';
+import * as relations from './relations';
 
-export const schema = { ...tables, ...relations }
+export const schema = { ...tables, ...relations };
 
-export type DB = ReturnType<typeof drizzle<typeof schema>>
+export type DB = ReturnType<typeof drizzle<typeof schema>>;
 
-let _db: DB | null = null
+let _db: DB | null = null;
 
 export function db(): DB {
-  if (!_db) _db = drizzle((env as any).DB as D1Database, { schema })
-  return _db
+  if (!_db) _db = drizzle((env as any).DB as D1Database, { schema });
+  return _db;
 }

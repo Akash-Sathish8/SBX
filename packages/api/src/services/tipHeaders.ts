@@ -8,15 +8,15 @@
 // `cloudflare:workers` env (NOT process.env), same as assistant.ts. Set it with
 // `npx wrangler secret put ANTHROPIC_API_KEY` (and in .dev.vars locally).
 
-import { env } from 'cloudflare:workers'
-import Anthropic from '@anthropic-ai/sdk'
-import { listTips, getTipHeaders, saveTipHeaders } from '@sbx/db'
+import { env } from 'cloudflare:workers';
+import Anthropic from '@anthropic-ai/sdk';
+import { listTips, getTipHeaders, saveTipHeaders } from '@sbx/db';
 
 // One-shot mechanical distillation; /api/tip-headers edge-caches per venue so
 // call volume stays tiny.
-const MODEL = 'claude-opus-4-8'
-const MAX_TIPS = 60
-const LINE_MAX = 120 // the builder's item cap — anything longer is a bad header anyway
+const MODEL = 'claude-opus-4-8';
+const MAX_TIPS = 60;
+const LINE_MAX = 120; // the builder's item cap — anything longer is a bad header anyway
 
 const SYSTEM = [
   'You distil fan tips about a sports venue into one-line headers, one per tip.',
@@ -37,7 +37,7 @@ const SYSTEM = [
   '- BAD: "Section 105 offers an excellent behind-the-plate perspective"',
   '- GOOD: "Section 105 best view behind the plate"',
   '- GOOD: "Skip the Maine lobster roll at 109, $37 and bad"',
-].join('\n')
+].join('\n');
 
 const SCHEMA = {
   type: 'object',
@@ -57,7 +57,7 @@ const SCHEMA = {
       },
     },
   },
-}
+};
 
 // tip id -> header line. Headers are generated ONCE per tip and persisted in
 // the tip_headers table; the model only ever sees tips that don't have a saved
@@ -66,18 +66,18 @@ const SCHEMA = {
 // throws on model failure with nothing saved yet (the route turns that into a
 // no-store miss instead of pinning an empty map in the edge cache).
 export async function buildTipHeaders(venueId: string): Promise<Record<string, string>> {
-  const tips = (await listTips('venue', venueId)).filter((t) => !t.title).slice(0, MAX_TIPS)
-  if (!tips.length) return {}
+  const tips = (await listTips('venue', venueId)).filter(t => !t.title).slice(0, MAX_TIPS);
+  if (!tips.length) return {};
 
-  const saved = await getTipHeaders(tips.map((t) => t.id))
-  const missing = tips.filter((t) => !(t.id in saved))
+  const saved = await getTipHeaders(tips.map(t => t.id));
+  const missing = tips.filter(t => !(t.id in saved));
 
   if (missing.length) {
-    const apiKey = (env as any).ANTHROPIC_API_KEY as string | undefined
-    if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set')
+    const apiKey = (env as any).ANTHROPIC_API_KEY as string | undefined;
+    if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
 
     // Construct per-request (env isn't reliably populated at module-eval time in Workers).
-    const client = new Anthropic({ apiKey })
+    const client = new Anthropic({ apiKey });
     const res = await client.messages.create({
       model: MODEL,
       max_tokens: 4096,
@@ -89,29 +89,38 @@ export async function buildTipHeaders(venueId: string): Promise<Record<string, s
           role: 'user',
           content:
             'Tips (JSON, each with its section key):\n' +
-            JSON.stringify(missing.map((t) => ({ id: t.id, section: t.section, tip: t.body })), null, 1) +
+            JSON.stringify(
+              missing.map(t => ({ id: t.id, section: t.section, tip: t.body })),
+              null,
+              1
+            ) +
             '\n\nWrite the one-line header for each tip.',
         },
       ],
-    })
-    const text = res.content.filter((b) => b.type === 'text').map((b: any) => b.text).join('')
-    const parsed = JSON.parse(text)
+    });
+    const text = res.content
+      .filter(b => b.type === 'text')
+      .map((b: any) => b.text)
+      .join('');
+    const parsed = JSON.parse(text);
 
     // Grounding guard: only accept headers for ids we actually sent.
-    const known = new Set(missing.map((t) => t.id))
-    const fresh: Record<string, string> = {}
+    const known = new Set(missing.map(t => t.id));
+    const fresh: Record<string, string> = {};
     for (const h of parsed?.headers ?? []) {
-      const line = String(h?.line ?? '').replace(/\s+/g, ' ').trim()
-      if (known.has(h?.id) && line && line.length <= LINE_MAX) fresh[h.id] = line
+      const line = String(h?.line ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (known.has(h?.id) && line && line.length <= LINE_MAX) fresh[h.id] = line;
     }
     // Persist everything we asked about: generated lines as-is, model-skipped
     // tips as '' so the next request doesn't send them again.
-    await saveTipHeaders(missing.map((t) => ({ tipId: t.id, header: fresh[t.id] ?? '' })))
-    Object.assign(saved, fresh)
+    await saveTipHeaders(missing.map(t => ({ tipId: t.id, header: fresh[t.id] ?? '' })));
+    Object.assign(saved, fresh);
   }
 
   // '' rows are skip-markers, not headers — drop them from the response.
-  const out: Record<string, string> = {}
-  for (const [id, line] of Object.entries(saved)) if (line) out[id] = line
-  return out
+  const out: Record<string, string> = {};
+  for (const [id, line] of Object.entries(saved)) if (line) out[id] = line;
+  return out;
 }

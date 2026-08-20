@@ -1,5 +1,5 @@
-import { Text, type StyleProp, type TextStyle } from 'react-native'
-import { colors, font } from '@/theme/tokens'
+import { Text, type StyleProp, type TextStyle } from 'react-native';
+import { colors, font } from '@/theme/tokens';
 
 // Anton all-caps display text — headlines, section titles, tab labels.
 export function Display({
@@ -9,11 +9,11 @@ export function Display({
   style,
   numberOfLines,
 }: {
-  children: React.ReactNode
-  size?: number
-  color?: string
-  style?: StyleProp<TextStyle>
-  numberOfLines?: number
+  children: React.ReactNode;
+  size?: number;
+  color?: string;
+  style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
 }) {
   return (
     <Text
@@ -35,7 +35,7 @@ export function Display({
     >
       {children}
     </Text>
-  )
+  );
 }
 
 // Small tracked-out uppercase label — the web's eyebrow style.
@@ -44,9 +44,9 @@ export function Eyebrow({
   color = colors.mutedDark,
   style,
 }: {
-  children: React.ReactNode
-  color?: string
-  style?: StyleProp<TextStyle>
+  children: React.ReactNode;
+  color?: string;
+  style?: StyleProp<TextStyle>;
 }) {
   return (
     <Text
@@ -63,5 +63,5 @@ export function Eyebrow({
     >
       {children}
     </Text>
-  )
+  );
 }

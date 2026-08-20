@@ -1,15 +1,9 @@
-import { View } from 'react-native'
-import { Tabs } from 'expo-router'
-import { Compass, ClipboardList, Landmark, UserRound } from 'lucide-react-native'
-import { colors, font } from '@/theme/tokens'
+import { View } from 'react-native';
+import { Tabs } from 'expo-router';
+import { Compass, ClipboardList, Landmark, UserRound } from 'lucide-react-native';
+import { colors, font } from '@/theme/tokens';
 
-function TabIcon({
-  Icon,
-  focused,
-}: {
-  Icon: typeof Compass
-  focused: boolean
-}) {
+function TabIcon({ Icon, focused }: { Icon: typeof Compass; focused: boolean }) {
   return (
     <View
       style={{
@@ -23,7 +17,7 @@ function TabIcon({
     >
       <Icon size={21} color={focused ? colors.ink : colors.muted} strokeWidth={2.4} />
     </View>
-  )
+  );
 }
 
 export default function TabsLayout() {
@@ -79,5 +73,5 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
-  )
+  );
 }

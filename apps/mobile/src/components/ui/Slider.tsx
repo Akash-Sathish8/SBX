@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
-import { View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import * as Haptics from 'expo-haptics'
-import { colors } from '@/theme/tokens'
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import * as Haptics from 'expo-haptics';
+import { colors } from '@/theme/tokens';
 
 // The web rank slider's RN counterpart: brand thumb with an ink border and
 // hard punch shadow riding a bordered track. Built on gesture-handler (already
@@ -11,9 +11,9 @@ import { colors } from '@/theme/tokens'
 // activeOffsetX/failOffsetY hand vertical drags to the surrounding ScrollView
 // so the slider never hijacks the page scroll.
 
-const THUMB = 26
-const TRACK_H = 10
-const HIT_H = 36 // touch target taller than the visuals
+const THUMB = 26;
+const TRACK_H = 10;
+const HIT_H = 36; // touch target taller than the visuals
 
 export function Slider({
   value,
@@ -22,31 +22,31 @@ export function Slider({
   max = 10,
   step = 0.1,
 }: {
-  value: number
-  onChange: (n: number) => void
-  min?: number
-  max?: number
-  step?: number
+  value: number;
+  onChange: (n: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
 }) {
-  const [width, setWidth] = useState(0)
-  const lastWhole = useRef(Math.round(value))
+  const [width, setWidth] = useState(0);
+  const lastWhole = useRef(Math.round(value));
 
   // The thumb travels edge-to-edge inside the track, so position maps against
   // (width - THUMB) with the touch x re-centered on the thumb.
   const setFromX = (x: number) => {
-    const travel = width - THUMB
-    if (travel <= 0) return
-    const ratio = Math.min(1, Math.max(0, (x - THUMB / 2) / travel))
-    const raw = min + ratio * (max - min)
-    const snapped = Math.min(max, Math.max(min, Math.round(raw / step) * step))
-    const next = Math.round(snapped * 10) / 10
-    const whole = Math.round(next)
+    const travel = width - THUMB;
+    if (travel <= 0) return;
+    const ratio = Math.min(1, Math.max(0, (x - THUMB / 2) / travel));
+    const raw = min + ratio * (max - min);
+    const snapped = Math.min(max, Math.max(min, Math.round(raw / step) * step));
+    const next = Math.round(snapped * 10) / 10;
+    const whole = Math.round(next);
     if (whole !== lastWhole.current) {
-      lastWhole.current = whole
-      Haptics.selectionAsync().catch(() => {})
+      lastWhole.current = whole;
+      Haptics.selectionAsync().catch(() => {});
     }
-    onChange(next)
-  }
+    onChange(next);
+  };
 
   // Value moves only once a gesture COMMITS — pan activation (±4px horizontal)
   // or a completed tap — so a vertical scroll that merely starts on the slider
@@ -55,25 +55,27 @@ export function Slider({
     .runOnJS(true)
     .activeOffsetX([-4, 4])
     .failOffsetY([-12, 12])
-    .onStart((e) => setFromX(e.x))
-    .onUpdate((e) => setFromX(e.x))
-  const tap = Gesture.Tap().runOnJS(true).onEnd((e) => setFromX(e.x))
+    .onStart(e => setFromX(e.x))
+    .onUpdate(e => setFromX(e.x));
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd(e => setFromX(e.x));
 
-  const ratio = (Math.min(max, Math.max(min, value)) - min) / (max - min)
-  const thumbLeft = width > 0 ? ratio * (width - THUMB) : 0
+  const ratio = (Math.min(max, Math.max(min, value)) - min) / (max - min);
+  const thumbLeft = width > 0 ? ratio * (width - THUMB) : 0;
 
   return (
     <GestureDetector gesture={Gesture.Race(pan, tap)}>
       <View
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
         style={{ height: HIT_H, justifyContent: 'center' }}
         accessible
         accessibilityRole="adjustable"
         accessibilityValue={{ min, max, now: Math.round(value * 10) / 10 }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(e) => {
-          const delta = e.nativeEvent.actionName === 'increment' ? 1 : -1
-          onChange(Math.min(max, Math.max(min, Math.round((value + delta) * 10) / 10)))
+        onAccessibilityAction={e => {
+          const delta = e.nativeEvent.actionName === 'increment' ? 1 : -1;
+          onChange(Math.min(max, Math.max(min, Math.round((value + delta) * 10) / 10)));
         }}
       >
         <View
@@ -102,5 +104,5 @@ export function Slider({
         />
       </View>
     </GestureDetector>
-  )
+  );
 }

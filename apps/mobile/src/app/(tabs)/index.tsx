@@ -1,19 +1,19 @@
-import { useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
-import { router } from 'expo-router'
-import type { Href } from 'expo-router'
-import { ChevronRight, ClipboardList, Landmark, Rss, Search, Stamp, Trophy } from 'lucide-react-native'
-import type { LucideIcon } from 'lucide-react-native'
-import { AppHeader } from '@/components/AppHeader'
-import { HomeHero } from '@/components/HomeHero'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { useSearch } from '@/api/queries'
-import { colors, font } from '@/theme/tokens'
-import { punch } from '@/theme/shadows'
-import { gameDay } from '@/lib/format'
-import { LEAGUE_LABEL } from '@/api/types'
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import type { Href } from 'expo-router';
+import { ChevronRight, ClipboardList, Landmark, Rss, Search, Stamp, Trophy } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import { AppHeader } from '@/components/AppHeader';
+import { HomeHero } from '@/components/HomeHero';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useSearch } from '@/api/queries';
+import { colors, font } from '@/theme/tokens';
+import { punch } from '@/theme/shadows';
+import { gameDay } from '@/lib/format';
+import { LEAGUE_LABEL } from '@/api/types';
 
 // The home screen is a feature overview (Akash: "top experiences shouldn't be
 // the thing here") — a launcher into the app's main surfaces. The fan-ranked
@@ -24,7 +24,7 @@ const FEATURES: { icon: LucideIcon; title: string; caption: string; to: Href }[]
   { icon: Stamp, title: 'Stadium checklist', caption: "See how many stadiums you've visited", to: '/checklist' },
   { icon: Trophy, title: 'Fan rankings', caption: "The community's top experiences", to: '/rankings' },
   { icon: Rss, title: 'Following feed', caption: 'What the fans you follow are logging', to: '/feed' },
-]
+];
 
 function FeatureCard({ icon: Icon, title, caption, to }: (typeof FEATURES)[number]) {
   return (
@@ -46,18 +46,28 @@ function FeatureCard({ icon: Icon, title, caption, to }: (typeof FEATURES)[numbe
         punch,
       ]}
     >
-      <View style={{ backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, borderRadius: 9, padding: 8 }}>
+      <View
+        style={{ backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, borderRadius: 9, padding: 8 }}
+      >
         <Icon size={19} color={colors.ink} strokeWidth={2.4} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: font.sansX, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.4, color: colors.ink }}>
+        <Text
+          style={{
+            fontFamily: font.sansX,
+            fontSize: 13,
+            textTransform: 'uppercase',
+            letterSpacing: 0.4,
+            color: colors.ink,
+          }}
+        >
           {title}
         </Text>
         <Text style={{ fontFamily: font.sans, fontSize: 12, color: colors.muted, marginTop: 1 }}>{caption}</Text>
       </View>
       <ChevronRight size={17} color={colors.mutedDark} />
     </Pressable>
-  )
+  );
 }
 
 function ResultRow({
@@ -67,11 +77,11 @@ function ResultRow({
   subtitle,
   onPress,
 }: {
-  image?: string
-  abbr?: string
-  title: string
-  subtitle?: string
-  onPress: () => void
+  image?: string;
+  abbr?: string;
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
 }) {
   return (
     <Pressable
@@ -98,18 +108,18 @@ function ResultRow({
         ) : null}
       </View>
     </Pressable>
-  )
+  );
 }
 
 export default function Explore() {
-  const [q, setQ] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
-  const searching = q.trim().length >= 2
+  const [q, setQ] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searching = q.trim().length >= 2;
 
-  const search = useSearch(q)
+  const search = useSearch(q);
 
   if (searchOpen) {
-    const d = searching ? search.data : undefined
+    const d = searching ? search.data : undefined;
     return (
       <View style={{ flex: 1, backgroundColor: colors.paper }}>
         <AppHeader />
@@ -138,8 +148,8 @@ export default function Explore() {
             />
             <Pressable
               onPress={() => {
-                setQ('')
-                setSearchOpen(false)
+                setQ('');
+                setSearchOpen(false);
               }}
             >
               <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>Cancel</Text>
@@ -147,19 +157,17 @@ export default function Explore() {
           </View>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled">
-          {d?.teams.map((t) => (
+          {d?.teams.map(t => (
             <ResultRow
               key={`t:${t.league}:${t.id}`}
               image={t.logo}
               abbr={t.abbr}
               title={t.displayName}
               subtitle={`${LEAGUE_LABEL[t.league]}${t.venueName ? ` · ${t.venueName}` : ''}`}
-              onPress={() =>
-                router.push({ pathname: '/team/[id]', params: { id: t.id, league: t.league } })
-              }
+              onPress={() => router.push({ pathname: '/team/[id]', params: { id: t.id, league: t.league } })}
             />
           ))}
-          {d?.venues.map((v) => (
+          {d?.venues.map(v => (
             <ResultRow
               key={`v:${v.id}`}
               image={v.image}
@@ -169,15 +177,13 @@ export default function Explore() {
               onPress={() => router.push({ pathname: '/venue/[id]', params: { id: v.id } })}
             />
           ))}
-          {d?.games.map((g) => (
+          {d?.games.map(g => (
             <ResultRow
               key={`g:${g.league}:${g.id}`}
               abbr={LEAGUE_LABEL[g.league]}
               title={g.shortName || g.name}
               subtitle={`${gameDay(g.date)}${g.venueName ? ` · ${g.venueName}` : ''}`}
-              onPress={() =>
-                router.push({ pathname: '/game/[id]', params: { id: g.id, league: g.league } })
-              }
+              onPress={() => router.push({ pathname: '/game/[id]', params: { id: g.id, league: g.league } })}
             />
           ))}
           {d && !d.teams.length && !d.venues.length && !d.games.length && (
@@ -188,7 +194,7 @@ export default function Explore() {
           )}
         </ScrollView>
       </View>
-    )
+    );
   }
 
   return (
@@ -198,11 +204,11 @@ export default function Explore() {
         <HomeHero onSearchPress={() => setSearchOpen(true)} />
         <SectionHeader eyebrow="What's inside" title="Your gameday HQ" />
         <View style={{ gap: 10 }}>
-          {FEATURES.map((f) => (
+          {FEATURES.map(f => (
             <FeatureCard key={f.title} {...f} />
           ))}
         </View>
       </ScrollView>
     </View>
-  )
+  );
 }

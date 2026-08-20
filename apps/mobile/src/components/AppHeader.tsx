@@ -1,13 +1,13 @@
-import { Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Image } from 'expo-image'
-import { absUrl } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
+import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import { absUrl } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
 
 // The app-mode cousin of the web's SiteNav: dark charcoal bar, logo, Anton
 // wordmark, 3px brand-yellow rule underneath.
 export function AppHeader({ right }: { right?: React.ReactNode }) {
-  const insets = useSafeAreaInsets()
+  const insets = useSafeAreaInsets();
   return (
     <View
       style={{
@@ -50,5 +50,5 @@ export function AppHeader({ right }: { right?: React.ReactNode }) {
       <View style={{ flex: 1 }} />
       {right}
     </View>
-  )
+  );
 }

@@ -3,78 +3,78 @@
 // re-exports them so the ESPN client and every existing import keep working.
 
 /** Where a game sits in its lifecycle, as stored on the row. */
-export type StatusState = 'pre' | 'in' | 'post' | 'unknown'
+export type StatusState = 'pre' | 'in' | 'post' | 'unknown';
 
 /** The leagues SBX covers. */
-export type League = 'nfl' | 'nba' | 'mlb' | 'nhl' | 'college-football' | 'college-basketball'
+export type League = 'nfl' | 'nba' | 'mlb' | 'nhl' | 'college-football' | 'college-basketball';
 
 export interface GameTeam {
-  id: string
-  abbr: string
-  location: string // 'Philadelphia'
-  name: string // 'Phillies'
-  displayName: string // 'Philadelphia Phillies'
-  shortName: string // 'PHI'
-  color?: string
-  altColor?: string
-  logo?: string // ESPN-provided absolute URL
-  score: number | null
-  homeAway: 'home' | 'away'
-  winner: boolean
+  id: string;
+  abbr: string;
+  location: string; // 'Philadelphia'
+  name: string; // 'Phillies'
+  displayName: string; // 'Philadelphia Phillies'
+  shortName: string; // 'PHI'
+  color?: string;
+  altColor?: string;
+  logo?: string; // ESPN-provided absolute URL
+  score: number | null;
+  homeAway: 'home' | 'away';
+  winner: boolean;
 }
 
 export interface GameVenue {
-  id?: string
-  name?: string
-  city?: string
-  state?: string
+  id?: string;
+  name?: string;
+  city?: string;
+  state?: string;
 }
 
 export interface Game {
-  id: string
-  league: League
-  date: string // ISO timestamp
-  name: string // 'Miami Marlins at Philadelphia Phillies'
-  shortName: string // 'MIA @ PHI'
-  state: StatusState
-  detail: string // 'Final', 'Top 5th', '7:05 PM', …
-  completed: boolean
-  venue: GameVenue
-  home: GameTeam
-  away: GameTeam
+  id: string;
+  league: League;
+  date: string; // ISO timestamp
+  name: string; // 'Miami Marlins at Philadelphia Phillies'
+  shortName: string; // 'MIA @ PHI'
+  state: StatusState;
+  detail: string; // 'Final', 'Top 5th', '7:05 PM', …
+  completed: boolean;
+  venue: GameVenue;
+  home: GameTeam;
+  away: GameTeam;
 }
 
 export interface TeamInfo {
-  id: string
-  abbr: string
-  location: string
-  name: string
-  displayName: string
-  shortDisplayName: string
-  color?: string
-  altColor?: string
-  logo?: string // primary light-bg mark
-  logoDark?: string // dark-bg variant
+  id: string;
+  abbr: string;
+  location: string;
+  name: string;
+  displayName: string;
+  shortDisplayName: string;
+  color?: string;
+  altColor?: string;
+  logo?: string; // primary light-bg mark
+  logoDark?: string; // dark-bg variant
 }
 
 export interface VenueTeam {
-  league: League
-  id: string
-  abbr: string
-  displayName: string
-  logo?: string
-  conference?: string // college only: the team's conference for this sport
-  conferenceShort?: string
+  league: League;
+  id: string;
+  abbr: string;
+  displayName: string;
+  logo?: string;
+  conference?: string; // college only: the team's conference for this sport
+  conferenceShort?: string;
 }
 
 export interface Venue {
-  id: string
-  name: string
-  city?: string
-  state?: string
-  zip?: string
-  surface?: 'grass' | 'turf' // ESPN `grass` boolean → label
-  indoor?: boolean
-  image?: string // real ESPN venue photo
-  teams: VenueTeam[] // home tenants — usually one, more for shared buildings
+  id: string;
+  name: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  surface?: 'grass' | 'turf'; // ESPN `grass` boolean → label
+  indoor?: boolean;
+  image?: string; // real ESPN venue photo
+  teams: VenueTeam[]; // home tenants — usually one, more for shared buildings
 }

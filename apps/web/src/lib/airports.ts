@@ -1,4 +1,4 @@
-import { haversineMiles, type LatLng } from './geo'
+import { haversineMiles, type LatLng } from './geo';
 
 // Curated major North-American airports — the ✈️ landmark on venue maps.
 // Static on purpose: the set of airports that matter to gameday travel is
@@ -6,8 +6,8 @@ import { haversineMiles, type LatLng } from './geo'
 // Every pro market + the event-venue cities (Daytona, Augusta, Omaha, …) is
 // covered; venues with no major airport within range simply show no ✈️ chip.
 export interface Airport extends LatLng {
-  code: string // IATA
-  name: string
+  code: string; // IATA
+  name: string;
 }
 
 export const AIRPORTS: Airport[] = [
@@ -80,15 +80,15 @@ export const AIRPORTS: Airport[] = [
   { code: 'YWG', name: 'Winnipeg Richardson', lat: 49.91, lng: -97.24 },
   { code: 'YOW', name: 'Ottawa Macdonald–Cartier', lat: 45.323, lng: -75.669 },
   { code: 'MEX', name: 'Mexico City Juárez', lat: 19.436, lng: -99.072 },
-]
+];
 
 // The ✈️ chip: closest listed airport, only when it's genuinely "the airport
 // you'd fly into" (≤ maxMiles). Returns null for remote venues.
 export function nearestAirport(p: LatLng, maxMiles = 35): (Airport & { miles: number }) | null {
-  let best: (Airport & { miles: number }) | null = null
+  let best: (Airport & { miles: number }) | null = null;
   for (const a of AIRPORTS) {
-    const d = haversineMiles(p, a)
-    if (d <= maxMiles && (!best || d < best.miles)) best = { ...a, miles: d }
+    const d = haversineMiles(p, a);
+    if (d <= maxMiles && (!best || d < best.miles)) best = { ...a, miles: d };
   }
-  return best
+  return best;
 }

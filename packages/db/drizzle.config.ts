@@ -1,4 +1,4 @@
-import { defineConfig } from 'drizzle-kit'
+import { defineConfig } from 'drizzle-kit';
 
 // Drizzle-kit config for the D1 (SQLite) database. `bun run db:generate` (from packages/db) reads
 // the unified schema and authors migrations into ./drizzle; those migrations are
@@ -10,4 +10,4 @@ export default defineConfig({
   dialect: 'sqlite',
   schema: './src/schema.ts',
   out: './drizzle',
-})
+});

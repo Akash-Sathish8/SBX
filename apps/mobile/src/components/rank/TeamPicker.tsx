@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
-import { Search } from 'lucide-react-native'
-import { colors, font } from '@/theme/tokens'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { useTeams } from '@/api/queries'
-import type { League, TeamInfo } from '@/api/types'
-import { LeagueTabs } from './LeagueTabs'
-import { SearchBox, cardShadow, cardShadowLift, emptyText, loadingText, stepText } from './webParity'
+import { useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Search } from 'lucide-react-native';
+import { colors, font } from '@/theme/tokens';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { useTeams } from '@/api/queries';
+import type { League, TeamInfo } from '@/api/types';
+import { LeagueTabs } from './LeagueTabs';
+import { SearchBox, cardShadow, cardShadowLift, emptyText, loadingText, stepText } from './webParity';
 
 // Step 1 of the log funnel — a pixel port of the web TeamPicker (rank.tsx):
 // league tabs, the bordered search box, and a grid of white team cards
@@ -19,28 +19,28 @@ export function TeamPicker({
   onLeague,
   onPick,
 }: {
-  league: League
-  onLeague: (l: League) => void
-  onPick: (t: TeamInfo) => void
+  league: League;
+  onLeague: (l: League) => void;
+  onPick: (t: TeamInfo) => void;
 }) {
-  const teams = useTeams(league)
-  const [q, setQ] = useState('')
+  const teams = useTeams(league);
+  const [q, setQ] = useState('');
 
-  const ql = q.trim().toLowerCase()
+  const ql = q.trim().toLowerCase();
   const list = useMemo(
     () =>
       (teams.data ?? []).filter(
-        (t) => !ql || (t.displayName + ' ' + t.location + ' ' + t.abbr).toLowerCase().includes(ql),
+        t => !ql || (t.displayName + ' ' + t.location + ' ' + t.abbr).toLowerCase().includes(ql)
       ),
-    [teams.data, ql],
-  )
+    [teams.data, ql]
+  );
 
   // Explicit rows so a short last row keeps the same card widths.
   const rows = useMemo(() => {
-    const out: TeamInfo[][] = []
-    for (let i = 0; i < list.length; i += 2) out.push(list.slice(i, i + 2))
-    return out
-  }, [list])
+    const out: TeamInfo[][] = [];
+    for (let i = 0; i < list.length; i += 2) out.push(list.slice(i, i + 2));
+    return out;
+  }, [list]);
 
   return (
     <View style={{ gap: 14 }}>
@@ -55,7 +55,7 @@ export function TeamPicker({
         <View style={{ gap: 10 }}>
           {rows.map((row, ri) => (
             <View key={ri} style={{ flexDirection: 'row', gap: 10 }}>
-              {row.map((t) => (
+              {row.map(t => (
                 <TeamCard key={t.id} team={t} onPress={() => onPick(t)} />
               ))}
               {row.length < 2 ? <View style={{ flex: 1 }} /> : null}
@@ -65,13 +65,13 @@ export function TeamPicker({
         </View>
       ) : null}
     </View>
-  )
+  );
 }
 
 // One team card — web: rounded-lg border-[2.5px] border-ink-soft bg-white
 // px-3 py-[11px] gap-[10px] shadow-[4px_4px_0_0_#222], hover lift + yellow.
 function TeamCard({ team, onPress }: { team: TeamInfo; onPress: () => void }) {
-  const [pressed, setPressed] = useState(false)
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       onPress={onPress}
@@ -107,5 +107,5 @@ function TeamCard({ team, onPress }: { team: TeamInfo; onPress: () => void }) {
         {team.displayName}
       </Text>
     </Pressable>
-  )
+  );
 }

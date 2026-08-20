@@ -4,6 +4,8 @@
 // Callers must keep a non-photo fallback (team-logo grid) — the proxy is a third
 // party and can fail.
 export const cardImg = (url?: string): string | undefined =>
-  !url ? undefined
-    : url.includes('a.espncdn.com') ? 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=720&output=webp&q=78'
-      : url
+  !url
+    ? undefined
+    : url.includes('a.espncdn.com')
+      ? 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=720&output=webp&q=78'
+      : url;

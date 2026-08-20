@@ -1,6 +1,6 @@
-import { View, Text } from 'react-native'
-import { colors, font } from '@/theme/tokens'
-import { Display } from './Type'
+import { View, Text } from 'react-native';
+import { colors, font } from '@/theme/tokens';
+import { Display } from './Type';
 
 export function EmptyState({
   title,
@@ -8,10 +8,10 @@ export function EmptyState({
   icon,
   children,
 }: {
-  title: string
-  caption?: string
-  icon?: React.ReactNode
-  children?: React.ReactNode
+  title: string;
+  caption?: string;
+  icon?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32, gap: 8 }}>
@@ -34,5 +34,5 @@ export function EmptyState({
       ) : null}
       {children}
     </View>
-  )
+  );
 }

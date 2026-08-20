@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import { container } from '../lib/ui'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { Star, MapPin, Flag, Ticket, BarChart3 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { PageCssGuard } from '../components/PageCssGuard'
-import { SiteNav } from '../components/SiteNav'
-import { SearchBox } from '../components/SearchBox'
-import { cachedQuery } from '../lib/dataCache'
-import { SPORTS, LEAGUES, COLLEGE_LEAGUES } from '../lib/sports'
-import { cardImg } from '../lib/img'
-import type { Venue } from '../lib/espn'
-import { expImage, type Experience } from '../lib/experiences'
-import { matchVenueForExperience } from '../lib/experienceMatch'
-import { FanScorePill, useFanScores } from '../components/FanScore'
-import { ChecklistBand } from '../components/checklist/ChecklistBand'
-import { COLLECTIONS } from '../lib/collections'
-import { api } from '../lib/trpcClient'
+import { useEffect, useMemo, useState } from 'react';
+import { container } from '../lib/ui';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { Star, MapPin, Flag, Ticket, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { PageCssGuard } from '../components/PageCssGuard';
+import { SiteNav } from '../components/SiteNav';
+import { SearchBox } from '../components/SearchBox';
+import { cachedQuery } from '../lib/dataCache';
+import { SPORTS, LEAGUES, COLLEGE_LEAGUES } from '../lib/sports';
+import { cardImg } from '../lib/img';
+import type { Venue } from '../lib/espn';
+import { expImage, type Experience } from '../lib/experiences';
+import { matchVenueForExperience } from '../lib/experienceMatch';
+import { FanScorePill, useFanScores } from '../components/FanScore';
+import { ChecklistBand } from '../components/checklist/ChecklistBand';
+import { COLLECTIONS } from '../lib/collections';
+import { api } from '../lib/trpcClient';
 
 // The explore home, TICKET STUB edition — discovery starts at pixel one. A
 // poster hero (FIELD GUIDE question + search) sits vertically centered with
@@ -28,12 +28,11 @@ import { api } from '../lib/trpcClient'
 // (SearchBox converts later; PageCssGuard still needs the id).
 export const Route = createFileRoute('/')({
   head: () => ({
-    links: [
-    ],
+    links: [],
     meta: [{ title: 'Snapback · Where does gameday take you?' }],
   }),
   component: Home,
-})
+});
 
 // Real local assets (checked into public/img/hero) — fan-shot gamedays that rotate
 // behind the hero copy. Rendered vibrant (not the old washed-out whisper): a mild
@@ -46,9 +45,9 @@ const HERO_IMAGES = [
   '/img/hero/hero-5.jpg', // Levi's — 49ers
   '/img/hero/hero-6.jpg', // World Cup — Brazil
   '/img/hero/hero-lsu.jpg', // LSU — Death Valley aerial
-]
+];
 
-const LEAGUE_LINE = [...LEAGUES, ...COLLEGE_LEAGUES].map((l) => SPORTS[l].label)
+const LEAGUE_LINE = [...LEAGUES, ...COLLEGE_LEAGUES].map(l => SPORTS[l].label);
 
 // Iconic parks lead the venue rail when present; the rest fills from any pro
 // venue that has a photo. (Editorial ordering over real rows, not invented data.)
@@ -56,18 +55,18 @@ const LEAGUE_LINE = [...LEAGUES, ...COLLEGE_LEAGUES].map((l) => SPORTS[l].label)
 /* ---- home.css, translated to utilities ---- */
 // .container — shared page gutter
 // .hsec / .sec / .sec-left / .sec-eye / .sec h2 — eyebrow + title flush-left
-const hsec = 'pb-1 pt-9 min-[900px]:pb-1.5 min-[900px]:pt-11'
-const sec = 'mb-[18px] flex flex-wrap items-end gap-x-3.5 gap-y-3'
-const secEye = 'text-[11px] font-extrabold uppercase tracking-[2.5px] text-muted'
-const secH2 = 'mt-1.5 font-display text-[26px] uppercase leading-none tracking-[.5px] text-ink min-[900px]:text-[36px]'
+const hsec = 'pb-1 pt-9 min-[900px]:pb-1.5 min-[900px]:pt-11';
+const sec = 'mb-[18px] flex flex-wrap items-end gap-x-3.5 gap-y-3';
+const secEye = 'text-[11px] font-extrabold uppercase tracking-[2.5px] text-muted';
+const secH2 = 'mt-1.5 font-display text-[26px] uppercase leading-none tracking-[.5px] text-ink min-[900px]:text-[36px]';
 // .tchip — ticket-chip CTA: punch Button variant with exact legacy geometry
 // (6px radius, 2px→4px ink punch, dashed inner border, lift on hover)
 const tchip =
-  "relative ml-auto h-auto rounded-md border-2 px-3.5 py-2 text-[11px] tracking-[1.5px] shadow-[2px_2px_0_0_#141410] transition-[box-shadow,transform] duration-[.15s,.12s] ease-[ease] after:pointer-events-none after:absolute after:inset-[3px] after:rounded-[3px] after:border after:border-dashed after:border-ink after:content-[''] hover:translate-x-0 hover:translate-y-0 hover:transform-[translate(-1px,-1px)] hover:shadow-[4px_4px_0_0_#141410]"
+  "relative ml-auto h-auto rounded-md border-2 px-3.5 py-2 text-[11px] tracking-[1.5px] shadow-[2px_2px_0_0_#141410] transition-[box-shadow,transform] duration-[.15s,.12s] ease-[ease] after:pointer-events-none after:absolute after:inset-[3px] after:rounded-[3px] after:border after:border-dashed after:border-ink after:content-[''] hover:translate-x-0 hover:translate-y-0 hover:transform-[translate(-1px,-1px)] hover:shadow-[4px_4px_0_0_#141410]";
 // .hrail — full-bleed rail whose first card aligns with the container edge
 const hrail =
-  'flex snap-x snap-proximity gap-4 overflow-x-auto px-[clamp(28px,4vw,72px)] pb-[30px] pt-1.5 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:snap-none'
-const hload = 'pb-3.5 pt-1.5 text-[14px] font-semibold text-muted'
+  'flex snap-x snap-proximity gap-4 overflow-x-auto px-[clamp(28px,4vw,72px)] pb-[30px] pt-1.5 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:snap-none';
+const hload = 'pb-3.5 pt-1.5 text-[14px] font-semibold text-muted';
 
 // Explore pills under the hero search — a colour-dot chip per destination
 // (search-first layout). Each icon rides in its accent circle.
@@ -77,68 +76,85 @@ const EXPLORE = [
   { label: 'Teams', to: '/teams', accent: '#2f855a', Icon: Flag, search: { league: undefined } },
   { label: 'Venues', to: '/venues', accent: '#6b46c1', Icon: Ticket },
   { label: 'Top ranked', to: '/rankings', accent: '#c0392b', Icon: BarChart3 },
-]
+];
 
 // .rank-card — ADMIT ONE experience tickets (desktop: 4-up grid via rankGrid)
 const rankCard =
-  'flex min-h-[288px] flex-[0_0_252px] snap-start flex-col overflow-hidden rounded-xl border-[3px] border-ink bg-cream shadow-[5px_5px_0_0_#141410] [transition:box-shadow_.15s,transform_.12s] hover:shadow-[8px_8px_0_0_#f7df02] hover:transform-[translate(-1px,-1px)] min-[900px]:min-h-[300px] min-[900px]:flex-none'
-const admit = 'flex w-full items-baseline gap-2.5 border-b-[3px] border-ink bg-brand px-3 py-[7px]'
-const admitB = 'text-[11px] font-extrabold uppercase tracking-[3px] text-ink'
-const admitNum = 'ml-auto font-display text-[15px] tracking-[1px] text-ink tabular-nums'
-const rankBody = 'flex w-full flex-1 flex-col items-start px-3.5 pb-[13px] pt-3'
-const rankName = 'font-display text-[19px] font-normal uppercase leading-[1.12] tracking-[.4px] text-ink'
-const rankScore = 'mt-auto pt-2.5 text-[11px] font-extrabold uppercase tracking-[2px] text-ink tabular-nums'
+  'flex min-h-[288px] flex-[0_0_252px] snap-start flex-col overflow-hidden rounded-xl border-[3px] border-ink bg-cream shadow-[5px_5px_0_0_#141410] [transition:box-shadow_.15s,transform_.12s] hover:shadow-[8px_8px_0_0_#f7df02] hover:transform-[translate(-1px,-1px)] min-[900px]:min-h-[300px] min-[900px]:flex-none';
+const admit = 'flex w-full items-baseline gap-2.5 border-b-[3px] border-ink bg-brand px-3 py-[7px]';
+const admitB = 'text-[11px] font-extrabold uppercase tracking-[3px] text-ink';
+const admitNum = 'ml-auto font-display text-[15px] tracking-[1px] text-ink tabular-nums';
+const rankBody = 'flex w-full flex-1 flex-col items-start px-3.5 pb-[13px] pt-3';
+const rankName = 'font-display text-[19px] font-normal uppercase leading-[1.12] tracking-[.4px] text-ink';
+const rankScore = 'mt-auto pt-2.5 text-[11px] font-extrabold uppercase tracking-[2px] text-ink tabular-nums';
 // ranked rail becomes a 4-up grid aligned with the container on desktop
-const rankGrid = cn(hrail, 'min-[900px]:grid min-[900px]:grid-cols-4 min-[900px]:gap-x-[18px] min-[900px]:gap-y-[22px] min-[900px]:overflow-visible')
+const rankGrid = cn(
+  hrail,
+  'min-[900px]:grid min-[900px]:grid-cols-4 min-[900px]:gap-x-[18px] min-[900px]:gap-y-[22px] min-[900px]:overflow-visible'
+);
 
-const footLink = 'font-extrabold uppercase tracking-[1px] text-brand'
+const footLink = 'font-extrabold uppercase tracking-[1px] text-brand';
 
 function Home() {
-  const [exps, setExps] = useState<Experience[] | null>(null)
-  const [venues, setVenues] = useState<Venue[] | null>(null)
-  const fanScores = useFanScores()
+  const [exps, setExps] = useState<Experience[] | null>(null);
+  const [venues, setVenues] = useState<Venue[] | null>(null);
+  const fanScores = useFanScores();
 
   // Hero photo rotation: crossfade to the next fan shot every 7s. Images are set
   // just-in-time (current + next) so the page doesn't fetch all six up front.
-  const [heroIdx, setHeroIdx] = useState(0)
-  const [heroReady, setHeroReady] = useState<Set<number>>(() => new Set([0]))
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroReady, setHeroReady] = useState<Set<number>>(() => new Set([0]));
   useEffect(() => {
     const iv = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
-      setHeroIdx((i) => (i + 1) % HERO_IMAGES.length)
-    }, 7000)
-    return () => clearInterval(iv)
-  }, [])
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      setHeroIdx(i => (i + 1) % HERO_IMAGES.length);
+    }, 7000);
+    return () => clearInterval(iv);
+  }, []);
   useEffect(() => {
-    const next = (heroIdx + 1) % HERO_IMAGES.length
-    const img = new Image(); img.src = HERO_IMAGES[next] // warm the crossfade target
-    setHeroReady((s) => (s.has(heroIdx) && s.has(next) ? s : new Set(s).add(heroIdx).add(next)))
-  }, [heroIdx])
+    const next = (heroIdx + 1) % HERO_IMAGES.length;
+    const img = new Image();
+    img.src = HERO_IMAGES[next]; // warm the crossfade target
+    setHeroReady(s => (s.has(heroIdx) && s.has(next) ? s : new Set(s).add(heroIdx).add(next)));
+  }, [heroIdx]);
 
   useEffect(() => {
-    let alive = true
+    let alive = true;
     cachedQuery('venues', () => api().venues.list.query())
-      .then((r) => { if (alive) setVenues(r) })
-      .catch(() => { if (alive) setVenues([]) })
+      .then(r => {
+        if (alive) setVenues(r);
+      })
+      .catch(() => {
+        if (alive) setVenues([]);
+      });
     cachedQuery('experiences', () => api().experiences.list.query())
-      .then((r) => { if (alive) setExps(r.experiences) })
-      .catch(() => { if (alive) setExps([]) })
-    return () => { alive = false }
-  }, [])
+      .then(r => {
+        if (alive) setExps(r.experiences);
+      })
+      .catch(() => {
+        if (alive) setExps([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // 7 + the collection card = a clean 4×2 ADMIT ONE grid on desktop. Resolve each
   // experience to its team's venue so the card links straight there (events with no
   // team venue fall back to the ranked list).
   const topExps = useMemo(
-    () => (exps ? exps.slice(0, 7).map((e) => ({
-      ...e,
-      image: e.image ?? expImage(e.name, venues ?? []),
-      venueId: matchVenueForExperience(e.name, venues ?? [])?.id,
-    })) : null),
-    [exps, venues],
-  )
+    () =>
+      exps
+        ? exps.slice(0, 7).map(e => ({
+            ...e,
+            image: e.image ?? expImage(e.name, venues ?? []),
+            venueId: matchVenueForExperience(e.name, venues ?? [])?.id,
+          }))
+        : null,
+    [exps, venues]
+  );
 
-  const col = COLLECTIONS[0]
+  const col = COLLECTIONS[0];
 
   return (
     // body: Barlow on the warm gray canvas (html/body keep overflow-x:clip globally)
@@ -174,7 +190,10 @@ function Home() {
               {/* inline-block shrinks the highlight to its own line-height instead of Anton's
                   tall font metrics — the yellow box must never overlap the lines around it */}
               <h1 className="mt-3 max-w-[12ch] font-display text-[clamp(48px,13vw,120px)] uppercase leading-[1.04] tracking-[.5px] text-white [text-shadow:0_2px_18px_rgba(0,0,0,.5)] min-[900px]:mx-auto min-[900px]:max-w-[15ch] min-[900px]:text-[clamp(96px,10vw,188px)]">
-                Find Your <span className="inline-block bg-brand px-[.14em] leading-[1.02] text-ink shadow-[5px_5px_0_#141410] [text-shadow:none]">Experience</span>
+                Find Your{' '}
+                <span className="inline-block bg-brand px-[.14em] leading-[1.02] text-ink shadow-[5px_5px_0_#141410] [text-shadow:none]">
+                  Experience
+                </span>
               </h1>
               {/* z-4: the search dropdown must paint OVER the pill row below. `size=lg`
                   is the search-first hero treatment; the wrapper drives its width. */}
@@ -187,14 +206,17 @@ function Home() {
                 and the fold; ≥768px they wrap as before. Negative margins undo
                 the container gutter so the rail bleeds edge-to-edge. */}
             <div className="mt-[22px] flex w-full flex-wrap gap-[13px] min-[900px]:mt-8 min-[900px]:justify-center max-md:-mx-[clamp(28px,4vw,72px)] max-md:w-auto max-md:flex-nowrap max-md:snap-x max-md:snap-proximity max-md:overflow-x-auto max-md:px-[clamp(28px,4vw,72px)] max-md:pb-[8px] max-md:[-webkit-overflow-scrolling:touch] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
-              {EXPLORE.map((e) => (
+              {EXPLORE.map(e => (
                 <Link
                   key={e.label}
                   to={e.to as any}
                   search={e.search as any}
                   className="inline-flex items-center gap-[11px] rounded-full border-2 border-ink bg-white px-[20px] py-[13px] font-sans text-[15px] font-extrabold uppercase tracking-[.4px] whitespace-nowrap text-ink! shadow-punch transition-[box-shadow,translate] duration-[120ms] hover:-translate-x-px hover:-translate-y-px hover:shadow-punch-brand active:translate-x-[1px] active:translate-y-[1px] active:shadow-none max-md:flex-none max-md:snap-start"
                 >
-                  <span className="inline-flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full border-2 border-ink" style={{ background: e.accent, color: e.ink ? '#141410' : '#fff' }}>
+                  <span
+                    className="inline-flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full border-2 border-ink"
+                    style={{ background: e.accent, color: e.ink ? '#141410' : '#fff' }}
+                  >
                     <e.Icon className="h-[17px] w-[17px]" strokeWidth={2.5} />
                   </span>
                   {e.label}
@@ -209,31 +231,49 @@ function Home() {
       <section className={hsec}>
         <div className={container}>
           <div className={sec}>
-            <div className="flex flex-col items-start"><span className={secEye}>{exps?.length ? `${exps.length} ranked experiences` : 'Expert rankings'}</span><h2 className={secH2}>Top ranked in America</h2></div>
-            <Button asChild variant="punch" className={tchip}><Link to="/rankings">Full rankings →</Link></Button>
+            <div className="flex flex-col items-start">
+              <span className={secEye}>{exps?.length ? `${exps.length} ranked experiences` : 'Expert rankings'}</span>
+              <h2 className={secH2}>Top ranked in America</h2>
+            </div>
+            <Button asChild variant="punch" className={tchip}>
+              <Link to="/rankings">Full rankings →</Link>
+            </Button>
           </div>
         </div>
         {topExps ? (
           <div className={rankGrid}>
             <Link to="/rankings" search={{ collection: col.slug }} className={rankCard}>
-              <span className={admit}><b className={admitB}>Collection</b><span className={admitNum}>→</span></span>
+              <span className={admit}>
+                <b className={admitB}>Collection</b>
+                <span className={admitNum}>→</span>
+              </span>
               <span className={rankBody}>
                 <span className={cn(rankName, 'text-[22px]')}>{col.title}</span>
                 <span className={rankScore}>The collection →</span>
               </span>
             </Link>
-            {topExps.map((e) => (
+            {topExps.map(e => (
               <Link
                 key={e.rank}
                 to={e.venueId ? '/venue' : '/rankings'}
                 search={(e.venueId ? { id: e.venueId } : { q: e.name }) as any}
                 className={rankCard}
               >
-                <span className={admit}><b className={admitB}>Admit One</b><span className={admitNum}>№ {e.rank}</span></span>
-                {e.image ? <span className="h-[140px] w-full flex-none border-b-2 border-dashed border-ink"><img src={cardImg(e.image)} alt="" loading="lazy" className="h-full! w-full object-cover" /></span> : null}
+                <span className={admit}>
+                  <b className={admitB}>Admit One</b>
+                  <span className={admitNum}>№ {e.rank}</span>
+                </span>
+                {e.image ? (
+                  <span className="h-[140px] w-full flex-none border-b-2 border-dashed border-ink">
+                    <img src={cardImg(e.image)} alt="" loading="lazy" className="h-full! w-full object-cover" />
+                  </span>
+                ) : null}
                 <span className={rankBody}>
                   <span className={cn(rankName, !e.image && 'text-[22px]')}>{e.name}</span>
-                  <span className="mt-[5px] text-[12px] font-semibold uppercase tracking-[1px] text-muted">{e.location}{e.sport ? ' · ' + e.sport : ''}</span>
+                  <span className="mt-[5px] text-[12px] font-semibold uppercase tracking-[1px] text-muted">
+                    {e.location}
+                    {e.sport ? ' · ' + e.sport : ''}
+                  </span>
                   <span className={cn(rankScore, 'flex flex-wrap items-center gap-x-[10px] gap-y-[6px]')}>
                     <span>{e.final.toFixed(2)} expert</span>
                     {e.venueId ? <FanScorePill stat={fanScores?.[e.venueId]} /> : null}
@@ -242,7 +282,11 @@ function Home() {
               </Link>
             ))}
           </div>
-        ) : <div className={container}><div className={hload}>Loading rankings…</div></div>}
+        ) : (
+          <div className={container}>
+            <div className={hload}>Loading rankings…</div>
+          </div>
+        )}
       </section>
 
       {/* Stadium checklist door — bucket-list pitch for visitors (the account
@@ -253,16 +297,39 @@ function Home() {
       <div className="border-t-[3px] border-ink bg-[#ecebe6] py-[17px]">
         <div className={container}>
           <p className="flex flex-wrap gap-x-2 gap-y-0 text-[12px] font-extrabold uppercase tracking-[2px] text-ink tabular-nums">
-            {exps?.length ? <span><b>{exps.length}</b> ranked experiences</span> : null}
+            {exps?.length ? (
+              <span>
+                <b>{exps.length}</b> ranked experiences
+              </span>
+            ) : null}
             {exps?.length && venues?.length ? <i className="not-italic text-[#a3a196]">·</i> : null}
-            {venues?.length ? <span><b>{venues.length}</b> venues</span> : null}
-            {(exps?.length || venues?.length) ? <i className="not-italic text-[#a3a196]">·</i> : null}
+            {venues?.length ? (
+              <span>
+                <b>{venues.length}</b> venues
+              </span>
+            ) : null}
+            {exps?.length || venues?.length ? <i className="not-italic text-[#a3a196]">·</i> : null}
             <span>{LEAGUE_LINE.join(' · ')}</span>
           </p>
         </div>
       </div>
 
-      <footer className="bg-[#111] pb-[34px] pt-[26px] text-[13px] text-[#9a988c]"><div className={container}>© 2026 Snapback Sports. <Link to="/games" className={footLink}>Games</Link> · <Link to="/venues" className={footLink}>Venues</Link> · <Link to="/rankings" className={footLink}>Rankings</Link></div></footer>
+      <footer className="bg-[#111] pb-[34px] pt-[26px] text-[13px] text-[#9a988c]">
+        <div className={container}>
+          © 2026 Snapback Sports.{' '}
+          <Link to="/games" className={footLink}>
+            Games
+          </Link>{' '}
+          ·{' '}
+          <Link to="/venues" className={footLink}>
+            Venues
+          </Link>{' '}
+          ·{' '}
+          <Link to="/rankings" className={footLink}>
+            Rankings
+          </Link>
+        </div>
+      </footer>
     </div>
-  )
+  );
 }

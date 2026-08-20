@@ -1,21 +1,21 @@
-import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
-import { router } from 'expo-router'
-import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, UserRound } from 'lucide-react-native'
-import * as Haptics from 'expo-haptics'
-import { AppHeader } from '@/components/AppHeader'
-import { Avatar } from '@/components/Avatar'
-import { ReviewRow } from '@/components/ReviewRow'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { TicketCard } from '@/components/ui/TicketCard'
-import { Button } from '@/components/ui/Button'
-import { Display, Eyebrow } from '@/components/ui/Type'
-import { Diary } from '@/components/profile/Diary'
-import { ShareCardSheet } from '@/components/share/ShareCardSheet'
-import { ReviewShareCard } from '@/components/share/ReviewShareCard'
-import { FavoritesRow } from '@/components/profile/FavoritesRow'
-import { MyGuides } from '@/components/profile/MyGuides'
-import { ProfileStats } from '@/components/profile/ProfileStats'
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, UserRound } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import { AppHeader } from '@/components/AppHeader';
+import { Avatar } from '@/components/Avatar';
+import { ReviewRow } from '@/components/ReviewRow';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TicketCard } from '@/components/ui/TicketCard';
+import { Button } from '@/components/ui/Button';
+import { Display, Eyebrow } from '@/components/ui/Type';
+import { Diary } from '@/components/profile/Diary';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { ReviewShareCard } from '@/components/share/ReviewShareCard';
+import { FavoritesRow } from '@/components/profile/FavoritesRow';
+import { MyGuides } from '@/components/profile/MyGuides';
+import { ProfileStats } from '@/components/profile/ProfileStats';
 import {
   deleteVenuePlan,
   postFeedback,
@@ -24,14 +24,14 @@ import {
   useServerRankings,
   useVenuePlans,
   useVenues,
-} from '@/api/queries'
-import { LEAGUE_LABEL, PRO_LEAGUES, type ProfilePlan, type PublicReview } from '@/api/types'
-import { useSession } from '@/auth/useSession'
-import { authClient } from '@/auth/authClient'
-import { useMyRankings } from '@/lib/myRankings'
-import { queryClient } from '@/lib/queryClient'
-import { colors, font } from '@/theme/tokens'
-import { score1 } from '@/lib/format'
+} from '@/api/queries';
+import { LEAGUE_LABEL, PRO_LEAGUES, type ProfilePlan, type PublicReview } from '@/api/types';
+import { useSession } from '@/auth/useSession';
+import { authClient } from '@/auth/authClient';
+import { useMyRankings } from '@/lib/myRankings';
+import { queryClient } from '@/lib/queryClient';
+import { colors, font } from '@/theme/tokens';
+import { score1 } from '@/lib/format';
 
 // ↔ web src/routes/profile.tsx + src/components/profile/ProfileView.tsx —
 // the same Letterboxd-style profile: identity (avatar, bio, stats, stadium
@@ -58,7 +58,7 @@ function Row({ icon, label, onPress }: { icon: React.ReactNode; label: string; o
       <Text style={{ flex: 1, fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}>{label}</Text>
       <ChevronRight size={17} color={colors.mutedDark} />
     </Pressable>
-  )
+  );
 }
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -67,7 +67,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <Display size={20}>{value}</Display>
       <Eyebrow>{label}</Eyebrow>
     </View>
-  )
+  );
 }
 
 // Stadium-checklist chip — one per pro league with visits (web header chips).
@@ -96,53 +96,55 @@ function StadiumChip({ label, ghost }: { label: string; ghost?: boolean }) {
         {label}
       </Text>
     </Pressable>
-  )
+  );
 }
 
 export default function You() {
-  const { signedIn, user } = useSession()
-  const profile = useProfile(signedIn)
-  const myRankings = useMyRankings()
-  const serverRankings = useServerRankings(signedIn)
-  const myReviews = useMyReviews(signedIn)
-  const venuePlans = useVenuePlans(signedIn)
-  const venues = useVenues()
-  const [feedback, setFeedback] = useState('')
-  const [feedbackState, setFeedbackState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-  const [shareRv, setShareRv] = useState<PublicReview | null>(null)
+  const { signedIn, user } = useSession();
+  const profile = useProfile(signedIn);
+  const myRankings = useMyRankings();
+  const serverRankings = useServerRankings(signedIn);
+  const myReviews = useMyReviews(signedIn);
+  const venuePlans = useVenuePlans(signedIn);
+  const venues = useVenues();
+  const [feedback, setFeedback] = useState('');
+  const [feedbackState, setFeedbackState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [shareRv, setShareRv] = useState<PublicReview | null>(null);
 
   // Signed in, D1 is authoritative (web rule); the local mirror covers the
   // gap while it loads and is the whole story signed out.
-  const rankings = (signedIn ? serverRankings.data : undefined) ?? myRankings.data ?? []
+  const rankings = (signedIn ? serverRankings.data : undefined) ?? myRankings.data ?? [];
 
   const summary = useMemo(() => {
-    const games = rankings.length
-    const venuesN = new Set(rankings.map((r) => (r.venue ?? '').trim().toLowerCase()).filter(Boolean)).size
-    const avg = games ? rankings.reduce((s, r) => s + r.score, 0) / games : 0
-    return { games, venuesN, avg }
-  }, [rankings])
+    const games = rankings.length;
+    const venuesN = new Set(rankings.map(r => (r.venue ?? '').trim().toLowerCase()).filter(Boolean)).size;
+    const avg = games ? rankings.reduce((s, r) => s + r.score, 0) / games : 0;
+    return { games, venuesN, avg };
+  }, [rankings]);
 
-  const venuesById = useMemo(() => new Map((venues.data ?? []).map((v) => [v.id, v])), [venues.data])
+  const venuesById = useMemo(() => new Map((venues.data ?? []).map(v => [v.id, v])), [venues.data]);
 
   // Optimistic guide delete; the DELETE response returns the refreshed list,
   // which we adopt (web convention).
   const deletePlan = (id: string) => {
-    queryClient.setQueryData(['venue-plans'], (prev: ProfilePlan[] | undefined) => (prev ?? []).filter((p) => p.id !== id))
+    queryClient.setQueryData(['venue-plans'], (prev: ProfilePlan[] | undefined) =>
+      (prev ?? []).filter(p => p.id !== id)
+    );
     deleteVenuePlan(id)
-      .then((list) => queryClient.setQueryData(['venue-plans'], list))
-      .catch(() => {})
-  }
+      .then(list => queryClient.setQueryData(['venue-plans'], list))
+      .catch(() => {});
+  };
 
   async function sendFeedback() {
-    if (!feedback.trim()) return
-    setFeedbackState('sending')
+    if (!feedback.trim()) return;
+    setFeedbackState('sending');
     try {
-      await postFeedback({ body: feedback.trim(), path: 'app:you' })
-      setFeedback('')
-      setFeedbackState('sent')
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+      await postFeedback({ body: feedback.trim(), path: 'app:you' });
+      setFeedback('');
+      setFeedbackState('sent');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch {
-      setFeedbackState('error')
+      setFeedbackState('error');
     }
   }
 
@@ -157,7 +159,15 @@ export default function You() {
             <TicketCard style={{ padding: 18, gap: 12, alignItems: 'center' }}>
               <UserRound size={38} color={colors.mutedDark} strokeWidth={1.8} />
               <Display size={22}>Your Snapback</Display>
-              <Text style={{ fontFamily: font.sans, fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 }}>
+              <Text
+                style={{
+                  fontFamily: font.sans,
+                  fontSize: 14,
+                  color: colors.muted,
+                  textAlign: 'center',
+                  lineHeight: 20,
+                }}
+              >
                 Create a free account so your diary, reviews, and favorites follow you to any device.
                 {rankings.length
                   ? `\n\nYou have ${rankings.length} game${rankings.length === 1 ? '' : 's'} logged on this phone ready to sync.`
@@ -191,13 +201,13 @@ export default function You() {
           ) : null}
         </ScrollView>
       </View>
-    )
+    );
   }
 
-  const p = profile.data
-  const username = p?.username ?? (user as any)?.username ?? ''
-  const sinceYear = p?.createdAt ? new Date(p.createdAt).getFullYear() : null
-  const chipLeagues = PRO_LEAGUES.filter((l) => (p?.stadiums?.[l]?.visited ?? 0) > 0)
+  const p = profile.data;
+  const username = p?.username ?? (user as any)?.username ?? '';
+  const sinceYear = p?.createdAt ? new Date(p.createdAt).getFullYear() : null;
+  const chipLeagues = PRO_LEAGUES.filter(l => (p?.stadiums?.[l]?.visited ?? 0) > 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -211,11 +221,18 @@ export default function You() {
                 <Display size={19} numberOfLines={1}>
                   {p?.displayName || username || 'Fan'}
                 </Display>
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>
-                  @{username}
-                </Text>
+                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>@{username}</Text>
                 {sinceYear ? (
-                  <Text style={{ fontFamily: font.sansBold, fontSize: 10, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.mutedDark, marginTop: 2 }}>
+                  <Text
+                    style={{
+                      fontFamily: font.sansBold,
+                      fontSize: 10,
+                      letterSpacing: 0.6,
+                      textTransform: 'uppercase',
+                      color: colors.mutedDark,
+                      marginTop: 2,
+                    }}
+                  >
                     Member since {sinceYear}
                   </Text>
                 ) : null}
@@ -224,27 +241,39 @@ export default function You() {
                 onPress={() => router.push('/edit-profile')}
                 hitSlop={8}
                 accessibilityLabel="Edit profile"
-                style={{ backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, borderRadius: 16, padding: 7 }}
+                style={{
+                  backgroundColor: colors.brand,
+                  borderWidth: 2,
+                  borderColor: colors.ink,
+                  borderRadius: 16,
+                  padding: 7,
+                }}
               >
                 <Pencil size={14} color={colors.ink} />
               </Pressable>
             </View>
             {p?.bio ? (
-              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>
-                {p.bio}
-              </Text>
+              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>{p.bio}</Text>
             ) : (
               <Pressable onPress={() => router.push('/edit-profile')}>
-                <Text style={{ fontFamily: font.sans, fontSize: 13, fontStyle: 'italic', color: colors.mutedDark, lineHeight: 19 }}>
+                <Text
+                  style={{
+                    fontFamily: font.sans,
+                    fontSize: 13,
+                    fontStyle: 'italic',
+                    color: colors.mutedDark,
+                    lineHeight: 19,
+                  }}
+                >
                   Add a bio so fans know what you're about — tap to edit your profile.
                 </Text>
               </Pressable>
             )}
             {p?.stadiums ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
-                {chipLeagues.map((l) => {
-                  const s = p.stadiums[l]!
-                  return <StadiumChip key={l} label={`🏟 ${LEAGUE_LABEL[l]} ${s.visited}/${s.total}`} />
+                {chipLeagues.map(l => {
+                  const s = p.stadiums[l]!;
+                  return <StadiumChip key={l} label={`🏟 ${LEAGUE_LABEL[l]} ${s.visited}/${s.total}`} />;
                 })}
                 {!chipLeagues.length ? <StadiumChip ghost label="🏟 Start your stadium checklist →" /> : null}
               </View>
@@ -303,7 +332,7 @@ export default function You() {
 
         <SectionHeader eyebrow="Your takes" title={`Reviews · ${myReviews.data?.length ?? 0}`} />
         {myReviews.data?.length ? (
-          myReviews.data.map((r) => (
+          myReviews.data.map(r => (
             <ReviewRow
               key={r.id}
               review={r}
@@ -327,9 +356,9 @@ export default function You() {
             placeholder="What should SBX do better?"
             placeholderTextColor={colors.mutedDark}
             value={feedback}
-            onChangeText={(t) => {
-              setFeedback(t)
-              if (feedbackState !== 'idle') setFeedbackState('idle')
+            onChangeText={t => {
+              setFeedback(t);
+              if (feedbackState !== 'idle') setFeedbackState('idle');
             }}
             style={{
               backgroundColor: colors.cream,
@@ -345,9 +374,7 @@ export default function You() {
             }}
           />
           {feedbackState === 'sent' && (
-            <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>
-              Sent — thank you!
-            </Text>
+            <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>Sent — thank you!</Text>
           )}
           {feedbackState === 'error' && (
             <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.danger }}>
@@ -365,8 +392,8 @@ export default function You() {
             title="Sign out"
             variant="outline"
             onPress={async () => {
-              await authClient.signOut()
-              queryClient.invalidateQueries()
+              await authClient.signOut();
+              queryClient.invalidateQueries();
             }}
           />
         </View>
@@ -388,5 +415,5 @@ export default function You() {
         </ShareCardSheet>
       ) : null}
     </View>
-  )
+  );
 }

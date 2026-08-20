@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react'
-import { View, Text } from 'react-native'
-import { Image } from 'expo-image'
-import { colors, font } from '@/theme/tokens'
-import { cardImg } from '@/api/config'
+import { useEffect, useState } from 'react';
+import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
+import { colors, font } from '@/theme/tokens';
+import { cardImg } from '@/api/config';
 
 // Team logo with an initials fallback — shown when there's no URL AND when
 // the CDN fetch fails (a failed expo-image load never retries on its own,
 // so without this a flaky request rendered as a permanent blank square).
 export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string; size?: number }) {
   // 192px covers the largest render (64px @3x); one bucket = one cached URL.
-  const src = cardImg(uri, 192)
-  const [failed, setFailed] = useState(false)
+  const src = cardImg(uri, 192);
+  const [failed, setFailed] = useState(false);
   // Reset on recycle (FlashList reuses mounted components with new props).
-  useEffect(() => setFailed(false), [src])
+  useEffect(() => setFailed(false), [src]);
 
   if (!src || failed) {
     return (
@@ -32,7 +32,7 @@ export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string
           {(abbr || '?').slice(0, 3).toUpperCase()}
         </Text>
       </View>
-    )
+    );
   }
   return (
     <Image
@@ -43,5 +43,5 @@ export function TeamLogo({ uri, abbr, size = 40 }: { uri?: string; abbr?: string
       transition={120}
       onError={() => setFailed(true)}
     />
-  )
+  );
 }

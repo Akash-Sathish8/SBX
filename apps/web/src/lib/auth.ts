@@ -9,23 +9,23 @@
 // thin Proxy over that lazy singleton so call sites still read exactly like the
 // docs (`auth.handler(...)`, `auth.api.getSession(...)`) without a top-level
 // `betterAuth()` that would evaluate at module load.
-import { env } from 'cloudflare:workers'
-import { betterAuth } from 'better-auth'
-import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { username } from 'better-auth/plugins'
-import { expo } from '@better-auth/expo'
-import { tanstackStartCookies } from 'better-auth/tanstack-start'
-import { drizzle } from 'drizzle-orm/d1'
-import { user, session, account, verification } from '@sbx/db'
-import { hashPassword, verifyPassword } from '../server/password'
+import { env } from 'cloudflare:workers';
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { username } from 'better-auth/plugins';
+import { expo } from '@better-auth/expo';
+import { tanstackStartCookies } from 'better-auth/tanstack-start';
+import { drizzle } from 'drizzle-orm/d1';
+import { user, session, account, verification } from '@sbx/db';
+import { hashPassword, verifyPassword } from '../server/password';
 
 // Just the tables Better Auth manages (keyed by its model names).
-const authSchema = { user, session, account, verification }
+const authSchema = { user, session, account, verification };
 
-const e = () => env as any
+const e = () => env as any;
 
 export function googleConfigured(): boolean {
-  return Boolean(e().GOOGLE_CLIENT_ID && e().GOOGLE_CLIENT_SECRET)
+  return Boolean(e().GOOGLE_CLIENT_ID && e().GOOGLE_CLIENT_SECRET);
 }
 
 function createAuth() {
@@ -90,8 +90,8 @@ function createAuth() {
       username({
         minUsernameLength: 3,
         maxUsernameLength: 20,
-        usernameValidator: (u) => /^[A-Za-z0-9_]+$/.test(u),
-        displayUsernameValidator: (u) => /^[A-Za-z0-9_]+$/.test(u),
+        usernameValidator: u => /^[A-Za-z0-9_]+$/.test(u),
+        displayUsernameValidator: u => /^[A-Za-z0-9_]+$/.test(u),
       }),
       // Lets the Expo app (mobile/) exchange and store the session cookie via
       // its SecureStore-backed client.
@@ -100,20 +100,20 @@ function createAuth() {
       // response (better-auth warns if any plugin follows it).
       tanstackStartCookies(),
     ],
-  })
+  });
 }
 
-let _auth: ReturnType<typeof createAuth> | null = null
+let _auth: ReturnType<typeof createAuth> | null = null;
 function getAuth(): ReturnType<typeof createAuth> {
-  if (!_auth) _auth = createAuth()
-  return _auth
+  if (!_auth) _auth = createAuth();
+  return _auth;
 }
 
 // Docs-shaped `auth` export backed by the lazy singleton (see file header).
 export const auth = new Proxy({} as ReturnType<typeof createAuth>, {
   get(_t, prop) {
-    const a = getAuth() as any
-    const v = a[prop as keyof typeof a]
-    return typeof v === 'function' ? v.bind(a) : v
+    const a = getAuth() as any;
+    const v = a[prop as keyof typeof a];
+    return typeof v === 'function' ? v.bind(a) : v;
   },
-}) as ReturnType<typeof createAuth>
+}) as ReturnType<typeof createAuth>;

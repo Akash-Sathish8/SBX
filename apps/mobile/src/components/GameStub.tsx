@@ -1,22 +1,19 @@
-import { Pressable, Text, View } from 'react-native'
-import { router } from 'expo-router'
-import { TicketCard } from '@/components/ui/TicketCard'
-import { StubEdge } from '@/components/ui/StubEdge'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { Eyebrow } from '@/components/ui/Type'
-import { colors, font } from '@/theme/tokens'
-import { gameTime } from '@/lib/format'
-import type { Game, GameTeam } from '@/api/types'
-import { LEAGUE_LABEL } from '@/api/types'
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { TicketCard } from '@/components/ui/TicketCard';
+import { StubEdge } from '@/components/ui/StubEdge';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { Eyebrow } from '@/components/ui/Type';
+import { colors, font } from '@/theme/tokens';
+import { gameTime } from '@/lib/format';
+import type { Game, GameTeam } from '@/api/types';
+import { LEAGUE_LABEL } from '@/api/types';
 
 function TeamRow({ team, live, showScore }: { team: GameTeam; live: boolean; showScore: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <TeamLogo uri={team.logo} abbr={team.abbr} size={26} />
-      <Text
-        numberOfLines={1}
-        style={{ flex: 1, fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}
-      >
+      <Text numberOfLines={1} style={{ flex: 1, fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}>
         {team.shortName || team.abbr}
       </Text>
       {showScore && team.score != null && (
@@ -31,28 +28,20 @@ function TeamRow({ team, live, showScore }: { team: GameTeam; live: boolean; sho
         </Text>
       )}
     </View>
-  )
+  );
 }
 
 // One "tonight" ticket stub — the app version of the web homepage's
 // perforated game cards.
 export function GameStub({ game, width = 230 }: { game: Game; width?: number }) {
-  const live = game.state === 'in'
+  const live = game.state === 'in';
   return (
-    <Pressable
-      onPress={() =>
-        router.push({ pathname: '/game/[id]', params: { id: game.id, league: game.league } })
-      }
-    >
+    <Pressable onPress={() => router.push({ pathname: '/game/[id]', params: { id: game.id, league: game.league } })}>
       <TicketCard style={{ width, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Eyebrow color={colors.gold}>{LEAGUE_LABEL[game.league]}</Eyebrow>
           <View style={{ flex: 1 }} />
-          {live && (
-            <View
-              style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live }}
-            />
-          )}
+          {live && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live }} />}
           <Text
             style={{
               fontFamily: font.sansSemi,
@@ -73,5 +62,5 @@ export function GameStub({ game, width = 230 }: { game: Game; width?: number }) 
         </Text>
       </TicketCard>
     </Pressable>
-  )
+  );
 }

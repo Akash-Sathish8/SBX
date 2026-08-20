@@ -12,8 +12,7 @@
 // hand the result to html-to-image's `fontEmbedCSS` option. The export then
 // rasterises with the exact fonts and matches the live preview pixel-for-pixel.
 
-const FONT_CSS_URL =
-  'https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap';
+const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap';
 
 let cached: Promise<string> | null = null;
 
@@ -34,21 +33,21 @@ function arrayBufferToBase64(buf: ArrayBuffer): string {
 export function getShareFontEmbedCss(): Promise<string> {
   if (cached) return cached;
   const run = (async () => {
-    const cssText = await fetch(FONT_CSS_URL).then((r) => {
+    const cssText = await fetch(FONT_CSS_URL).then(r => {
       if (!r.ok) throw new Error(`font css ${r.status}`);
       return r.text();
     });
     const urlRe = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2)\)/g;
-    const urls = [...new Set([...cssText.matchAll(urlRe)].map((m) => m[1]))];
+    const urls = [...new Set([...cssText.matchAll(urlRe)].map(m => m[1]))];
     const dataUris = new Map<string, string>();
     await Promise.all(
-      urls.map(async (u) => {
-        const buf = await fetch(u).then((r) => {
+      urls.map(async u => {
+        const buf = await fetch(u).then(r => {
           if (!r.ok) throw new Error(`font woff2 ${r.status}`);
           return r.arrayBuffer();
         });
         dataUris.set(u, `data:font/woff2;base64,${arrayBufferToBase64(buf)}`);
-      }),
+      })
     );
     return cssText.replace(urlRe, (_m, u) => `url(${dataUris.get(u) ?? u})`);
   })();

@@ -1,9 +1,9 @@
-import { Pressable, Text, View } from 'react-native'
-import { router } from 'expo-router'
-import { TicketCard } from '@/components/ui/TicketCard'
-import { Display } from '@/components/ui/Type'
-import { colors, font } from '@/theme/tokens'
-import { score1 } from '@/lib/format'
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { TicketCard } from '@/components/ui/TicketCard';
+import { Display } from '@/components/ui/Type';
+import { colors, font } from '@/theme/tokens';
+import { score1 } from '@/lib/format';
 
 // Ranked-experience ticket: brand "ADMIT ONE" rail on the left, venue + score
 // on the stock — the app version of the web homepage's ranked cards.
@@ -15,12 +15,12 @@ export function AdmitOneCard({
   count,
   venueId,
 }: {
-  rank: number
-  name: string
-  city?: string
-  score: number
-  count: number
-  venueId: string
+  rank: number;
+  name: string;
+  city?: string;
+  score: number;
+  count: number;
+  venueId: string;
 }) {
   return (
     <Pressable onPress={() => router.push({ pathname: '/venue/[id]', params: { id: venueId } })}>
@@ -70,12 +70,10 @@ export function AdmitOneCard({
               paddingVertical: 4,
             }}
           >
-            <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.brand }}>
-              {score1(score)}
-            </Text>
+            <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.brand }}>{score1(score)}</Text>
           </View>
         </View>
       </TicketCard>
     </Pressable>
-  )
+  );
 }

@@ -15,12 +15,7 @@
     "build": {
       "dependsOn": ["^build"],
       "env": ["VITE_*", "EXPO_PUBLIC_*"],
-      "outputs": [
-        "dist/**",
-        ".output/**",
-        ".tanstack/**",
-        "!.wrangler/**"
-      ]
+      "outputs": ["dist/**", ".output/**", ".tanstack/**", "!.wrangler/**"]
     },
     "dev": {
       "cache": false,

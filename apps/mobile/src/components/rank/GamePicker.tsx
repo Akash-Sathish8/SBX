@@ -1,29 +1,29 @@
-import { useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import { colors, font } from '@/theme/tokens'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { useGames } from '@/api/queries'
-import { filterGames } from '@/lib/gameFilter'
-import { LEAGUE_LABEL, type Game, type League, type TeamInfo } from '@/api/types'
-import { SearchBox, cardShadow, cardShadowLift, emptyText, loadingText, stepText } from './webParity'
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { colors, font } from '@/theme/tokens';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { useGames } from '@/api/queries';
+import { filterGames } from '@/lib/gameFilter';
+import { LEAGUE_LABEL, type Game, type League, type TeamInfo } from '@/api/types';
+import { SearchBox, cardShadow, cardShadowLift, emptyText, loadingText, stepText } from './webParity';
 
 // Step 2 of the log funnel — a pixel port of the web GamePicker (rank.tsx):
 // the team's played games, most-recent first, narrowed by a text search
 // (opponent, venue, city, or a date word — the mobile stand-in for the
 // web's calendar).
 
-const DONE_GREEN = '#1f9d4d'
-const DATE_GOLD = '#9a7e00'
-const SHOW_CAP = 60 // keep the tab's ScrollView light — search narrows the rest
+const DONE_GREEN = '#1f9d4d';
+const DATE_GOLD = '#9a7e00';
+const SHOW_CAP = 60; // keep the tab's ScrollView light — search narrows the rest
 
-const teamShort = (g: Game, side: 'home' | 'away') => g[side].location || g[side].displayName
+const teamShort = (g: Game, side: 'home' | 'away') => g[side].location || g[side].displayName;
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const fmtDate = (iso: string) => {
-  const d = new Date(iso)
-  return isNaN(d.getTime()) ? '' : `${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
-}
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? '' : `${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+};
 
 export function GamePicker({
   league,
@@ -32,33 +32,41 @@ export function GamePicker({
   onBack,
   onPick,
 }: {
-  league: League
-  team: TeamInfo
-  existing: Set<string>
-  onBack: () => void
-  onPick: (g: Game) => void
+  league: League;
+  team: TeamInfo;
+  existing: Set<string>;
+  onBack: () => void;
+  onPick: (g: Game) => void;
 }) {
   // limit 1200: five seasons of one MLB team (spring training included) is
   // ~990 games — the default 400 silently hides everything before ~2024. The
   // API returns most-recent-first, so even a hit on the cap drops the OLDEST.
-  const games = useGames({ league, team: team.abbr, limit: 1200 })
-  const [q, setQ] = useState('')
+  const games = useGames({ league, team: team.abbr, limit: 1200 });
+  const [q, setQ] = useState('');
 
   // You can only have attended a game that was actually PLAYED. `state==='post'`
   // is the reliable signal — date alone lets through games seeded on the schedule
   // but not yet played (they'd show a misleading 0–0). Most-recent first.
   const past = useMemo(
-    () => (games.data ?? []).filter((g) => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)),
-    [games.data],
-  )
-  const shown = useMemo(() => filterGames(past, q), [past, q])
-  const capped = shown.slice(0, SHOW_CAP)
+    () => (games.data ?? []).filter(g => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)),
+    [games.data]
+  );
+  const shown = useMemo(() => filterGames(past, q), [past, q]);
+  const capped = shown.slice(0, SHOW_CAP);
 
   return (
     <View style={{ gap: 14 }}>
       {/* .rk-backlink: 13px bold uppercase tracking-[.4px] muted */}
       <Pressable onPress={onBack} hitSlop={6} style={{ alignSelf: 'flex-start' }}>
-        <Text style={{ fontFamily: font.sansBold, fontSize: 13, letterSpacing: 0.4, textTransform: 'uppercase', color: colors.muted }}>
+        <Text
+          style={{
+            fontFamily: font.sansBold,
+            fontSize: 13,
+            letterSpacing: 0.4,
+            textTransform: 'uppercase',
+            color: colors.muted,
+          }}
+        >
           ← All teams
         </Text>
       </Pressable>
@@ -75,7 +83,7 @@ export function GamePicker({
         past.length ? (
           capped.length ? (
             <View style={{ gap: 11 }}>
-              {capped.map((g) => (
+              {capped.map(g => (
                 <GameCard key={g.id} game={g} done={existing.has(g.id)} onPress={() => onPick(g)} />
               ))}
               {shown.length > SHOW_CAP ? (
@@ -102,17 +110,17 @@ export function GamePicker({
         )
       ) : null}
     </View>
-  )
+  );
 }
 
 // One game card — web: rounded-lg border-[2.5px] bg-white px-4 py-3
 // shadow-[4px_4px_0_0_#222] (green border once rated), hover lift + yellow.
 // Grid areas date/teams/meta with "Rate →" centered on the right.
 function GameCard({ game: g, done, onPress }: { game: Game; done: boolean; onPress: () => void }) {
-  const [pressed, setPressed] = useState(false)
+  const [pressed, setPressed] = useState(false);
   // Only show a final once it's a real one — hide the 0–0 of completed games
   // whose score never ingested (a data gap, not a real scoreline).
-  const hasScore = (g.away.score ?? 0) + (g.home.score ?? 0) > 0
+  const hasScore = (g.away.score ?? 0) + (g.home.score ?? 0) > 0;
   return (
     <Pressable
       onPress={onPress}
@@ -134,7 +142,15 @@ function GameCard({ game: g, done, onPress }: { game: Game; done: boolean; onPre
       ]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: font.sansX, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase', color: DATE_GOLD }}>
+        <Text
+          style={{
+            fontFamily: font.sansX,
+            fontSize: 11,
+            letterSpacing: 0.5,
+            textTransform: 'uppercase',
+            color: DATE_GOLD,
+          }}
+        >
           {fmtDate(g.date)}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 2 }}>
@@ -164,16 +180,31 @@ function GameCard({ game: g, done, onPress }: { game: Game; done: boolean; onPre
         {g.venue.name ? (
           <Text
             numberOfLines={1}
-            style={{ fontFamily: font.sansSemi, fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase', color: colors.muted, marginTop: 3 }}
+            style={{
+              fontFamily: font.sansSemi,
+              fontSize: 12,
+              letterSpacing: 0.3,
+              textTransform: 'uppercase',
+              color: colors.muted,
+              marginTop: 3,
+            }}
           >
             {g.venue.name}
             {g.venue.city ? ` · ${g.venue.city}` : ''}
           </Text>
         ) : null}
       </View>
-      <Text style={{ fontFamily: font.sansX, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: done ? DONE_GREEN : '#111' }}>
+      <Text
+        style={{
+          fontFamily: font.sansX,
+          fontSize: 12,
+          letterSpacing: 0.5,
+          textTransform: 'uppercase',
+          color: done ? DONE_GREEN : '#111',
+        }}
+      >
         {done ? 'Re-rate →' : 'Rate →'}
       </Text>
     </Pressable>
-  )
+  );
 }

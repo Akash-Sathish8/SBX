@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
-import { Image } from 'expo-image'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { absUrl } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
-import { FIELD_PHOTOS } from '@/lib/fieldPhotos'
-import { PhotoLightbox } from './PhotoLightbox'
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { absUrl } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
+import { FIELD_PHOTOS } from '@/lib/fieldPhotos';
+import { PhotoLightbox } from './PhotoLightbox';
 
 // Curated field-report photos for a venue as a horizontal thumb strip (the
 // web surfaces these inside the Reviews card; the app gives them their own
@@ -13,19 +13,19 @@ import { PhotoLightbox } from './PhotoLightbox'
 // venues with no curated set.
 
 export function FieldPhotoStrip({ venueId }: { venueId: string }) {
-  const [lightbox, setLightbox] = useState<{ index: number; credit: string } | null>(null)
+  const [lightbox, setLightbox] = useState<{ index: number; credit: string } | null>(null);
 
   // Flatten authors preserving the file's curated category order per author.
   const { photos, credits } = useMemo(() => {
-    const byAuthor = FIELD_PHOTOS[venueId] ?? {}
-    const authors = Object.keys(byAuthor)
+    const byAuthor = FIELD_PHOTOS[venueId] ?? {};
+    const authors = Object.keys(byAuthor);
     return {
-      photos: authors.flatMap((a) => byAuthor[a]),
-      credits: authors.flatMap((a) => byAuthor[a].map(() => a)),
-    }
-  }, [venueId])
+      photos: authors.flatMap(a => byAuthor[a]),
+      credits: authors.flatMap(a => byAuthor[a].map(() => a)),
+    };
+  }, [venueId]);
 
-  if (!photos.length) return null
+  if (!photos.length) return null;
 
   return (
     <View>
@@ -57,7 +57,15 @@ export function FieldPhotoStrip({ venueId }: { venueId: string }) {
                   paddingVertical: 2,
                 }}
               >
-                <Text style={{ fontFamily: font.sansX, fontSize: 9, textTransform: 'uppercase', letterSpacing: 0.4, color: colors.ink }}>
+                <Text
+                  style={{
+                    fontFamily: font.sansX,
+                    fontSize: 9,
+                    textTransform: 'uppercase',
+                    letterSpacing: 0.4,
+                    color: colors.ink,
+                  }}
+                >
                   {p.area}
                 </Text>
               </View>
@@ -75,5 +83,5 @@ export function FieldPhotoStrip({ venueId }: { venueId: string }) {
         />
       ) : null}
     </View>
-  )
+  );
 }

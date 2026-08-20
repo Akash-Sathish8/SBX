@@ -318,10 +318,7 @@
         "name": "Panini stand",
         "where": "Concourse, throughout",
         "note": "Carved-to-order 12-hour roast porchetta sandwich, the signature.",
-        "why": [
-          "12-hour roast porchetta, carved to order",
-          "BMO's signature, worth the concourse line"
-        ],
+        "why": ["12-hour roast porchetta, carved to order", "BMO's signature, worth the concourse line"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -330,10 +327,7 @@
         "name": "Frites stand",
         "where": "Main concourse",
         "note": "Triple-cooked poutine; try the pork birria fries.",
-        "why": [
-          "Triple-cooked poutine done right",
-          "Pork birria fries are the move"
-        ],
+        "why": ["Triple-cooked poutine done right", "Pork birria fries are the move"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -342,10 +336,7 @@
         "name": "Pizza Pizza",
         "where": "Concourse stands",
         "note": "Hot Canadian-chain slices, quick grab between halves.",
-        "why": [
-          "Hot Canadian-chain slices, fast",
-          "Easy halftime grab, no fuss"
-        ],
+        "why": ["Hot Canadian-chain slices, fast", "Easy halftime grab, no fuss"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -354,10 +345,7 @@
         "name": "Budweiser King Club bar",
         "where": "200-level concourse, north end (section 107) — open to all fans",
         "note": "Big Canadian craft beer list.",
-        "why": [
-          "Deep craft beer list",
-          "Public concourse bar, no premium ticket needed"
-        ],
+        "why": ["Deep craft beer list", "Public concourse bar, no premium ticket needed"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -367,10 +355,7 @@
       {
         "name": "FIFA Fan Festival (Fort York & The Bentway)",
         "where": "250 Fort York Blvd; ~10-min walk east of the stadium, or one stop on the 509/511 streetcar",
-        "why": [
-          "Free fan zone, all 104 matches live",
-          "30+ global food vendors, music by the lake"
-        ],
+        "why": ["Free fan zone, all 104 matches live", "30+ global food vendors, music by the lake"],
         "fifa": true,
         "rating": null,
         "dist": "0.7 mi",
@@ -380,10 +365,7 @@
         "name": "Brazen Head Irish Pub",
         "where": "165 East Liberty St, Liberty Village",
         "note": "TFC's unofficial home, sea of red, wraparound patio.",
-        "why": [
-          "TFC supporters' unofficial home, sea of red",
-          "Wraparound Liberty Village patio, closest pint"
-        ],
+        "why": ["TFC supporters' unofficial home, sea of red", "Wraparound Liberty Village patio, closest pint"],
         "rating": 4.5,
         "dist": "0.4 mi",
         "distMi": 0.4
@@ -392,10 +374,7 @@
         "name": "LOCAL Public Eatery",
         "where": "171 East Liberty St, Liberty Village",
         "note": "Big boisterous sports-bar patio with 20+ taps, right by the stadium.",
-        "why": [
-          "Boisterous patio sports bar, every game on",
-          "20+ taps, closest pre-match crowd in Liberty Village"
-        ],
+        "why": ["Boisterous patio sports bar, every game on", "20+ taps, closest pre-match crowd in Liberty Village"],
         "rating": 4.4,
         "dist": "0.4 mi",
         "distMi": 0.4
@@ -404,10 +383,7 @@
         "name": "Left Field Brewery (Liberty Village)",
         "where": "40 Hanna Ave, Liberty Village",
         "note": "Baseball-themed taproom with six location-exclusive in-house beers.",
-        "why": [
-          "Brews its own beer on-site, six exclusive pours",
-          "Easy Liberty Village walk before kickoff"
-        ],
+        "why": ["Brews its own beer on-site, six exclusive pours", "Easy Liberty Village walk before kickoff"],
         "rating": 4.5,
         "dist": "0.5 mi",
         "distMi": 0.5
@@ -416,10 +392,7 @@
         "name": "King Taps King West",
         "where": "620 King St W, King West",
         "note": "Multi-floor beer hall with 50+ taps and every screen on the match.",
-        "why": [
-          "Sprawling beer hall, 50+ taps for gameday",
-          "Every screen on the match on King West"
-        ],
+        "why": ["Sprawling beer hall, 50+ taps for gameday", "Every screen on the match on King West"],
         "rating": 4.6,
         "dist": "1.2 mi",
         "distMi": 1.2
@@ -430,10 +403,7 @@
         "name": "Brazen Head Irish Pub",
         "where": "165 East Liberty St, Liberty Village",
         "note": "Open till 2am Fri-Sat (midnight-1am weeknights); red jerseys post-match.",
-        "why": [
-          "Late Fri-Sat; weeknights close midnight-1am",
-          "Red jerseys spill in after the whistle"
-        ],
+        "why": ["Late Fri-Sat; weeknights close midnight-1am", "Red jerseys spill in after the whistle"],
         "rating": 4.5,
         "dist": "0.4 mi",
         "distMi": 0.4
@@ -442,10 +412,7 @@
         "name": "Baro",
         "where": "485 King St W, King West",
         "note": "Latin flair across levels, dinner turns to nightlife.",
-        "why": [
-          "Latin flair, dinner rolls into nightlife",
-          "Multi-level King West party spot"
-        ],
+        "why": ["Latin flair, dinner rolls into nightlife", "Multi-level King West party spot"],
         "rating": 4.5,
         "dist": "1.3 mi",
         "distMi": 1.3
@@ -454,10 +421,7 @@
         "name": "Lavelle",
         "where": "627 King St W, King West",
         "note": "Rooftop bar and pool with skyline views.",
-        "why": [
-          "Rooftop pool with skyline views",
-          "King West's glam late-night perch"
-        ],
+        "why": ["Rooftop pool with skyline views", "King West's glam late-night perch"],
         "rating": 3.7,
         "dist": "1.2 mi",
         "distMi": 1.2
@@ -466,10 +430,7 @@
         "name": "416 Snack Bar",
         "where": "181 Bathurst St (Queen & Bathurst)",
         "note": "Tiny electric late-night spot, global small plates.",
-        "why": [
-          "Tiny, electric late-night room",
-          "Global small plates till close"
-        ],
+        "why": ["Tiny, electric late-night room", "Global small plates till close"],
         "rating": 4.3,
         "dist": "1.4 mi",
         "distMi": 1.4

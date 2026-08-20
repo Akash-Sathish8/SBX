@@ -1,6 +1,6 @@
-import { View } from 'react-native'
-import { colors } from '@/theme/tokens'
-import { Display, Eyebrow } from './Type'
+import { View } from 'react-native';
+import { colors } from '@/theme/tokens';
+import { Display, Eyebrow } from './Type';
 
 export function SectionHeader({ eyebrow, title }: { eyebrow?: string; title: string }) {
   return (
@@ -11,5 +11,5 @@ export function SectionHeader({ eyebrow, title }: { eyebrow?: string; title: str
         <View style={{ flex: 1, height: 3, backgroundColor: colors.brand }} />
       </View>
     </View>
-  )
+  );
 }

@@ -23,11 +23,7 @@
       "fromCity": "Take the subway, walk, LIRR, or NJ Transit; driving is the worst option.",
       "fromAirport": null
     },
-    "supporting_ids": [
-      "6b6f3b3a35155c9a623b2922",
-      "96e21093185d268ef4b41d51",
-      "snapback-review-1830"
-    ]
+    "supporting_ids": ["6b6f3b3a35155c9a623b2922", "96e21093185d268ef4b41d51", "snapback-review-1830"]
   },
   {
     "scope": "venue",
@@ -75,11 +71,7 @@
     "section": "best-seats",
     "body": "100s sections are all-around solid: great views of plate, infield & outfield, near good food, and a real shot at foul balls & T-shirts.",
     "extra": null,
-    "supporting_ids": [
-      "6f3024d811c0164bc3d3bc0c",
-      "988e43729faa0892ecc4a996",
-      "e03f5173bfc955504f93a334"
-    ]
+    "supporting_ids": ["6f3024d811c0164bc3d3bc0c", "988e43729faa0892ecc4a996", "e03f5173bfc955504f93a334"]
   },
   {
     "scope": "venue",
@@ -105,11 +97,7 @@
       "fromCity": "7 train from Midtown directly to Mets-Willets Point, ~2 min walk to stadium, about 45 min total; a super express train after the game runs straight to Manhattan.",
       "fromAirport": "Uber to the 111 St station area (stash bags via Bounce app at Corona food market for ~$15), then 7 train one stop to Mets-Willets Point."
     },
-    "supporting_ids": [
-      "50395be3fdec169c279e5c6e",
-      "389d3dfcd04528772f7ad139",
-      "248dad99812fd4e15f3cfe37"
-    ]
+    "supporting_ids": ["50395be3fdec169c279e5c6e", "389d3dfcd04528772f7ad139", "248dad99812fd4e15f3cfe37"]
   },
   {
     "scope": "venue",

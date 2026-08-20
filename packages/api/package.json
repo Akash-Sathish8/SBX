@@ -13,19 +13,19 @@
     "./lib/*": "./src/lib/*.ts",
     "./services/*": "./src/services/*.ts"
   },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "build": "tsc --noEmit false --declaration --emitDeclarationOnly --outDir dist"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",
+    "@sbx/db": "workspace:*",
     "@trpc/server": "11.18.0",
     "drizzle-orm": "^0.45.2",
-    "zod": "^4.4.3",
-    "@sbx/db": "workspace:*"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20260819.1",
     "typescript": "7.0.2"
-  },
-  "scripts": {
-    "check-types": "tsc --noEmit",
-    "build": "tsc --noEmit false --declaration --emitDeclarationOnly --outDir dist"
   }
 }

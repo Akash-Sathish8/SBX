@@ -6,50 +6,45 @@
 // `getMatchScore` is retained for the client-side score refresh hook, now
 // league-aware. Replaces the old single-tournament (WC/FIFA) module.
 
-import { SPORTS, type League } from './sports'
-import type { GameTeam, GameVenue, Game, TeamInfo, VenueTeam, Venue, StatusState } from '@sbx/db'
+import { SPORTS, type League } from './sports';
+import type { GameTeam, GameVenue, Game, TeamInfo, VenueTeam, Venue, StatusState } from '@sbx/db';
 
 // The domain shapes now live in @sbx/db — they are the query layer's output
 // contract. Re-exported so every existing `lib/espn` import keeps working.
-export type { GameTeam, GameVenue, Game, TeamInfo, VenueTeam, Venue, StatusState }
+export type { GameTeam, GameVenue, Game, TeamInfo, VenueTeam, Venue, StatusState };
 
-const base = (league: League) =>
-  `https://site.api.espn.com/apis/site/v2/sports/${SPORTS[league].espnPath}`
+const base = (league: League) => `https://site.api.espn.com/apis/site/v2/sports/${SPORTS[league].espnPath}`;
 
 // In-memory response cache (per worker isolate) keyed by URL with a TTL, so
 // repeated calls for the same scoreboard (e.g. several games sharing a date)
 // don't each re-hit ESPN — cutting load and avoiding burst rate-limiting.
-const _jsonCache = new Map<string, { t: number; data: any }>()
+const _jsonCache = new Map<string, { t: number; data: any }>();
 
 async function fetchJson(url: string, revalidateSec: number): Promise<any | null> {
-  const now = Date.now()
-  const hit = _jsonCache.get(url)
-  if (hit && now - hit.t < revalidateSec * 1000) return hit.data
+  const now = Date.now();
+  const hit = _jsonCache.get(url);
+  if (hit && now - hit.t < revalidateSec * 1000) return hit.data;
   try {
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const data = await res.json()
-    _jsonCache.set(url, { t: now, data })
-    return data
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    _jsonCache.set(url, { t: now, data });
+    return data;
   } catch {
-    return null
+    return null;
   }
 }
 
-
 function toState(raw: string | undefined): StatusState {
-  return raw === 'pre' || raw === 'in' || raw === 'post' ? raw : 'unknown'
+  return raw === 'pre' || raw === 'in' || raw === 'post' ? raw : 'unknown';
 }
 
 function num(score: unknown): number | null {
-  return score !== undefined && score !== null && score !== '' ? Number(score) : null
+  return score !== undefined && score !== null && score !== '' ? Number(score) : null;
 }
 
-
-
-
 function parseTeam(c: any): GameTeam {
-  const t = c?.team ?? {}
+  const t = c?.team ?? {};
   return {
     id: String(t.id ?? ''),
     abbr: t.abbreviation ?? '',
@@ -63,16 +58,16 @@ function parseTeam(c: any): GameTeam {
     score: num(c?.score),
     homeAway: c?.homeAway === 'away' ? 'away' : 'home',
     winner: Boolean(c?.winner),
-  }
+  };
 }
 
 function parseGame(ev: any, league: League): Game | null {
-  const comp = ev?.competitions?.[0]
-  if (!comp) return null
-  const competitors = comp.competitors ?? []
-  if (competitors.length !== 2) return null
-  const homeC = competitors.find((c: any) => c.homeAway === 'home') ?? competitors[0]
-  const awayC = competitors.find((c: any) => c.homeAway === 'away') ?? competitors[1]
+  const comp = ev?.competitions?.[0];
+  if (!comp) return null;
+  const competitors = comp.competitors ?? [];
+  if (competitors.length !== 2) return null;
+  const homeC = competitors.find((c: any) => c.homeAway === 'home') ?? competitors[0];
+  const awayC = competitors.find((c: any) => c.homeAway === 'away') ?? competitors[1];
   return {
     id: String(ev.id ?? ''),
     league,
@@ -89,93 +84,84 @@ function parseGame(ev: any, league: League): Game | null {
     },
     home: parseTeam(homeC),
     away: parseTeam(awayC),
-  }
+  };
 }
 
 // `dates` accepts ESPN's forms: 'YYYYMMDD', 'YYYYMMDD-YYYYMMDD', or omitted
 // (ESPN returns the current scoreboard window for the league).
 export async function getScoreboard(league: League, dates?: string): Promise<Game[]> {
-  const qs = dates ? `?dates=${dates}` : ''
-  const data = await fetchJson(`${base(league)}/scoreboard${qs}`, 45)
-  if (!data?.events?.length) return []
-  return data.events
-    .map((ev: any) => parseGame(ev, league))
-    .filter((g: Game | null): g is Game => g !== null)
+  const qs = dates ? `?dates=${dates}` : '';
+  const data = await fetchJson(`${base(league)}/scoreboard${qs}`, 45);
+  if (!data?.events?.length) return [];
+  return data.events.map((ev: any) => parseGame(ev, league)).filter((g: Game | null): g is Game => g !== null);
 }
 
 export async function getEventsForDate(league: League, date: string): Promise<Game[]> {
-  return getScoreboard(league, date.replace(/-/g, ''))
+  return getScoreboard(league, date.replace(/-/g, ''));
 }
 
-export async function getEventsForDateRange(
-  league: League,
-  startDate: string,
-  endDate: string,
-): Promise<Game[]> {
-  return getScoreboard(league, `${startDate.replace(/-/g, '')}-${endDate.replace(/-/g, '')}`)
+export async function getEventsForDateRange(league: League, startDate: string, endDate: string): Promise<Game[]> {
+  return getScoreboard(league, `${startDate.replace(/-/g, '')}-${endDate.replace(/-/g, '')}`);
 }
 
 // ---- Client score-refresh shape (consumed by /api/match-score + useMatchScores) ----
 
 export interface MatchScore {
-  home: { name: string; abbr?: string; score: number | null }
-  away: { name: string; abbr?: string; score: number | null }
-  status: StatusState
-  detail: string
-  completed: boolean
+  home: { name: string; abbr?: string; score: number | null };
+  away: { name: string; abbr?: string; score: number | null };
+  status: StatusState;
+  detail: string;
+  completed: boolean;
 }
 
 // Lenient two-way substring match — a team's distinctive token (abbr or name)
 // is enough to bridge minor display-name differences.
 function teamMatches(query: string, team: GameTeam): boolean {
-  const q = query.toLowerCase().trim()
-  if (!q) return false
-  return [team.displayName, team.name, team.location, team.abbr]
-    .filter(Boolean)
-    .some((n) => {
-      const v = n.toLowerCase()
-      return v.includes(q) || q.includes(v)
-    })
+  const q = query.toLowerCase().trim();
+  if (!q) return false;
+  return [team.displayName, team.name, team.location, team.abbr].filter(Boolean).some(n => {
+    const v = n.toLowerCase();
+    return v.includes(q) || q.includes(v);
+  });
 }
 
 export async function getMatchScore(
   league: League,
   date: string,
   homeTeam: string,
-  awayTeam: string,
+  awayTeam: string
 ): Promise<MatchScore | null> {
-  const games = await getScoreboard(league, date.replace(/-/g, ''))
+  const games = await getScoreboard(league, date.replace(/-/g, ''));
   for (const g of games) {
-    const teams = [g.home, g.away]
-    const matchesHome = teams.some((t) => teamMatches(homeTeam, t))
-    const matchesAway = teams.some((t) => teamMatches(awayTeam, t))
-    if (!matchesHome || !matchesAway) continue
+    const teams = [g.home, g.away];
+    const matchesHome = teams.some(t => teamMatches(homeTeam, t));
+    const matchesAway = teams.some(t => teamMatches(awayTeam, t));
+    if (!matchesHome || !matchesAway) continue;
     return {
       home: { name: g.home.displayName, abbr: g.home.abbr, score: g.home.score },
       away: { name: g.away.displayName, abbr: g.away.abbr, score: g.away.score },
       status: g.state,
       detail: g.detail,
       completed: g.completed,
-    }
+    };
   }
-  return null
+  return null;
 }
 
 // ---- Teams (for the team/logo layer and venue derivation) ----
 
-
 function pickLogo(logos: any[], match: (href: string) => boolean): string | undefined {
-  return logos?.find((l) => match(String(l?.href ?? '')))?.href
+  return logos?.find(l => match(String(l?.href ?? '')))?.href;
 }
 
 export async function getTeams(league: League): Promise<TeamInfo[]> {
-  const data = await fetchJson(`${base(league)}/teams`, 6 * 60 * 60)
-  const raw = data?.sports?.[0]?.leagues?.[0]?.teams ?? []
+  const data = await fetchJson(`${base(league)}/teams`, 6 * 60 * 60);
+  const raw = data?.sports?.[0]?.leagues?.[0]?.teams ?? [];
   return raw
     .map((entry: any) => entry?.team)
     .filter(Boolean)
     .map((t: any): TeamInfo => {
-      const logos: any[] = t.logos ?? []
+      const logos: any[] = t.logos ?? [];
       return {
         id: String(t.id ?? ''),
         abbr: t.abbreviation ?? '',
@@ -185,33 +171,31 @@ export async function getTeams(league: League): Promise<TeamInfo[]> {
         shortDisplayName: t.shortDisplayName ?? t.abbreviation ?? '',
         color: t.color ? `#${t.color}` : undefined,
         altColor: t.alternateColor ? `#${t.alternateColor}` : undefined,
-        logo: pickLogo(logos, (h) => !h.includes('dark') && !h.includes('scoreboard')) ?? logos[0]?.href,
-        logoDark: pickLogo(logos, (h) => h.includes('500-dark') && !h.includes('scoreboard')),
-      }
-    })
+        logo: pickLogo(logos, h => !h.includes('dark') && !h.includes('scoreboard')) ?? logos[0]?.href,
+        logoDark: pickLogo(logos, h => h.includes('500-dark') && !h.includes('scoreboard')),
+      };
+    });
 }
 
 // ---- Venues (derived: every team's home ground) ----
-
-
 
 // ESPN's /teams list omits the venue; each team's home ground lives on the
 // team-detail endpoint under franchise.venue. We fan out over the league's
 // teams (cached a day) and group by venue id so shared buildings collapse to
 // one entry with multiple tenants.
 export async function getVenues(league: League): Promise<Venue[]> {
-  const teams = await getTeams(league)
+  const teams = await getTeams(league);
   const detailed = await Promise.all(
-    teams.map(async (t) => {
-      const d = await fetchJson(`${base(league)}/teams/${t.id}`, 24 * 60 * 60)
-      return { team: t, venue: d?.team?.franchise?.venue }
-    }),
-  )
-  const byVenue = new Map<string, Venue>()
+    teams.map(async t => {
+      const d = await fetchJson(`${base(league)}/teams/${t.id}`, 24 * 60 * 60);
+      return { team: t, venue: d?.team?.franchise?.venue };
+    })
+  );
+  const byVenue = new Map<string, Venue>();
   for (const { team, venue } of detailed) {
-    if (!venue?.id || !venue?.fullName) continue
-    const vid = String(venue.id)
-    let v = byVenue.get(vid)
+    if (!venue?.id || !venue?.fullName) continue;
+    const vid = String(venue.id);
+    let v = byVenue.get(vid);
     if (!v) {
       v = {
         id: vid,
@@ -223,10 +207,10 @@ export async function getVenues(league: League): Promise<Venue[]> {
         indoor: typeof venue.indoor === 'boolean' ? venue.indoor : undefined,
         image: Array.isArray(venue.images) && venue.images.length ? venue.images[0]?.href : undefined,
         teams: [],
-      }
-      byVenue.set(vid, v)
+      };
+      byVenue.set(vid, v);
     }
-    v.teams.push({ league, id: team.id, abbr: team.abbr, displayName: team.displayName, logo: team.logo })
+    v.teams.push({ league, id: team.id, abbr: team.abbr, displayName: team.displayName, logo: team.logo });
   }
-  return [...byVenue.values()].sort((a, b) => a.name.localeCompare(b.name))
+  return [...byVenue.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

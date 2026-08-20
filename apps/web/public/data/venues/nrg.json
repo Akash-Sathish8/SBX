@@ -118,10 +118,7 @@
         "name": "Trill Burgers",
         "where": "Sections 115, 135, 520, 548",
         "note": "Bun B's smash burgers; get the OG Trill",
-        "why": [
-          "Rapper Bun B's viral smash burger",
-          "OG Trill won best burger in America"
-        ],
+        "why": ["Rapper Bun B's viral smash burger", "OG Trill won best burger in America"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -130,10 +127,7 @@
         "name": "Truth BBQ",
         "where": "Main concourse stands",
         "note": "Houston's cult brisket and smoked meats",
-        "why": [
-          "Texas Monthly top-ranked brisket",
-          "Houston's cult smokehouse, in the bowl"
-        ],
+        "why": ["Texas Monthly top-ranked brisket", "Houston's cult smokehouse, in the bowl"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -142,10 +136,7 @@
         "name": "El Tiempo Cantina",
         "where": "Sections 118, 138, 501, 527",
         "note": "Sizzling fajita tacos, queso, loaded nachos",
-        "why": [
-          "Houston's go-to Tex-Mex fajitas",
-          "Sizzling tacos, queso and loaded nachos"
-        ],
+        "why": ["Houston's go-to Tex-Mex fajitas", "Sizzling tacos, queso and loaded nachos"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -154,10 +145,7 @@
         "name": "Hugo's",
         "where": "Club Level, sections 309, 337",
         "note": "Chef Ortega tacos, street corn, Hugoritas",
-        "why": [
-          "James Beard chef Hugo Ortega",
-          "Real interior-Mexican tacos and Hugoritas"
-        ],
+        "why": ["James Beard chef Hugo Ortega", "Real interior-Mexican tacos and Hugoritas"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -167,10 +155,7 @@
       {
         "name": "FIFA Fan Festival Houston",
         "where": "East Downtown (EaDo), by Shell Energy Stadium; Green/Purple Line to EaDo/Stadium Station then 5-min walk",
-        "why": [
-          "Free official fan zone, June 11-July 19",
-          "45-ft video board and 7v7 turf field"
-        ],
+        "why": ["Free official fan zone, June 11-July 19", "45-ft video board and 7v7 turf field"],
         "fifa": true,
         "rating": null,
         "dist": "5.5 mi",
@@ -180,10 +165,7 @@
         "name": "Bar 5015",
         "where": "5015 Almeda Rd, Third Ward/Museum District side",
         "note": "Black-owned neighborhood bar; frozen drinks, wings, charbroiled oysters",
-        "why": [
-          "Lively neighborhood bar on the way in from Downtown",
-          "Frozen drinks and a strong food menu"
-        ],
+        "why": ["Lively neighborhood bar on the way in from Downtown", "Frozen drinks and a strong food menu"],
         "rating": 4.3,
         "dist": "3.4 mi",
         "distMi": 3.4
@@ -192,10 +174,7 @@
         "name": "Red River Ice House",
         "where": "10308 S Main St, South Loop, just up the road from NRG",
         "note": "Cold crafts, pool, darts, cornhole, sports",
-        "why": [
-          "Texas ice house right by NRG",
-          "Pool, darts and cornhole pregame"
-        ],
+        "why": ["Texas ice house right by NRG", "Pool, darts and cornhole pregame"],
         "rating": 4.6,
         "dist": "1.8 mi",
         "distMi": 1.8
@@ -204,10 +183,7 @@
         "name": "Little Woodrow's Rice Village",
         "where": "5611 Morningside Dr, Rice Village",
         "note": "Huge beer list, cheap Lone Star, patio",
-        "why": [
-          "Nearest walkable bar cluster to NRG",
-          "Cheap Lone Star and a big patio"
-        ],
+        "why": ["Nearest walkable bar cluster to NRG", "Cheap Lone Star and a big patio"],
         "rating": 4.6,
         "dist": "2.2 mi",
         "distMi": 2.2
@@ -216,10 +192,7 @@
         "name": "Social Beer Garden HTX",
         "where": "3101 San Jacinto St, Midtown, Red Line ride",
         "note": "Big outdoor garden, 20-foot screen, sports",
-        "why": [
-          "20-foot screen for watch parties",
-          "Huge open-air Midtown beer garden"
-        ],
+        "why": ["20-foot screen for watch parties", "Huge open-air Midtown beer garden"],
         "rating": 4.7,
         "dist": "4.5 mi",
         "distMi": 4.5
@@ -230,10 +203,7 @@
         "name": "Anvil Bar & Refuge",
         "where": "1424 Westheimer Rd, Montrose",
         "note": "Houston's landmark craft cocktail destination",
-        "why": [
-          "Houston's most famous cocktail bar",
-          "Bartender's-bar pedigree, James Beard nods"
-        ],
+        "why": ["Houston's most famous cocktail bar", "Bartender's-bar pedigree, James Beard nods"],
         "rating": 4.5,
         "dist": "4.3 mi",
         "distMi": 4.3
@@ -242,10 +212,7 @@
         "name": "West Alabama Ice House",
         "where": "1919 W Alabama St, Montrose",
         "note": "Houston's beloved open-air icehouse, open since 1928; cold beer, picnic tables, dog-friendly",
-        "why": [
-          "Classic Houston icehouse, a true local institution",
-          "Cheap cold beer under the oaks after the match"
-        ],
+        "why": ["Classic Houston icehouse, a true local institution", "Cheap cold beer under the oaks after the match"],
         "rating": 4.6,
         "dist": "3.7 mi",
         "distMi": 3.7
@@ -254,10 +221,7 @@
         "name": "Axelrad Beer Garden",
         "where": "1517 Alabama St, Midtown edge",
         "note": "Hammocks, communal tables, beer, next-door pizza",
-        "why": [
-          "Chill hammocks under the oak trees",
-          "Beer plus next-door wood-fired pizza"
-        ],
+        "why": ["Chill hammocks under the oak trees", "Beer plus next-door wood-fired pizza"],
         "rating": 4.7,
         "dist": "4.4 mi",
         "distMi": 4.4
@@ -266,10 +230,7 @@
         "name": "Pour Behavior",
         "where": "2211 Travis St, Midtown, Red Line ride",
         "note": "Massive bar, 40 TVs, video walls (closed Mondays)",
-        "why": [
-          "40 big screens for late match replays",
-          "Massive Midtown bar, video walls everywhere"
-        ],
+        "why": ["40 big screens for late match replays", "Massive Midtown bar, video walls everywhere"],
         "rating": 4.1,
         "dist": "4.7 mi",
         "distMi": 4.7

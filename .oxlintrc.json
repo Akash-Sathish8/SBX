@@ -349,6 +349,8 @@
     "**/scripts",
     "apps/frontend/src/components/ui",
     "apps/mobile/.rnstorybook",
+    "packages/db/migrations",
+    "packages/db/drizzle",
     "**/node_modules",
     "**/dist",
     "apps/backend/lib",

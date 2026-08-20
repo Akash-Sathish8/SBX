@@ -1,19 +1,19 @@
-import { useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
-import { Stack, router, useLocalSearchParams } from 'expo-router'
-import * as Haptics from 'expo-haptics'
-import { Avatar } from '@/components/Avatar'
-import { ReviewRow } from '@/components/ReviewRow'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { TicketCard } from '@/components/ui/TicketCard'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { Button } from '@/components/ui/Button'
-import { Display, Eyebrow } from '@/components/ui/Type'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { follow, unfollow, usePublicProfile, useInvalidate } from '@/api/queries'
-import { useSession } from '@/auth/useSession'
-import { colors, font } from '@/theme/tokens'
-import { score1 } from '@/lib/format'
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { Avatar } from '@/components/Avatar';
+import { ReviewRow } from '@/components/ReviewRow';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TicketCard } from '@/components/ui/TicketCard';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { Button } from '@/components/ui/Button';
+import { Display, Eyebrow } from '@/components/ui/Type';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { follow, unfollow, usePublicProfile, useInvalidate } from '@/api/queries';
+import { useSession } from '@/auth/useSession';
+import { colors, font } from '@/theme/tokens';
+import { score1 } from '@/lib/format';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -21,38 +21,38 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <Display size={18}>{value}</Display>
       <Eyebrow>{label}</Eyebrow>
     </View>
-  )
+  );
 }
 
 export default function PublicProfile() {
-  const { username } = useLocalSearchParams<{ username: string }>()
-  const profile = usePublicProfile(username)
-  const { signedIn } = useSession()
-  const invalidate = useInvalidate()
-  const [busy, setBusy] = useState(false)
+  const { username } = useLocalSearchParams<{ username: string }>();
+  const profile = usePublicProfile(username);
+  const { signedIn } = useSession();
+  const invalidate = useInvalidate();
+  const [busy, setBusy] = useState(false);
 
-  const p = profile.data
+  const p = profile.data;
   if (!p) {
     return (
       <>
         <Stack.Screen options={{ title: username ? `@${username}`.toUpperCase() : 'FAN' }} />
         <EmptyState title={profile.isLoading ? 'Loading…' : 'Fan not found'} />
       </>
-    )
+    );
   }
 
   async function toggleFollow() {
     if (!signedIn) {
-      router.push('/sign-in')
-      return
+      router.push('/sign-in');
+      return;
     }
-    setBusy(true)
+    setBusy(true);
     try {
-      await (p!.isFollowing ? unfollow(p!.username) : follow(p!.username))
-      Haptics.selectionAsync().catch(() => {})
-      invalidate('u')
+      await (p!.isFollowing ? unfollow(p!.username) : follow(p!.username));
+      Haptics.selectionAsync().catch(() => {});
+      invalidate('u');
     } catch {}
-    setBusy(false)
+    setBusy(false);
   }
 
   return (
@@ -67,9 +67,7 @@ export default function PublicProfile() {
                 <Display size={19} numberOfLines={1}>
                   {p.displayName || p.username}
                 </Display>
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>
-                  @{p.username}
-                </Text>
+                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>@{p.username}</Text>
               </View>
               {!p.mine && (
                 <Button
@@ -82,9 +80,7 @@ export default function PublicProfile() {
               )}
             </View>
             {p.bio ? (
-              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>
-                {p.bio}
-              </Text>
+              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>{p.bio}</Text>
             ) : null}
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
               <Stat label="Logged" value={p.rankings.length} />
@@ -124,9 +120,7 @@ export default function PublicProfile() {
                   {r.venue}
                 </Text>
               </View>
-              <Text style={{ fontFamily: font.display, fontSize: 15, color: colors.gold }}>
-                {score1(r.score)}
-              </Text>
+              <Text style={{ fontFamily: font.display, fontSize: 15, color: colors.gold }}>{score1(r.score)}</Text>
             </View>
           ))
         ) : (
@@ -138,12 +132,12 @@ export default function PublicProfile() {
         {p.reviews.length > 0 && (
           <>
             <SectionHeader eyebrow="Their takes" title="Reviews" />
-            {p.reviews.slice(0, 10).map((r) => (
+            {p.reviews.slice(0, 10).map(r => (
               <ReviewRow key={r.id} review={r} onVoted={() => invalidate('u')} />
             ))}
           </>
         )}
       </ScrollView>
     </>
-  )
+  );
 }

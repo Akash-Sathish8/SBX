@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native'
-import Svg, { Polygon } from 'react-native-svg'
-import * as Haptics from 'expo-haptics'
-import { font } from '@/theme/tokens'
+import { useState } from 'react';
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Polygon } from 'react-native-svg';
+import * as Haptics from 'expo-haptics';
+import { font } from '@/theme/tokens';
 
 // The web's notched ticket-corner CTA (.notchBtn on /rank): a clip-path
 // polygon with 10px cuts at the top-right and bottom-left corners and a hard
@@ -10,12 +10,11 @@ import { font } from '@/theme/tokens'
 // 2px — the shadow's absolute position never moves). RN has no clip-path, so
 // the face and shadow are two SVG polygons.
 
-const NOTCH = 10
-const SHADOW = 5
-const SHADOW_PRESSED = 2
+const NOTCH = 10;
+const SHADOW = 5;
+const SHADOW_PRESSED = 2;
 
-const points = (w: number, h: number) =>
-  `${w - NOTCH},0 ${w},${NOTCH} ${w},${h} ${NOTCH},${h} 0,${h - NOTCH} 0,0`
+const points = (w: number, h: number) => `${w - NOTCH},0 ${w},${NOTCH} ${w},${h} ${NOTCH},${h} 0,${h - NOTCH} 0,0`;
 
 export function NotchButton({
   title,
@@ -23,22 +22,22 @@ export function NotchButton({
   color = '#f7df02',
   style,
 }: {
-  title: string
-  onPress?: () => void
-  color?: string
-  style?: StyleProp<ViewStyle>
+  title: string;
+  onPress?: () => void;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
 }) {
-  const [pressed, setPressed] = useState(false)
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
-  const shift = pressed ? SHADOW - SHADOW_PRESSED : 0
+  const [pressed, setPressed] = useState(false);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const shift = pressed ? SHADOW - SHADOW_PRESSED : 0;
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       onPressIn={() => {
-        setPressed(true)
-        Haptics.selectionAsync().catch(() => {})
+        setPressed(true);
+        Haptics.selectionAsync().catch(() => {});
       }}
       onPressOut={() => setPressed(false)}
       style={[{ alignSelf: 'flex-start' }, style]}
@@ -55,7 +54,7 @@ export function NotchButton({
           </Svg>
         ) : null}
         <View
-          onLayout={(e) =>
+          onLayout={e =>
             setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })
           }
           style={{
@@ -84,5 +83,5 @@ export function NotchButton({
         </View>
       </View>
     </Pressable>
-  )
+  );
 }

@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
-import { colors, font } from '@/theme/tokens'
-import { Slider } from '@/components/ui/Slider'
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { colors, font } from '@/theme/tokens';
+import { Slider } from '@/components/ui/Slider';
 
 // One pillar: a slider plus a tap-to-edit number badge, ported from the web
 // RatePanel's PillarRow. They share one value, so typing an exact score moves
@@ -12,12 +12,20 @@ import { Slider } from '@/components/ui/Slider'
 // Snapback's experts gave it — so you rate with context. The "?" toggles the
 // rubric copy inline (no popover primitive on mobile).
 
-const clamp = (n: number) => Math.min(10, Math.max(1, Math.round(n * 10) / 10))
+const clamp = (n: number) => Math.min(10, Math.max(1, Math.round(n * 10) / 10));
 
 function BenchChip({ label, value, dark }: { label: string; value: number; dark?: boolean }) {
   return (
     <View style={{ alignItems: 'center', gap: 3 }}>
-      <Text style={{ fontFamily: font.sansX, fontSize: 9, letterSpacing: 0.6, textTransform: 'uppercase', color: dark ? '#111' : colors.muted }}>
+      <Text
+        style={{
+          fontFamily: font.sansX,
+          fontSize: 9,
+          letterSpacing: 0.6,
+          textTransform: 'uppercase',
+          color: dark ? '#111' : colors.muted,
+        }}
+      >
         {label}
       </Text>
       <View
@@ -33,12 +41,15 @@ function BenchChip({ label, value, dark }: { label: string; value: number; dark?
       >
         {/* No lineHeight pin: Anton's glyphs overshoot the em box and iOS
             clips them when the line box is forced to fontSize. */}
-        <Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: 17, textAlign: 'center', color: dark ? colors.brand : '#333' }}>
+        <Text
+          allowFontScaling={false}
+          style={{ fontFamily: font.display, fontSize: 17, textAlign: 'center', color: dark ? colors.brand : '#333' }}
+        >
           {value.toFixed(1)}
         </Text>
       </View>
     </View>
-  )
+  );
 }
 
 export function PillarRow({
@@ -49,38 +60,46 @@ export function PillarRow({
   sbx,
   onChange,
 }: {
-  label: string
-  desc: string
-  value: number
-  fanAvg?: number
-  sbx?: number
-  onChange: (n: number) => void
+  label: string;
+  desc: string;
+  value: number;
+  fanAvg?: number;
+  sbx?: number;
+  onChange: (n: number) => void;
 }) {
-  const [draft, setDraft] = useState<string | null>(null)
-  const [focused, setFocused] = useState(false)
-  const [showDesc, setShowDesc] = useState(false)
+  const [draft, setDraft] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [showDesc, setShowDesc] = useState(false);
 
   const onText = (raw: string) => {
-    const cleaned = raw.replace(/[^0-9.]/g, '')
-    setDraft(cleaned)
-    const n = parseFloat(cleaned)
-    if (!isNaN(n) && n >= 1 && n <= 10) onChange(clamp(n)) // slider tracks valid input live
-  }
+    const cleaned = raw.replace(/[^0-9.]/g, '');
+    setDraft(cleaned);
+    const n = parseFloat(cleaned);
+    if (!isNaN(n) && n >= 1 && n <= 10) onChange(clamp(n)); // slider tracks valid input live
+  };
   const commit = () => {
     if (draft !== null) {
-      const n = parseFloat(draft)
-      if (!isNaN(n)) onChange(clamp(n))
+      const n = parseFloat(draft);
+      if (!isNaN(n)) onChange(clamp(n));
     }
-    setDraft(null)
-  }
+    setDraft(null);
+  };
 
   return (
     <View style={{ gap: 9 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 10,
+        }}
+      >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
           <Text style={{ fontFamily: font.sansBold, fontSize: 15, color: colors.inkSoft }}>{label}</Text>
           <Pressable
-            onPress={() => setShowDesc((v) => !v)}
+            onPress={() => setShowDesc(v => !v)}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={`What "${label}" means`}
@@ -102,7 +121,15 @@ export function PillarRow({
           {fanAvg != null ? <BenchChip label="Fan avg" value={fanAvg} /> : null}
           {sbx != null ? <BenchChip label="Snapback" value={sbx} dark /> : null}
           <View style={{ alignItems: 'center', gap: 3 }}>
-            <Text style={{ fontFamily: font.sansX, fontSize: 9, letterSpacing: 0.6, textTransform: 'uppercase', color: '#111' }}>
+            <Text
+              style={{
+                fontFamily: font.sansX,
+                fontSize: 9,
+                letterSpacing: 0.6,
+                textTransform: 'uppercase',
+                color: '#111',
+              }}
+            >
               You
             </Text>
             <TextInput
@@ -110,8 +137,8 @@ export function PillarRow({
               onChangeText={onText}
               onFocus={() => setFocused(true)}
               onBlur={() => {
-                setFocused(false)
-                commit()
+                setFocused(false);
+                commit();
               }}
               onSubmitEditing={commit}
               keyboardType="decimal-pad"
@@ -151,5 +178,5 @@ export function PillarRow({
       ) : null}
       <Slider value={value} onChange={onChange} />
     </View>
-  )
+  );
 }

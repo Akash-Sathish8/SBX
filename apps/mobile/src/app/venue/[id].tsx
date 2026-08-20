@@ -1,60 +1,50 @@
-import { useMemo, useState } from 'react'
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
-import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { Image } from 'expo-image'
-import { Navigation } from 'lucide-react-native'
-import * as Haptics from 'expo-haptics'
-import { GameStub } from '@/components/GameStub'
-import { ReviewRow } from '@/components/ReviewRow'
-import { ShareCardSheet } from '@/components/share/ShareCardSheet'
-import { ReviewShareCard } from '@/components/share/ReviewShareCard'
-import { ExpertNotes } from '@/components/venue/ExpertNotes'
-import { StadiumAmenities } from '@/components/venue/StadiumAmenities'
-import { FieldPhotoStrip } from '@/components/venue/FieldPhotoStrip'
-import { WhatToKnow } from '@/components/venue/WhatToKnow'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { Button } from '@/components/ui/Button'
-import { Display, Eyebrow } from '@/components/ui/Type'
-import { EmptyState } from '@/components/ui/EmptyState'
-import {
-  postReview,
-  useGames,
-  useReviews,
-  useVenue,
-  useVenueStats,
-  useInvalidate,
-} from '@/api/queries'
-import { useSession } from '@/auth/useSession'
-import { cardImg } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
-import { punchLg } from '@/theme/shadows'
-import { score1 } from '@/lib/format'
-import type { PublicReview } from '@/api/types'
+import { useMemo, useState } from 'react';
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
+import { Navigation } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import { GameStub } from '@/components/GameStub';
+import { ReviewRow } from '@/components/ReviewRow';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { ReviewShareCard } from '@/components/share/ReviewShareCard';
+import { ExpertNotes } from '@/components/venue/ExpertNotes';
+import { StadiumAmenities } from '@/components/venue/StadiumAmenities';
+import { FieldPhotoStrip } from '@/components/venue/FieldPhotoStrip';
+import { WhatToKnow } from '@/components/venue/WhatToKnow';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { Button } from '@/components/ui/Button';
+import { Display, Eyebrow } from '@/components/ui/Type';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { postReview, useGames, useReviews, useVenue, useVenueStats, useInvalidate } from '@/api/queries';
+import { useSession } from '@/auth/useSession';
+import { cardImg } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
+import { punchLg } from '@/theme/shadows';
+import { score1 } from '@/lib/format';
+import type { PublicReview } from '@/api/types';
 
 function localISO(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 export default function VenueDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>()
-  const { venue, isLoading } = useVenue(id)
-  const stats = useVenueStats(id)
-  const reviews = useReviews('venue', id)
-  const invalidate = useInvalidate()
-  const { signedIn } = useSession()
-  const [reviewDraft, setReviewDraft] = useState('')
-  const [posting, setPosting] = useState(false)
-  const [shareRv, setShareRv] = useState<PublicReview | null>(null)
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { venue, isLoading } = useVenue(id);
+  const stats = useVenueStats(id);
+  const reviews = useReviews('venue', id);
+  const invalidate = useInvalidate();
+  const { signedIn } = useSession();
+  const [reviewDraft, setReviewDraft] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [shareRv, setShareRv] = useState<PublicReview | null>(null);
 
-  const upcoming = useGames({ venueId: id, from: localISO(new Date()), limit: 8 })
-  const upcomingGames = useMemo(
-    () => (upcoming.data ?? []).filter((g) => !g.completed).slice(0, 8),
-    [upcoming.data],
-  )
+  const upcoming = useGames({ venueId: id, from: localISO(new Date()), limit: 8 });
+  const upcomingGames = useMemo(() => (upcoming.data ?? []).filter(g => !g.completed).slice(0, 8), [upcoming.data]);
 
   if (!venue) {
     return (
@@ -62,41 +52,48 @@ export default function VenueDetail() {
         <Stack.Screen options={{ title: 'VENUE' }} />
         <EmptyState title={isLoading ? 'Loading…' : 'Venue not found'} />
       </>
-    )
+    );
   }
 
-  const s = stats.data
-  const cityLine = [venue.city, venue.state].filter(Boolean).join(', ')
+  const s = stats.data;
+  const cityLine = [venue.city, venue.state].filter(Boolean).join(', ');
 
   function openDirections() {
-    const q = encodeURIComponent(`${venue!.name} ${cityLine}`)
+    const q = encodeURIComponent(`${venue!.name} ${cityLine}`);
     // Apple Maps deep link; falls back to Google Maps on failure.
-    Linking.openURL(`maps://?q=${q}`).catch(() =>
-      Linking.openURL(`https://maps.google.com/?q=${q}`).catch(() => {}),
-    )
+    Linking.openURL(`maps://?q=${q}`).catch(() => Linking.openURL(`https://maps.google.com/?q=${q}`).catch(() => {}));
   }
 
   async function submitReview() {
     if (!signedIn) {
-      router.push('/sign-in')
-      return
+      router.push('/sign-in');
+      return;
     }
-    if (!reviewDraft.trim()) return
-    setPosting(true)
+    if (!reviewDraft.trim()) return;
+    setPosting(true);
     try {
-      await postReview({ scope: 'venue', targetId: venue!.id, body: reviewDraft.trim() })
-      setReviewDraft('')
-      invalidate('reviews')
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+      await postReview({ scope: 'venue', targetId: venue!.id, body: reviewDraft.trim() });
+      setReviewDraft('');
+      invalidate('reviews');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch {}
-    setPosting(false)
+    setPosting(false);
   }
 
   return (
     <>
       <Stack.Screen options={{ title: venue.name.toUpperCase() }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-        <View style={{ margin: 16, borderWidth: 2, borderColor: colors.ink, borderRadius: 12, overflow: 'hidden', ...punchLg }}>
+        <View
+          style={{
+            margin: 16,
+            borderWidth: 2,
+            borderColor: colors.ink,
+            borderRadius: 12,
+            overflow: 'hidden',
+            ...punchLg,
+          }}
+        >
           <Image
             source={{ uri: cardImg(venue.image) }}
             style={{ width: '100%', height: 190, backgroundColor: '#e9e9e6' }}
@@ -124,9 +121,7 @@ export default function VenueDetail() {
                     paddingVertical: 3,
                   }}
                 >
-                  <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.ink }}>
-                    {score1(s.score)}
-                  </Text>
+                  <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.ink }}>{score1(s.score)}</Text>
                   <Text style={{ fontFamily: font.sansSemi, fontSize: 10, color: colors.ink }}>
                     {s.count} FAN{s.count === 1 ? '' : 'S'}
                   </Text>
@@ -135,18 +130,14 @@ export default function VenueDetail() {
             </View>
             {venue.teams.length > 0 && (
               <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-                {venue.teams.map((t) => (
+                {venue.teams.map(t => (
                   <Pressable
                     key={`${t.league}:${t.id}`}
-                    onPress={() =>
-                      router.push({ pathname: '/team/[id]', params: { id: t.id, league: t.league } })
-                    }
+                    onPress={() => router.push({ pathname: '/team/[id]', params: { id: t.id, league: t.league } })}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
                   >
                     <TeamLogo uri={t.logo} abbr={t.abbr} size={22} />
-                    <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: colors.muted }}>
-                      {t.abbr}
-                    </Text>
+                    <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: colors.muted }}>{t.abbr}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -198,7 +189,7 @@ export default function VenueDetail() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 4 }}
             >
-              {upcomingGames.map((g) => (
+              {upcomingGames.map(g => (
                 <GameStub key={`${g.league}:${g.id}`} game={g} />
               ))}
             </ScrollView>
@@ -220,7 +211,7 @@ export default function VenueDetail() {
             value={reviewDraft}
             onChangeText={setReviewDraft}
             onFocus={() => {
-              if (!signedIn) router.push('/sign-in')
+              if (!signedIn) router.push('/sign-in');
             }}
             style={{
               backgroundColor: colors.cream,
@@ -240,7 +231,7 @@ export default function VenueDetail() {
           ) : null}
         </View>
         {reviews.data?.length ? (
-          reviews.data.map((r) => (
+          reviews.data.map(r => (
             <ReviewRow
               key={r.id}
               review={r}
@@ -275,5 +266,5 @@ export default function VenueDetail() {
         </ShareCardSheet>
       ) : null}
     </>
-  )
+  );
 }

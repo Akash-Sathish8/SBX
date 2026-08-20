@@ -13,19 +13,21 @@
 // upload without a page reload. Errors/timeouts resolve OPTIMISTICALLY (true):
 // a slow or flaky network must not suppress a map that would actually work; the
 // existing watchdog remains the backstop for that path.
-let cached: Promise<boolean> | null = null
+let cached: Promise<boolean> | null = null;
 
 export function probeBasemap(): Promise<boolean> {
   if (!cached) {
     cached = fetch('/api/basemap', { method: 'HEAD', signal: AbortSignal.timeout(6000) })
-      .then((r) => r.ok) // 404 (not uploaded) / 500 (R2 binding throws in prod) → false
-      .catch(() => true) // timeout or network error: be optimistic, defer to the watchdog
-    cached.then((ok) => { if (!ok) cached = null }) // never pin "missing"
+      .then(r => r.ok) // 404 (not uploaded) / 500 (R2 binding throws in prod) → false
+      .catch(() => true); // timeout or network error: be optimistic, defer to the watchdog
+    cached.then(ok => {
+      if (!ok) cached = null;
+    }); // never pin "missing"
   }
-  return cached
+  return cached;
 }
 
 // Test seam — drop the memo so a fresh probe runs.
 export function __resetBasemapProbe(): void {
-  cached = null
+  cached = null;
 }

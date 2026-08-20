@@ -4,9 +4,9 @@
 // (hide "Install app", route sharing through the native bridge, etc.).
 
 export function isNativeApp(): boolean {
-  return typeof window !== 'undefined' && !!(window as any).Capacitor
+  return typeof window !== 'undefined' && !!(window as any).Capacitor;
 }
 
 export function isStandalonePWA(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches === true
+  return typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches === true;
 }

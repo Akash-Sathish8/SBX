@@ -4,41 +4,47 @@
 // apple-touch-icon already make correct — so `canInstall()` simply stays
 // false and no install UI renders.
 
-let deferredPrompt: any = null
-const listeners = new Set<() => void>()
-const notify = () => listeners.forEach((l) => l())
+let deferredPrompt: any = null;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach(l => l());
 
 export function initPwa() {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined') return;
   // Register only in production builds — a dev SW caches Vite's dev assets and
   // turns HMR into a hall of mirrors.
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {})
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault() // no mini-infobar; we surface our own menu item
-    deferredPrompt = e
-    notify()
-  })
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); // no mini-infobar; we surface our own menu item
+    deferredPrompt = e;
+    notify();
+  });
   window.addEventListener('appinstalled', () => {
-    deferredPrompt = null
-    notify()
-  })
+    deferredPrompt = null;
+    notify();
+  });
 }
 
 // useSyncExternalStore-shaped so SiteNav can subscribe.
 export function subscribeInstall(cb: () => void) {
-  listeners.add(cb)
-  return () => { listeners.delete(cb) }
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 }
 export function canInstall(): boolean {
-  return deferredPrompt != null
+  return deferredPrompt != null;
 }
 
 export async function promptInstall() {
-  const p = deferredPrompt
-  if (!p) return
-  deferredPrompt = null
-  notify()
-  try { await p.prompt() } catch { /* user dismissed */ }
+  const p = deferredPrompt;
+  if (!p) return;
+  deferredPrompt = null;
+  notify();
+  try {
+    await p.prompt();
+  } catch {
+    /* user dismissed */
+  }
 }

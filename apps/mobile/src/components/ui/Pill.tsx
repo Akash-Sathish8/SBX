@@ -1,5 +1,5 @@
-import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native'
-import { colors, font } from '@/theme/tokens'
+import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { colors, font } from '@/theme/tokens';
 
 export function Pill({
   label,
@@ -7,10 +7,10 @@ export function Pill({
   onPress,
   style,
 }: {
-  label: string
-  active?: boolean
-  onPress?: () => void
-  style?: StyleProp<ViewStyle>
+  label: string;
+  active?: boolean;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
 }) {
   return (
     <Pressable
@@ -39,5 +39,5 @@ export function Pill({
         {label}
       </Text>
     </Pressable>
-  )
+  );
 }

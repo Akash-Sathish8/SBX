@@ -1,33 +1,33 @@
-import { useMemo } from 'react'
-import { ScrollView, Text, View } from 'react-native'
-import { Stack, useLocalSearchParams } from 'expo-router'
-import { GameStub } from '@/components/GameStub'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { TicketCard } from '@/components/ui/TicketCard'
-import { TeamLogo } from '@/components/ui/TeamLogo'
-import { Display, Eyebrow } from '@/components/ui/Type'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { useGames, useTeamRecords, useTeams } from '@/api/queries'
-import { colors, font } from '@/theme/tokens'
-import type { League } from '@/api/types'
-import { LEAGUE_LABEL } from '@/api/types'
+import { useMemo } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { GameStub } from '@/components/GameStub';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TicketCard } from '@/components/ui/TicketCard';
+import { TeamLogo } from '@/components/ui/TeamLogo';
+import { Display, Eyebrow } from '@/components/ui/Type';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useGames, useTeamRecords, useTeams } from '@/api/queries';
+import { colors, font } from '@/theme/tokens';
+import type { League } from '@/api/types';
+import { LEAGUE_LABEL } from '@/api/types';
 
 function localISO(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 export default function TeamDetail() {
-  const { id, league } = useLocalSearchParams<{ id: string; league: League }>()
-  const teams = useTeams(league)
-  const records = useTeamRecords(league)
-  const team = teams.data?.find((t) => t.id === id)
+  const { id, league } = useLocalSearchParams<{ id: string; league: League }>();
+  const teams = useTeams(league);
+  const records = useTeamRecords(league);
+  const team = teams.data?.find(t => t.id === id);
 
-  const games = useGames({ league, team: team?.abbr, from: localISO(new Date()), limit: 10 })
-  const upcoming = useMemo(() => (games.data ?? []).filter((g) => !g.completed), [games.data])
-  const record = team ? records.data?.records?.[team.id] ?? records.data?.records?.[team.abbr] : undefined
+  const games = useGames({ league, team: team?.abbr, from: localISO(new Date()), limit: 10 });
+  const upcoming = useMemo(() => (games.data ?? []).filter(g => !g.completed), [games.data]);
+  const record = team ? (records.data?.records?.[team.id] ?? records.data?.records?.[team.abbr]) : undefined;
 
   if (!team) {
     return (
@@ -35,7 +35,7 @@ export default function TeamDetail() {
         <Stack.Screen options={{ title: 'TEAM' }} />
         <EmptyState title={teams.isLoading ? 'Loading…' : 'Team not found'} />
       </>
-    )
+    );
   }
 
   return (
@@ -65,7 +65,7 @@ export default function TeamDetail() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
           >
-            {upcoming.map((g) => (
+            {upcoming.map(g => (
               <GameStub key={`${g.league}:${g.id}`} game={g} />
             ))}
           </ScrollView>
@@ -76,5 +76,5 @@ export default function TeamDetail() {
         )}
       </ScrollView>
     </>
-  )
+  );
 }

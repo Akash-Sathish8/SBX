@@ -1,10 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
-import { FlatList, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native'
-import { Image } from 'expo-image'
-import { X } from 'lucide-react-native'
-import { absUrl } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
-import type { FieldPhoto } from '@/lib/fieldPhotos'
+import { useCallback, useRef, useState } from 'react';
+import { FlatList, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
+import { X } from 'lucide-react-native';
+import { absUrl } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
+import type { FieldPhoto } from '@/lib/fieldPhotos';
 
 // ↔ web src/components/PhotoLightbox.tsx — full-screen photo viewer. Swipe
 // paging replaces the web's arrow keys/buttons; the footer keeps the area tag,
@@ -16,14 +16,14 @@ export function PhotoLightbox({
   credit,
   onClose,
 }: {
-  photos: FieldPhoto[]
-  index: number
-  credit?: string
-  onClose: () => void
+  photos: FieldPhoto[];
+  index: number;
+  credit?: string;
+  onClose: () => void;
 }) {
-  const win = useWindowDimensions()
-  const [i, setI] = useState(index)
-  const listRef = useRef<FlatList<FieldPhoto>>(null)
+  const win = useWindowDimensions();
+  const [i, setI] = useState(index);
+  const listRef = useRef<FlatList<FieldPhoto>>(null);
 
   // initialScrollIndex needs getItemLayout or FlatList throws on far indices.
   const getItemLayout = useCallback(
@@ -32,10 +32,10 @@ export function PhotoLightbox({
       offset: win.width * idx,
       index: idx,
     }),
-    [win.width],
-  )
+    [win.width]
+  );
 
-  const cur = photos[i]
+  const cur = photos[i];
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -48,8 +48,8 @@ export function PhotoLightbox({
           showsHorizontalScrollIndicator={false}
           initialScrollIndex={index}
           getItemLayout={getItemLayout}
-          keyExtractor={(p) => p.src}
-          onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / win.width))}
+          keyExtractor={p => p.src}
+          onMomentumScrollEnd={e => setI(Math.round(e.nativeEvent.contentOffset.x / win.width))}
           renderItem={({ item }) => (
             <Pressable onPress={onClose} style={{ width: win.width, justifyContent: 'center', padding: 14 }}>
               <Image
@@ -96,8 +96,25 @@ export function PhotoLightbox({
           }}
         >
           {cur ? (
-            <View style={{ backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.ink, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
-              <Text style={{ fontFamily: font.sansX, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, color: colors.ink }}>
+            <View
+              style={{
+                backgroundColor: colors.brand,
+                borderWidth: 2,
+                borderColor: colors.ink,
+                borderRadius: 6,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: font.sansX,
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5,
+                  color: colors.ink,
+                }}
+              >
                 {cur.area}
               </Text>
             </View>
@@ -106,10 +123,12 @@ export function PhotoLightbox({
             {i + 1} / {photos.length}
           </Text>
           {credit ? (
-            <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>📸 @{credit}</Text>
+            <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>
+              📸 @{credit}
+            </Text>
           ) : null}
         </View>
       </View>
     </Modal>
-  )
+  );
 }

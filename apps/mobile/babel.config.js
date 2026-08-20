@@ -2,8 +2,8 @@
 // withNativewind() in metro.config.js. The v4 `jsxImportSource: 'nativewind'`
 // option and the 'nativewind/babel' preset are both removed.
 module.exports = function (api) {
-  api.cache(true)
+  api.cache(true);
   return {
     presets: ['babel-preset-expo'],
-  }
-}
+  };
+};

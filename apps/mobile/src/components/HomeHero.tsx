@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import { Image } from 'expo-image'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { Search } from 'lucide-react-native'
-import { absUrl } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
-import { Display } from '@/components/ui/Type'
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Search } from 'lucide-react-native';
+import { absUrl } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
+import { Display } from '@/components/ui/Type';
 
 // The web homepage's rotating fan-shot gamedays (public/img/hero), served
 // from the deployed site like every other asset.
@@ -17,23 +17,23 @@ const HERO_IMAGES = [
   '/img/hero/hero-5.jpg',
   '/img/hero/hero-6.jpg',
   '/img/hero/hero-lsu.jpg',
-].map((p) => absUrl(p))
+].map(p => absUrl(p));
 
 // Poster hero matching the original dark web landing: photo under a heavy
 // near-black wash, the whole stack (headline / search) vertically centered.
 // The scrim is an SVG gradient because expo-linear-gradient isn't in this
 // build and adding it would force a native rebuild.
 export function HomeHero({ onSearchPress }: { onSearchPress: () => void }) {
-  const { height } = useWindowDimensions()
-  const [idx, setIdx] = useState(0)
+  const { height } = useWindowDimensions();
+  const [idx, setIdx] = useState(0);
 
   useEffect(() => {
-    Image.prefetch(HERO_IMAGES).catch(() => {})
-    const t = setInterval(() => setIdx((i) => (i + 1) % HERO_IMAGES.length), 7000)
-    return () => clearInterval(t)
-  }, [])
+    Image.prefetch(HERO_IMAGES).catch(() => {});
+    const t = setInterval(() => setIdx(i => (i + 1) % HERO_IMAGES.length), 7000);
+    return () => clearInterval(t);
+  }, []);
 
-  const heroH = Math.min(Math.round(height * 0.6), 580)
+  const heroH = Math.min(Math.round(height * 0.6), 580);
 
   return (
     <View
@@ -99,5 +99,5 @@ export function HomeHero({ onSearchPress }: { onSearchPress: () => void }) {
         </Pressable>
       </View>
     </View>
-  )
+  );
 }

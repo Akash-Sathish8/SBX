@@ -146,10 +146,7 @@
         "name": "Gamechanger (Kevin Gillespie)",
         "where": "200-level concourse, west end zone",
         "note": "'Closed on Sunday' spicy-sweet chicken sandwich",
-        "why": [
-          "Top Chef star's stadium kitchen",
-          "Chick-fil-A spoof done gourmet"
-        ],
+        "why": ["Top Chef star's stadium kitchen", "Chick-fil-A spoof done gourmet"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -158,10 +155,7 @@
         "name": "Fan First stands",
         "where": "throughout, 670+ POS",
         "note": "$2 refill sodas, $5 beers, whole-dollar pricing",
-        "why": [
-          "Cheapest concessions in U.S. sports",
-          "Whole-dollar pricing, no surprise tax"
-        ],
+        "why": ["Cheapest concessions in U.S. sports", "Whole-dollar pricing, no surprise tax"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -170,10 +164,7 @@
         "name": "Sublime Doughnuts",
         "where": "Delta Sky360 Club & Mercedes-Benz Club (premium ticket access only)",
         "note": "fan-favorite handcrafted doughnuts — premium club levels only",
-        "why": [
-          "Beloved Atlanta doughnut shop inside",
-          "Club-level access required"
-        ],
+        "why": ["Beloved Atlanta doughnut shop inside", "Club-level access required"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -183,10 +174,7 @@
       {
         "name": "FIFA Fan Festival",
         "where": "Centennial Olympic Park, ~10-min walk or one MARTA stop from the stadium",
-        "why": [
-          "Free official fan zone, 18 days",
-          "Live music, big screens, concerts"
-        ],
+        "why": ["Free official fan zone, 18 days", "Live music, big screens, concerts"],
         "fifa": true,
         "rating": null,
         "dist": "0.6 mi",
@@ -196,10 +184,7 @@
         "name": "No Mas! Cantina",
         "where": "180 Walker St SW, Castleberry Hill",
         "note": "Mexican fare, 50-ft travertine bar, big patio",
-        "why": [
-          "Walkable Mexican feast near the gates",
-          "Massive patio for pre-match crowds"
-        ],
+        "why": ["Walkable Mexican feast near the gates", "Massive patio for pre-match crowds"],
         "rating": 4.4,
         "dist": "0.4 mi",
         "distMi": 0.4
@@ -208,10 +193,7 @@
         "name": "Atlantucky Brewing",
         "where": "170 Northside Dr SW, Castleberry Hill",
         "note": "Nappy Roots' Black-owned brewery, art gallery, patio",
-        "why": [
-          "Owned by hip-hop's Nappy Roots",
-          "Black-owned brewery with art-gallery vibe"
-        ],
+        "why": ["Owned by hip-hop's Nappy Roots", "Black-owned brewery with art-gallery vibe"],
         "rating": 4.6,
         "dist": "0.3 mi",
         "distMi": 0.3
@@ -220,10 +202,7 @@
         "name": "Der Biergarten",
         "where": "300 Marietta St NW, Luckie-Marietta District",
         "note": "authentic German beer hall, steins and brats",
-        "why": [
-          "Steins and brats for soccer fans",
-          "Beer-hall energy primes the crowd"
-        ],
+        "why": ["Steins and brats for soccer fans", "Beer-hall energy primes the crowd"],
         "rating": 4.4,
         "dist": "0.7 mi",
         "distMi": 0.7
@@ -232,10 +211,7 @@
         "name": "Hudson Grille",
         "where": "120 Marietta St NW, downtown near Centennial Park",
         "note": "huge draft list, every game on screens",
-        "why": [
-          "Every match on the screens",
-          "Huge draft list, downtown convenience"
-        ],
+        "why": ["Every match on the screens", "Huge draft list, downtown convenience"],
         "rating": 3.7,
         "dist": "0.9 mi",
         "distMi": 0.9
@@ -246,10 +222,7 @@
         "name": "Wild Leap",
         "where": "125 Ted Turner Dr SW, downtown two-level taproom",
         "note": "slushie flights, chill multi-level patio post-game",
-        "why": [
-          "Boozy slushie flights to unwind",
-          "Multi-level patio for post-match crowds"
-        ],
+        "why": ["Boozy slushie flights to unwind", "Multi-level patio for post-match crowds"],
         "rating": 4.6,
         "dist": "0.4 mi",
         "distMi": 0.4
@@ -258,10 +231,7 @@
         "name": "Park Bar",
         "where": "150 Walton St NW, across from Centennial Park",
         "note": "dim tavern, beer, burgers, Bruce Hornsby",
-        "why": [
-          "Steps from the Fan Festival",
-          "Dim tavern, cold beer, burgers"
-        ],
+        "why": ["Steps from the Fan Festival", "Dim tavern, cold beer, burgers"],
         "rating": 4.3,
         "dist": "0.9 mi",
         "distMi": 0.9
@@ -270,10 +240,7 @@
         "name": "Nest on Four",
         "where": "159 Northside Dr NW, Signia by Hilton, level 4",
         "note": "floor-to-ceiling stadium views, rooftop cocktails",
-        "why": [
-          "Floor-to-ceiling views of the Benz",
-          "Rooftop cocktails over downtown"
-        ],
+        "why": ["Floor-to-ceiling views of the Benz", "Rooftop cocktails over downtown"],
         "rating": 4.3,
         "dist": "0.2 mi",
         "distMi": 0.2
@@ -282,10 +249,7 @@
         "name": "STATS Brewpub",
         "where": "300 Marietta St NW, downtown Luckie-Marietta District",
         "note": "70+ HD screens, house beer poured from the tables",
-        "why": [
-          "Premier downtown sports bar near the gates",
-          "House-brewed beer and 70-plus screens"
-        ],
+        "why": ["Premier downtown sports bar near the gates", "House-brewed beer and 70-plus screens"],
         "rating": 4.0,
         "dist": "0.7 mi",
         "distMi": 0.7

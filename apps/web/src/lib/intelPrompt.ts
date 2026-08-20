@@ -3,14 +3,22 @@
 // device fall back to the plain scroll-to-forum behavior. Gates ONLY the
 // auto-open — the ?tip=1 / ?fb=1 sign-in continuations never consult it.
 
-const KEY = 'sbx:intel-prompt-done:v1'
+const KEY = 'sbx:intel-prompt-done:v1';
 
 export function isIntelPromptSuppressed(): boolean {
-  if (typeof window === 'undefined') return true // never auto-open during SSR
-  try { return window.localStorage.getItem(KEY) === '1' } catch { return false }
+  if (typeof window === 'undefined') return true; // never auto-open during SSR
+  try {
+    return window.localStorage.getItem(KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 export function suppressIntelPrompt(): void {
-  if (typeof window === 'undefined') return
-  try { window.localStorage.setItem(KEY, '1') } catch { /* private mode */ }
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(KEY, '1');
+  } catch {
+    /* private mode */
+  }
 }

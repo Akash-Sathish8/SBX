@@ -15,7 +15,7 @@ export const colors = {
   danger: '#e2483d',
   live: '#e8362c',
   line: '#e4e2d9',
-} as const
+} as const;
 
 // Exact loaded face names (expo-google-fonts) — RN selects fonts by family
 // name, not fontWeight, so each Barlow weight is its own family.
@@ -26,4 +26,4 @@ export const font = {
   sansSemi: 'Barlow_600SemiBold',
   sansBold: 'Barlow_700Bold',
   sansX: 'Barlow_800ExtraBold',
-} as const
+} as const;

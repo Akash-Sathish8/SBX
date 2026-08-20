@@ -1,20 +1,8 @@
-import * as React from 'react'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from '@/components/ui/drawer'
-import { useIsMobile } from '@/lib/useIsMobile'
-import { cn } from '@/lib/utils'
+import * as React from 'react';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { useIsMobile } from '@/lib/useIsMobile';
+import { cn } from '@/lib/utils';
 
 // Dialog on desktop, brand-skinned vaul bottom Drawer on phones (the shadcn
 // responsive-dialog pattern). The API mirrors Dialog so conversions are
@@ -26,25 +14,21 @@ import { cn } from '@/lib/utils'
 // (vaul's drag-to-dismiss fights map panning), and AuthModal keeps its own
 // hand-rolled sheet.
 
-const IsDrawerCtx = React.createContext(false)
+const IsDrawerCtx = React.createContext(false);
 
 function ResponsiveDialog({
   repositionInputs,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   /** vaul-only: set false if the sheet jumps when the iOS keyboard opens */
-  repositionInputs?: boolean
+  repositionInputs?: boolean;
 }) {
-  const isMobile = useIsMobile()
+  const isMobile = useIsMobile();
   return (
     <IsDrawerCtx.Provider value={isMobile}>
-      {isMobile ? (
-        <Drawer repositionInputs={repositionInputs} {...props} />
-      ) : (
-        <Dialog {...props} />
-      )}
+      {isMobile ? <Drawer repositionInputs={repositionInputs} {...props} /> : <Dialog {...props} />}
     </IsDrawerCtx.Provider>
-  )
+  );
 }
 
 function ResponsiveDialogContent({
@@ -55,15 +39,15 @@ function ResponsiveDialogContent({
   ...props
 }: React.ComponentProps<typeof DialogContent> & {
   /** styles for the drawer's scrollable inner region (phones only) */
-  drawerClassName?: string
+  drawerClassName?: string;
 }) {
-  const isDrawer = React.useContext(IsDrawerCtx)
+  const isDrawer = React.useContext(IsDrawerCtx);
   if (!isDrawer) {
     return (
       <DialogContent className={className} showCloseButton={showCloseButton} {...props}>
         {children}
       </DialogContent>
-    )
+    );
   }
   return (
     <DrawerContent
@@ -78,39 +62,31 @@ function ResponsiveDialogContent({
       <div
         className={cn(
           'overflow-y-auto overscroll-contain px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]',
-          drawerClassName,
+          drawerClassName
         )}
       >
         {children}
       </div>
     </DrawerContent>
-  )
+  );
 }
 
-function ResponsiveDialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogTitle>) {
-  const isDrawer = React.useContext(IsDrawerCtx)
-  const Comp = isDrawer ? DrawerTitle : DialogTitle
-  return <Comp className={className} {...props} />
+function ResponsiveDialogTitle({ className, ...props }: React.ComponentProps<typeof DialogTitle>) {
+  const isDrawer = React.useContext(IsDrawerCtx);
+  const Comp = isDrawer ? DrawerTitle : DialogTitle;
+  return <Comp className={className} {...props} />;
 }
 
-function ResponsiveDialogDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogDescription>) {
-  const isDrawer = React.useContext(IsDrawerCtx)
-  const Comp = isDrawer ? DrawerDescription : DialogDescription
-  return <Comp className={className} {...props} />
+function ResponsiveDialogDescription({ className, ...props }: React.ComponentProps<typeof DialogDescription>) {
+  const isDrawer = React.useContext(IsDrawerCtx);
+  const Comp = isDrawer ? DrawerDescription : DialogDescription;
+  return <Comp className={className} {...props} />;
 }
 
-function ResponsiveDialogClose({
-  ...props
-}: React.ComponentProps<typeof DialogClose>) {
-  const isDrawer = React.useContext(IsDrawerCtx)
-  const Comp = isDrawer ? DrawerClose : DialogClose
-  return <Comp {...props} />
+function ResponsiveDialogClose({ ...props }: React.ComponentProps<typeof DialogClose>) {
+  const isDrawer = React.useContext(IsDrawerCtx);
+  const Comp = isDrawer ? DrawerClose : DialogClose;
+  return <Comp {...props} />;
 }
 
 export {
@@ -119,4 +95,4 @@ export {
   ResponsiveDialogTitle,
   ResponsiveDialogDescription,
   ResponsiveDialogClose,
-}
+};

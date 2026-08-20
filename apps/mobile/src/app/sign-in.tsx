@@ -1,26 +1,18 @@
-import { useState } from 'react'
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-  Pressable,
-} from 'react-native'
-import { router } from 'expo-router'
-import { Image } from 'expo-image'
-import * as Haptics from 'expo-haptics'
-import { authClient } from '@/auth/authClient'
-import { syncMyRankingsAfterSignIn } from '@/lib/myRankings'
-import { syncMyVisitsAfterSignIn } from '@/lib/myVisits'
-import { queryClient } from '@/lib/queryClient'
-import { apiData } from '@/api/client'
-import { absUrl } from '@/api/config'
-import { Button } from '@/components/ui/Button'
-import { Display } from '@/components/ui/Type'
-import { colors, font } from '@/theme/tokens'
-import type { UserRanking } from '@/api/types'
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
+import { router } from 'expo-router';
+import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
+import { authClient } from '@/auth/authClient';
+import { syncMyRankingsAfterSignIn } from '@/lib/myRankings';
+import { syncMyVisitsAfterSignIn } from '@/lib/myVisits';
+import { queryClient } from '@/lib/queryClient';
+import { apiData } from '@/api/client';
+import { absUrl } from '@/api/config';
+import { Button } from '@/components/ui/Button';
+import { Display } from '@/components/ui/Type';
+import { colors, font } from '@/theme/tokens';
+import type { UserRanking } from '@/api/types';
 
 const inputStyle = {
   backgroundColor: colors.cream,
@@ -32,54 +24,54 @@ const inputStyle = {
   fontFamily: font.sans,
   fontSize: 15,
   color: colors.ink,
-} as const
+} as const;
 
 function Field(props: React.ComponentProps<typeof TextInput>) {
-  return <TextInput placeholderTextColor={colors.mutedDark} style={inputStyle} {...props} />
+  return <TextInput placeholderTextColor={colors.mutedDark} style={inputStyle} {...props} />;
 }
 
 export default function SignIn() {
-  const [mode, setMode] = useState<'in' | 'up'>('in')
-  const [identity, setIdentity] = useState('') // email or username (sign in)
-  const [email, setEmail] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [identity, setIdentity] = useState(''); // email or username (sign in)
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function afterAuth() {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     // Push the local ballot/checklist up, then let every auth-scoped query refetch.
-    await syncMyRankingsAfterSignIn(() => apiData<UserRanking[]>('/api/rankings'))
-    await syncMyVisitsAfterSignIn()
-    queryClient.invalidateQueries()
-    router.back()
+    await syncMyRankingsAfterSignIn(() => apiData<UserRanking[]>('/api/rankings'));
+    await syncMyVisitsAfterSignIn();
+    queryClient.invalidateQueries();
+    router.back();
   }
 
   async function submit() {
-    setError(null)
-    setBusy(true)
+    setError(null);
+    setBusy(true);
     try {
       if (mode === 'in') {
-        const id = identity.trim()
+        const id = identity.trim();
         const res = id.includes('@')
           ? await authClient.signIn.email({ email: id, password })
-          : await authClient.signIn.username({ username: id, password })
-        if (res.error) throw new Error(res.error.message || 'Sign-in failed')
+          : await authClient.signIn.username({ username: id, password });
+        if (res.error) throw new Error(res.error.message || 'Sign-in failed');
       } else {
         const res = await authClient.signUp.email({
           email: email.trim(),
           password,
           name: username.trim(),
           username: username.trim(),
-        })
-        if (res.error) throw new Error(res.error.message || 'Sign-up failed')
+        });
+        if (res.error) throw new Error(res.error.message || 'Sign-up failed');
       }
-      await afterAuth()
+      await afterAuth();
     } catch (e: any) {
-      setError(e?.message || 'Something went wrong')
+      setError(e?.message || 'Something went wrong');
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
@@ -88,10 +80,7 @@ export default function SignIn() {
       style={{ flex: 1, backgroundColor: colors.inkSoft }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView
-        contentContainerStyle={{ padding: 24, paddingTop: 40, gap: 14 }}
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 40, gap: 14 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <Image
             source={{ uri: absUrl('/img/logo.png') }}
@@ -137,9 +126,7 @@ export default function SignIn() {
         )}
         <Field placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
 
-        {error ? (
-          <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.danger }}>{error}</Text>
-        ) : null}
+        {error ? <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.danger }}>{error}</Text> : null}
 
         <Button
           title={mode === 'in' ? 'Sign in' : 'Create account'}
@@ -160,5 +147,5 @@ export default function SignIn() {
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
-  )
+  );
 }

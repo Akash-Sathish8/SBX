@@ -1,5 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { auth } from '@/lib/auth'
+import { createFileRoute } from '@tanstack/react-router';
+import { auth } from '@/lib/auth';
 
 // Catch-all mount for Better Auth. Everything under /api/auth/* — sign-up,
 // sign-in (email/username/social), sign-out, get-session, the Google OAuth
@@ -11,4 +11,4 @@ export const Route = createFileRoute('/api/auth/$')({
       POST: async ({ request }) => auth.handler(request),
     },
   },
-})
+});

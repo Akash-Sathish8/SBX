@@ -1,23 +1,23 @@
-import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
-import { Stack } from 'expo-router'
-import { FlashList } from '@shopify/flash-list'
-import { Image } from 'expo-image'
-import { Check, Share2 } from 'lucide-react-native'
-import * as Haptics from 'expo-haptics'
-import { Button } from '@/components/ui/Button'
-import { Pill } from '@/components/ui/Pill'
-import { SectionHeader } from '@/components/ui/SectionHeader'
-import { ShareCardSheet } from '@/components/share/ShareCardSheet'
-import { ChecklistShareCard } from '@/components/share/ChecklistShareCard'
-import { useVenues, useVisits } from '@/api/queries'
-import { useSession } from '@/auth/useSession'
-import { toggleMyVisit, useMyLocalVisits } from '@/lib/myVisits'
-import { useMyRankings } from '@/lib/myRankings'
-import { cardImg } from '@/api/config'
-import { colors, font } from '@/theme/tokens'
-import { punch } from '@/theme/shadows'
-import type { League, Venue } from '@/api/types'
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { FlashList } from '@shopify/flash-list';
+import { Image } from 'expo-image';
+import { Check, Share2 } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import { Button } from '@/components/ui/Button';
+import { Pill } from '@/components/ui/Pill';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { ChecklistShareCard } from '@/components/share/ChecklistShareCard';
+import { useVenues, useVisits } from '@/api/queries';
+import { useSession } from '@/auth/useSession';
+import { toggleMyVisit, useMyLocalVisits } from '@/lib/myVisits';
+import { useMyRankings } from '@/lib/myRankings';
+import { cardImg } from '@/api/config';
+import { colors, font } from '@/theme/tokens';
+import { punch } from '@/theme/shadows';
+import type { League, Venue } from '@/api/types';
 
 // The personal stadium checklist — punch the buildings you've been to, league
 // by league. Lived on the Stadiums tab until the venues-focus restructure
@@ -28,20 +28,17 @@ const LEAGUES: { key: League; label: string }[] = [
   { key: 'nfl', label: 'NFL' },
   { key: 'nba', label: 'NBA' },
   { key: 'nhl', label: 'NHL' },
-]
+];
 
 // Mirrors the web's LEAGUE_NOUN (checklist/StadiumChecklist.tsx).
-const LEAGUE_NOUN: Partial<Record<League, string>> = { nfl: 'stadiums', mlb: 'ballparks', nba: 'arenas', nhl: 'arenas' }
+const LEAGUE_NOUN: Partial<Record<League, string>> = {
+  nfl: 'stadiums',
+  mlb: 'ballparks',
+  nba: 'arenas',
+  nhl: 'arenas',
+};
 
-function StadiumTile({
-  venue,
-  visited,
-  onToggle,
-}: {
-  venue: Venue
-  visited: boolean
-  onToggle: () => void
-}) {
+function StadiumTile({ venue, visited, onToggle }: { venue: Venue; visited: boolean; onToggle: () => void }) {
   return (
     <Pressable onPress={onToggle} style={{ flex: 1, margin: 6 }}>
       <View
@@ -108,17 +105,17 @@ function StadiumTile({
         </View>
       </View>
     </Pressable>
-  )
+  );
 }
 
 export default function Checklist() {
-  const [league, setLeague] = useState<League>('mlb')
-  const [sharing, setSharing] = useState(false)
-  const { signedIn, user } = useSession()
-  const venues = useVenues(league)
-  const serverVisits = useVisits(signedIn)
-  const localVisits = useMyLocalVisits()
-  const myRankings = useMyRankings()
+  const [league, setLeague] = useState<League>('mlb');
+  const [sharing, setSharing] = useState(false);
+  const { signedIn, user } = useSession();
+  const venues = useVenues(league);
+  const serverVisits = useVisits(signedIn);
+  const localVisits = useMyLocalVisits();
+  const myRankings = useMyRankings();
 
   // Visited = manual checks (server when signed in, this phone otherwise)
   // plus the diary (venues from logged games — derived, can't be unchecked).
@@ -126,23 +123,23 @@ export default function Checklist() {
     const diarySet = new Set<string>(
       signedIn
         ? (serverVisits.data?.diary ?? [])
-        : (myRankings.data ?? []).map((r) => r.venueId).filter((x): x is string => Boolean(x)),
-    )
+        : (myRankings.data ?? []).map(r => r.venueId).filter((x): x is string => Boolean(x))
+    );
     const manual = signedIn
-      ? (serverVisits.data?.manual ?? []).map((v) => v.venueId)
-      : (localVisits.data ?? []).map((v) => v.venueId)
-    return { visited: new Set([...diarySet, ...manual]), diary: diarySet }
-  }, [signedIn, serverVisits.data, localVisits.data, myRankings.data])
+      ? (serverVisits.data?.manual ?? []).map(v => v.venueId)
+      : (localVisits.data ?? []).map(v => v.venueId);
+    return { visited: new Set([...diarySet, ...manual]), diary: diarySet };
+  }, [signedIn, serverVisits.data, localVisits.data, myRankings.data]);
 
-  const list = venues.data ?? []
-  const done = list.filter((v) => visited.has(v.id)).length
+  const list = venues.data ?? [];
+  const done = list.filter(v => visited.has(v.id)).length;
 
   return (
     <>
       <Stack.Screen options={{ title: 'STADIUM CHECKLIST' }} />
       <FlashList<Venue>
         data={list}
-        keyExtractor={(v) => v.id}
+        keyExtractor={v => v.id}
         numColumns={2}
         renderItem={({ item }) => (
           <StadiumTile
@@ -151,11 +148,11 @@ export default function Checklist() {
             onToggle={() => {
               // Diary venues come from logged games — remove the ranking to clear them.
               if (diary.has(item.id) && visited.has(item.id)) {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {})
-                return
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+                return;
               }
-              Haptics.selectionAsync().catch(() => {})
-              toggleMyVisit(item.id, { sync: signedIn })
+              Haptics.selectionAsync().catch(() => {});
+              toggleMyVisit(item.id, { sync: signedIn });
             }}
           />
         )}
@@ -167,7 +164,7 @@ export default function Checklist() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 12 }}
             >
-              {LEAGUES.map((l) => (
+              {LEAGUES.map(l => (
                 <Pill key={l.key} label={l.label} active={league === l.key} onPress={() => setLeague(l.key)} />
               ))}
             </ScrollView>
@@ -205,8 +202,8 @@ export default function Checklist() {
         contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 28 }}
         refreshing={venues.isRefetching}
         onRefresh={() => {
-          venues.refetch()
-          if (signedIn) serverVisits.refetch()
+          venues.refetch();
+          if (signedIn) serverVisits.refetch();
         }}
       />
 
@@ -217,11 +214,14 @@ export default function Checklist() {
             noun={LEAGUE_NOUN[league] ?? 'stadiums'}
             done={done}
             total={list.length}
-            visitedNames={list.filter((v) => visited.has(v.id)).map((v) => v.name).sort()}
+            visitedNames={list
+              .filter(v => visited.has(v.id))
+              .map(v => v.name)
+              .sort()}
             handle={(user as { username?: string } | null)?.username ?? null}
           />
         </ShareCardSheet>
       ) : null}
     </>
-  )
+  );
 }

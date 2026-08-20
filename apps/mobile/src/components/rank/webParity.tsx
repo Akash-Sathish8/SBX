@@ -1,6 +1,6 @@
-import { TextInput, View, type TextStyle, type ViewStyle } from 'react-native'
-import { Search } from 'lucide-react-native'
-import { colors, font } from '@/theme/tokens'
+import { TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Search } from 'lucide-react-native';
+import { colors, font } from '@/theme/tokens';
 
 // Shared pixel-parity pieces of the web /rank add flow (rank.tsx class
 // constants), one place so the pickers stay in lockstep with the web:
@@ -12,11 +12,11 @@ import { colors, font } from '@/theme/tokens'
 //   search Label     rounded-md border-[3px] border-ink-soft bg-white
 //                    px-[14px] py-[9px] shadow-[4px_4px_0_0_#222222]
 
-export const cardShadow: ViewStyle = { boxShadow: '4px 4px 0 0 #222222' }
+export const cardShadow: ViewStyle = { boxShadow: '4px 4px 0 0 #222222' };
 export const cardShadowLift: ViewStyle = {
   boxShadow: '6px 6px 0 0 #f7df02',
   transform: [{ translateX: -1 }, { translateY: -1 }],
-}
+};
 
 export const stepText: TextStyle = {
   fontFamily: font.sansBold,
@@ -24,7 +24,7 @@ export const stepText: TextStyle = {
   letterSpacing: 0.4,
   textTransform: 'uppercase',
   color: colors.muted,
-}
+};
 
 export const loadingText: TextStyle = {
   fontFamily: font.sansSemi,
@@ -32,7 +32,7 @@ export const loadingText: TextStyle = {
   color: colors.muted,
   paddingVertical: 34,
   paddingHorizontal: 2,
-}
+};
 
 export const emptyText: TextStyle = {
   fontFamily: font.sansSemi,
@@ -40,16 +40,16 @@ export const emptyText: TextStyle = {
   color: colors.muted,
   paddingVertical: 18,
   paddingHorizontal: 2,
-}
+};
 
 export function SearchBox({
   value,
   onChangeText,
   placeholder,
 }: {
-  value: string
-  onChangeText: (s: string) => void
-  placeholder: string
+  value: string;
+  onChangeText: (s: string) => void;
+  placeholder: string;
 }) {
   return (
     <View
@@ -82,5 +82,5 @@ export function SearchBox({
         }}
       />
     </View>
-  )
+  );
 }

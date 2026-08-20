@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react'
-import type { ReactNode } from 'react'
-import { Modal, PixelRatio, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import { captureRef } from 'react-native-view-shot'
-import * as Sharing from 'expo-sharing'
-import * as Haptics from 'expo-haptics'
-import { Share2, X } from 'lucide-react-native'
-import { Button } from '@/components/ui/Button'
-import { colors, font } from '@/theme/tokens'
-import { CARD_W, CARD_H } from './scaffold'
+import { useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Modal, PixelRatio, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
+import * as Haptics from 'expo-haptics';
+import { Share2, X } from 'lucide-react-native';
+import { Button } from '@/components/ui/Button';
+import { colors, font } from '@/theme/tokens';
+import { CARD_W, CARD_H } from './scaffold';
 
 // Native counterpart of the web's ShareCardModal, simpler by construction: the
 // web rasterises an offscreen DOM card up front and buttons act on the cached
@@ -21,33 +21,41 @@ import { CARD_W, CARD_H } from './scaffold'
 // ancestor transforms and re-renders at native resolution, so the export is a
 // crisp 1080x1920 regardless of the preview scale.
 export function ShareCardSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const shot = useRef<View>(null)
-  const [busy, setBusy] = useState(false)
-  const win = useWindowDimensions()
-  const scale = Math.min((win.width - 56) / CARD_W, (win.height - 220) / CARD_H)
+  const shot = useRef<View>(null);
+  const [busy, setBusy] = useState(false);
+  const win = useWindowDimensions();
+  const scale = Math.min((win.width - 56) / CARD_W, (win.height - 220) / CARD_H);
 
   async function share() {
-    if (busy) return
-    setBusy(true)
+    if (busy) return;
+    setBusy(true);
     try {
       // width/height are POINTS and get multiplied by the screen scale, so
       // divide it back out — the export is exactly 1080x1920 px on any device.
-      const pr = PixelRatio.get()
-      const uri = await captureRef(shot, { format: 'png', quality: 1, width: 1080 / pr, height: 1920 / pr })
+      const pr = PixelRatio.get();
+      const uri = await captureRef(shot, { format: 'png', quality: 1, width: 1080 / pr, height: 1920 / pr });
       await Sharing.shareAsync(uri.startsWith('file://') ? uri : 'file://' + uri, {
         mimeType: 'image/png',
         UTI: 'public.png',
-      })
+      });
     } catch {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {})
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(12,12,9,0.92)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: 'rgba(12,12,9,0.92)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+        }}
+      >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <View style={{ width: CARD_W * scale, height: CARD_H * scale }}>
           {/* full-size card, scale()d into the preview box (scale is about the
@@ -96,10 +104,18 @@ export function ShareCardSheet({ onClose, children }: { onClose: () => void; chi
           onPress={share}
           style={{ marginTop: 22, alignSelf: 'stretch' }}
         />
-        <Text style={{ marginTop: 10, fontFamily: font.sans, fontSize: 12, color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>
+        <Text
+          style={{
+            marginTop: 10,
+            fontFamily: font.sans,
+            fontSize: 12,
+            color: 'rgba(255,255,255,0.55)',
+            textAlign: 'center',
+          }}
+        >
           Save, AirDrop or post it from the share sheet
         </Text>
       </View>
     </Modal>
-  )
+  );
 }

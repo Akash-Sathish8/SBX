@@ -1,8 +1,8 @@
 // Venue/team → expert experience matching (the "Snapback Score" source).
 // Extracted from venue.tsx so team pages and next-hop modules share the exact
 // same logic (and the same honest gaps: unmatched = no score shown).
-import type { Venue } from './espn'
-import type { Experience } from './experiences'
+import type { Venue } from './espn';
+import type { Experience } from './experiences';
 
 // Snapback Score for every venue Snapback has visited: map venue id to the exact
 // experience name in experiences.json. The team-name auto-match misses event-named
@@ -99,26 +99,31 @@ export const EXP_OVERRIDE: Record<string, string> = {
   'ev-pimlico': 'Preakness',
   'ev-gulfstream-park': 'Pegasus World Cup',
   'ev-oakland-coliseum': "Oakland A's",
-}
+};
 
 // Match a venue to an expert experience: pinned override first, then team-name
 // auto-match (e.g. "Chicago Cubs" → Wrigley). Event-based experiences won't
 // auto-match — honest gap.
 export function matchExperienceForVenue(v: Venue, exps: Experience[]): Experience | null {
-  const forced = EXP_OVERRIDE[v.id]
+  const forced = EXP_OVERRIDE[v.id];
   if (forced) {
-    const m = exps.find((e) => e.name.toLowerCase() === forced.toLowerCase())
-    if (m) return m
+    const m = exps.find(e => e.name.toLowerCase() === forced.toLowerCase());
+    if (m) return m;
   }
-  const teamNames = v.teams.map((t) => (t.displayName || '').toLowerCase()).filter((d) => d.length > 5)
-  return exps.find((e) => { const n = e.name.toLowerCase(); return teamNames.some((dn) => n.includes(dn)) }) ?? null
+  const teamNames = v.teams.map(t => (t.displayName || '').toLowerCase()).filter(d => d.length > 5);
+  return (
+    exps.find(e => {
+      const n = e.name.toLowerCase();
+      return teamNames.some(dn => n.includes(dn));
+    }) ?? null
+  );
 }
 
 // Match a single team by display name (team pages, search results).
 export function matchExperienceForTeam(displayName: string, exps: Experience[]): Experience | null {
-  const dn = (displayName || '').toLowerCase()
-  if (dn.length <= 5) return null
-  return exps.find((e) => e.name.toLowerCase().includes(dn)) ?? null
+  const dn = (displayName || '').toLowerCase();
+  if (dn.length <= 5) return null;
+  return exps.find(e => e.name.toLowerCase().includes(dn)) ?? null;
 }
 
 // The reverse direction: the D1 venue behind an experience (the rankings
@@ -168,32 +173,32 @@ const EXP_VENUE_PIN: Record<string, string> = {
   'NASCAR Clash at the Coliseum': '477', // LA Memorial Coliseum
   'Charlotte FC': '3628', // Bank of America Stadium
   'PGA Championship 2019': 'ev-bethpage-black', // shares Bethpage with Ryder Cup NYC
-}
+};
 
 // experience name (lowercased) -> venue id: reversed overrides + explicit pins
 // (pins win — an override value names the experience Snapback filmed there,
 // which isn't always the experience a ranking row refers to).
-const VENUE_BY_EXP: Record<string, string> = {}
+const VENUE_BY_EXP: Record<string, string> = {};
 for (const [vid, exp] of Object.entries(EXP_OVERRIDE)) {
-  const k = exp.toLowerCase()
-  if (!(k in VENUE_BY_EXP)) VENUE_BY_EXP[k] = vid
+  const k = exp.toLowerCase();
+  if (!(k in VENUE_BY_EXP)) VENUE_BY_EXP[k] = vid;
 }
-for (const [exp, vid] of Object.entries(EXP_VENUE_PIN)) VENUE_BY_EXP[exp.toLowerCase()] = vid
+for (const [exp, vid] of Object.entries(EXP_VENUE_PIN)) VENUE_BY_EXP[exp.toLowerCase()] = vid;
 
 // Venue for an experience: pinned mapping first, then team-name auto-match
 // (e.g. "Chicago Cubs" -> Wrigley). Returns null when the venue isn't in D1.
 export function matchVenueForExperience(expName: string, venues: Venue[]): Venue | null {
-  const n = expName.toLowerCase()
-  const pinned = VENUE_BY_EXP[n]
+  const n = expName.toLowerCase();
+  const pinned = VENUE_BY_EXP[n];
   if (pinned) {
-    const v = venues.find((v) => v.id === pinned)
-    if (v) return v
+    const v = venues.find(v => v.id === pinned);
+    if (v) return v;
   }
   for (const ven of venues) {
     for (const t of ven.teams || []) {
-      const dn = (t.displayName || '').toLowerCase()
-      if (dn.length > 5 && n.includes(dn)) return ven
+      const dn = (t.displayName || '').toLowerCase();
+      if (dn.length > 5 && n.includes(dn)) return ven;
     }
   }
-  return null
+  return null;
 }

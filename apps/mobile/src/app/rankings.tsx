@@ -1,26 +1,26 @@
-import { useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
-import { Stack } from 'expo-router'
-import { AdmitOneCard } from '@/components/AdmitOneCard'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { useFanScores, useVenues } from '@/api/queries'
-import { colors, font } from '@/theme/tokens'
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { Stack } from 'expo-router';
+import { AdmitOneCard } from '@/components/AdmitOneCard';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useFanScores, useVenues } from '@/api/queries';
+import { colors, font } from '@/theme/tokens';
 
-type Sort = 'score' | 'count'
+type Sort = 'score' | 'count';
 
 export default function CommunityRankings() {
-  const venues = useVenues()
-  const fanScores = useFanScores()
-  const [sort, setSort] = useState<Sort>('score')
+  const venues = useVenues();
+  const fanScores = useFanScores();
+  const [sort, setSort] = useState<Sort>('score');
 
   const rows = useMemo(() => {
-    if (!venues.data || !fanScores.data) return []
+    if (!venues.data || !fanScores.data) return [];
     return venues.data
-      .filter((v) => fanScores.data[v.id]?.count)
-      .map((v) => ({ venue: v, ...fanScores.data[v.id] }))
-      .sort((a, b) => (sort === 'score' ? b.score - a.score : b.count - a.count))
-  }, [venues.data, fanScores.data, sort])
+      .filter(v => fanScores.data[v.id]?.count)
+      .map(v => ({ venue: v, ...fanScores.data[v.id] }))
+      .sort((a, b) => (sort === 'score' ? b.score - a.score : b.count - a.count));
+  }, [venues.data, fanScores.data, sort]);
 
   return (
     <>
@@ -60,7 +60,7 @@ export default function CommunityRankings() {
         </View>
         <FlashList
           data={rows}
-          keyExtractor={(r) => r.venue.id}
+          keyExtractor={r => r.venue.id}
           renderItem={({ item, index }) => (
             <AdmitOneCard
               rank={index + 1}
@@ -83,5 +83,5 @@ export default function CommunityRankings() {
         />
       </View>
     </>
-  )
+  );
 }

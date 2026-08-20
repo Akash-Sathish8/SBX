@@ -1,6 +1,6 @@
-import { Pressable, Text, View } from 'react-native'
-import { font } from '@/theme/tokens'
-import { LEAGUE_LABEL, RANKABLE_LEAGUES, type League } from '@/api/types'
+import { Pressable, Text, View } from 'react-native';
+import { font } from '@/theme/tokens';
+import { LEAGUE_LABEL, RANKABLE_LEAGUES, type League } from '@/api/types';
 
 // The log funnel's sport switcher — the web LeagueTabs (rank.tsx) squeezed
 // onto one phone row: same square-cornered 2px #111 chips with a brand-yellow
@@ -9,7 +9,7 @@ import { LEAGUE_LABEL, RANKABLE_LEAGUES, type League } from '@/api/types'
 export function LeagueTabs({ league, onLeague }: { league: League; onLeague: (l: League) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
-      {RANKABLE_LEAGUES.map((l) => (
+      {RANKABLE_LEAGUES.map(l => (
         <Pressable
           key={l}
           onPress={() => onLeague(l)}
@@ -36,5 +36,5 @@ export function LeagueTabs({ league, onLeague }: { league: League; onLeague: (l:
         </Pressable>
       ))}
     </View>
-  )
+  );
 }

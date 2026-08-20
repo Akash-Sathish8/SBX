@@ -1,5 +1,5 @@
-import { createTRPCClient, httpBatchLink, httpLink, splitLink } from '@trpc/client'
-import type { AppRouter } from '@sbx/api'
+import { createTRPCClient, httpBatchLink, httpLink, splitLink } from '@trpc/client';
+import type { AppRouter } from '@sbx/api';
 
 /**
  * Cacheable public queries go over a NON-batching link.
@@ -10,18 +10,18 @@ import type { AppRouter } from '@sbx/api'
  * on the `cacheable` context flag keeps those requests individually cacheable;
  * everything else still batches.
  */
-const url = '/api/trpc'
+const url = '/api/trpc';
 
 export function createClient(baseUrl = '') {
   return createTRPCClient<AppRouter>({
     links: [
       splitLink({
-        condition: (op) => op.context.cacheable === true,
+        condition: op => op.context.cacheable === true,
         true: httpLink({ url: baseUrl + url }),
         false: httpBatchLink({ url: baseUrl + url }),
       }),
     ],
-  })
+  });
 }
 
 /**
@@ -29,10 +29,10 @@ export function createClient(baseUrl = '') {
  * that aren't inside a React component and so can't use useTRPCClient().
  * Lazy so the SSR origin is resolved at first call, not at module load.
  */
-let _api: ReturnType<typeof createClient> | null = null
+let _api: ReturnType<typeof createClient> | null = null;
 export function api() {
   if (!_api) {
-    _api = createClient(typeof window === 'undefined' ? (process.env.SBX_ORIGIN ?? 'http://localhost:3000') : '')
+    _api = createClient(typeof window === 'undefined' ? (process.env.SBX_ORIGIN ?? 'http://localhost:3000') : '');
   }
-  return _api
+  return _api;
 }

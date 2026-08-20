@@ -103,10 +103,7 @@
         "name": "Azul Restaurant Bar",
         "where": "Inside stadium, 2nd floor btwn gates 1 & 10",
         "note": "Field views; arrachera tacos, octopus tacos, craft cocktails",
-        "why": [
-          "Eat with the pitch in view",
-          "Arrachera tacos without leaving the ground"
-        ],
+        "why": ["Eat with the pitch in view", "Arrachera tacos without leaving the ground"],
         "rating": null,
         "dist": "At stadium",
         "distMi": 0
@@ -115,10 +112,7 @@
         "name": "El Rey del Cabrito",
         "where": "Constitución 817, Centro, Monterrey",
         "note": "Legendary cabrito al pastor, the regio non-negotiable",
-        "why": [
-          "Monterrey's most famous cabrito temple",
-          "The roast-goat rite every regio swears by"
-        ],
+        "why": ["Monterrey's most famous cabrito temple", "The roast-goat rite every regio swears by"],
         "rating": 4.5,
         "dist": "3.5 mi",
         "distMi": 3.5
@@ -127,10 +121,7 @@
         "name": "Los Cabritos",
         "where": "Linda Vista, Guadalupe (Miguel Alemán 278)",
         "note": "Closest serious cabrito and carne asada to stadium",
-        "why": [
-          "Nearest real cabrito to the ground",
-          "Carne asada in the grill capital"
-        ],
+        "why": ["Nearest real cabrito to the ground", "Carne asada in the grill capital"],
         "rating": 4.5,
         "dist": "2.1 mi",
         "distMi": 2.1
@@ -139,10 +130,7 @@
         "name": "El Pipiripau",
         "where": "Mercado Juárez, downtown Monterrey",
         "note": "Local-loved cabrito and machaca, old-school market vibe",
-        "why": [
-          "Market-stall machaca locals actually eat",
-          "Old-school downtown, zero tourist markup"
-        ],
+        "why": ["Market-stall machaca locals actually eat", "Old-school downtown, zero tourist markup"],
         "rating": 4.0,
         "dist": "4.4 mi",
         "distMi": 4.4
@@ -152,10 +140,7 @@
       {
         "name": "FIFA Fan Festival — Parque Fundidora",
         "where": "Parque Fundidora, Monterrey (Metro Line 1 to Parque Fundidora station — same line as the stadium's Exposición stop; match-day shuttles + fan-walk link it to the stadium)",
-        "why": [
-          "Free official fan zone, giant screens",
-          "Live music plus shuttles straight to kickoff"
-        ],
+        "why": ["Free official fan zone, giant screens", "Live music plus shuttles straight to kickoff"],
         "fifa": true,
         "rating": null,
         "dist": "2.7 mi",
@@ -165,10 +150,7 @@
         "name": "Mulligan's Monterrey",
         "where": "Av. Lázaro Cárdenas 2000, San Pedro Garza García",
         "note": "Upscale sports bar, golf sim, World Cup crowds",
-        "why": [
-          "Polished base for World Cup crowds",
-          "Golf sim while you wait for kickoff"
-        ],
+        "why": ["Polished base for World Cup crowds", "Golf sim while you wait for kickoff"],
         "rating": 4.6,
         "dist": "7.2 mi",
         "distMi": 7.2
@@ -177,10 +159,7 @@
         "name": "La Horda Bar Arcade",
         "where": "Barrio Antiguo (Diego de Montemayor 827 sur)",
         "note": "Arcade-and-beer sports bar, lively pre-match buzz",
-        "why": [
-          "Arcade cabinets plus cold beer",
-          "Loud Barrio Antiguo pre-match buzz"
-        ],
+        "why": ["Arcade cabinets plus cold beer", "Loud Barrio Antiguo pre-match buzz"],
         "rating": 4.8,
         "dist": "3.5 mi",
         "distMi": 3.5
@@ -189,10 +168,7 @@
         "name": "Botanero Moritas Santa Lucía",
         "where": "Centro (Juan Ignacio Ramón 852-Ote)",
         "note": "Cantina with free botanas, screens, beers flowing",
-        "why": [
-          "Free botanas with every round",
-          "Old cantina, screens, cheap beer"
-        ],
+        "why": ["Free botanas with every round", "Old cantina, screens, cheap beer"],
         "rating": 4.5,
         "dist": "3.5 mi",
         "distMi": 3.5
@@ -201,10 +177,7 @@
         "name": "Almacén 42",
         "where": "Barrio Antiguo (Prol. José María Morelos 852)",
         "note": "Craft beer hall, 42 Mexican taps, pre-game pints",
-        "why": [
-          "42 Mexican craft taps to sample",
-          "Industrial container bar in Barrio Antiguo"
-        ],
+        "why": ["42 Mexican craft taps to sample", "Industrial container bar in Barrio Antiguo"],
         "rating": 4.5,
         "dist": "3.6 mi",
         "distMi": 3.6
@@ -215,10 +188,7 @@
         "name": "Café Iguana",
         "where": "Barrio Antiguo, downtown (Diego de Montemayor 927 sur)",
         "note": "Iconic rock bar, two stages, rooftop, late nights",
-        "why": [
-          "Monterrey's legendary live-rock institution",
-          "Two stages and a late-night rooftop"
-        ],
+        "why": ["Monterrey's legendary live-rock institution", "Two stages and a late-night rooftop"],
         "rating": 4.6,
         "dist": "3.5 mi",
         "distMi": 3.5
@@ -227,10 +197,7 @@
         "name": "Nandas 78",
         "where": "Barrio Antiguo, downtown (Padre Mier 875)",
         "note": "Live Colombian-style bands, dancing till 4am",
-        "why": [
-          "Live cumbia bands until 4am",
-          "Dance off the final whistle"
-        ],
+        "why": ["Live cumbia bands until 4am", "Dance off the final whistle"],
         "rating": 4.4,
         "dist": "3.5 mi",
         "distMi": 3.5
@@ -239,10 +206,7 @@
         "name": "NOA NOA Club",
         "where": "Centro (Av. Francisco I. Madero 891)",
         "note": "Inclusive club, live bands and drag shows, no cover",
-        "why": [
-          "No cover, friendly mixed crowd",
-          "Live bands and shows keep the floor moving"
-        ],
+        "why": ["No cover, friendly mixed crowd", "Live bands and shows keep the floor moving"],
         "rating": 4.4,
         "dist": "4.2 mi",
         "distMi": 4.2
@@ -251,10 +215,7 @@
         "name": "Strikers Sports Joint",
         "where": "Av. Eugenio Garza Sada Sur 3680, south city",
         "note": "US-style sports bar for post-match replays, beers",
-        "why": [
-          "Catch the replays over cold beer",
-          "US-style screens for traveling fans"
-        ],
+        "why": ["Catch the replays over cold beer", "US-style screens for traveling fans"],
         "rating": null,
         "dist": "3.8 mi",
         "distMi": 3.8

@@ -23,10 +23,10 @@ export const PILLARS = [
     label: 'Gameday',
     desc: 'Stadium quality, the city around it, and the game you saw.',
   },
-] as const
+] as const;
 
-export type PillarKey = (typeof PILLARS)[number]['key']
+export type PillarKey = (typeof PILLARS)[number]['key'];
 
 // The composite fan score: the mean of the four pillars, rounded to 1 decimal.
 export const avgPillars = (r: { fans: number; food: number; unique: number; stadium: number }) =>
-  Math.round(((r.fans + r.food + r.unique + r.stadium) / 4) * 10) / 10
+  Math.round(((r.fans + r.food + r.unique + r.stadium) / 4) * 10) / 10;
