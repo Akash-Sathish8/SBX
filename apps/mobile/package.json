@@ -11,7 +11,9 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "dev": "expo start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:ios": "expo run:ios",
+    "build:android": "expo run:android"
   },
   "dependencies": {
     "@better-auth/expo": "1.6.23",
