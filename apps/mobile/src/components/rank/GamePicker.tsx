@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { TeamLogo } from '@/components/ui/TeamLogo';
@@ -14,7 +14,17 @@ import { SearchBox, CARD_SHADOW, CARD_SHADOW_LIFT, EMPTY_TEXT, LOADING_TEXT, STE
 
 // Tailwind only sees literal class strings, so the "already rated" green
 // (#1f9d4d) is written out at both call sites rather than interpolated.
-const SHOW_CAP = 60; // keep the tab's ScrollView light — search narrows the rest
+const PAGE = 60; // rows revealed at a time — this list lives in a plain ScrollView
+const WINDOW_YEARS = 1; // history one fetch covers
+const MAX_YEARS = 12; // stop widening; past this a team's history is exhausted anyway
+const PER_YEAR = 260; // row budget per season (an MLB team plays ~200 incl. spring)
+
+const isoToday = () => new Date().toISOString().slice(0, 10);
+const isoYearsAgo = (n: number) => {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - n);
+  return d.toISOString().slice(0, 10);
+};
 
 const teamShort = (g: Game, side: 'home' | 'away') => g[side].location || g[side].displayName;
 
@@ -25,24 +35,45 @@ const fmtDate = (iso: string) => {
   return isNaN(d.getTime()) ? '' : `${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 };
 
+export interface GamePickerHandle {
+  /** Reveal the next chunk, widening the fetched window when one runs out. */
+  loadMore: () => void;
+}
+
 export function GamePicker({
   league,
   team,
   existing,
+  ref,
   onBack,
   onPick,
 }: {
   league: League;
   team: TeamInfo;
   existing: Set<string>;
+  // The parent ScrollView owns scroll position, so it calls loadMore() from its
+  // scroll handler. Keeping the trigger an event (rather than an effect watching
+  // a counter prop) is what keeps every setState below inside a handler.
+  ref?: React.Ref<GamePickerHandle>;
   onBack: () => void;
   onPick: (g: Game) => void;
 }) {
-  // limit 1200: five seasons of one MLB team (spring training included) is
-  // ~990 games — the default 400 silently hides everything before ~2024. The
-  // API returns most-recent-first, so even a hit on the cap drops the OLDEST.
-  const games = useGames({ league, team: team.abbr, limit: 1200 });
+  // Only the most recent season is fetched when you land here. Loading more
+  // first reveals what's already fetched, then widens the window by another
+  // year — instead of the old limit:1200, which pulled a team's entire
+  // multi-season history (~1000 rows for MLB) before showing a single game.
+  // State resets on a new team come from the `key` at the call site.
+  const [years, setYears] = useState(WINDOW_YEARS);
+  const [shown, setShown] = useState(PAGE);
+  const [exhausted, setExhausted] = useState(false);
   const [q, setQ] = useState('');
+
+  const games = useGames(
+    { league, team: team.abbr, from: isoYearsAgo(years), to: isoToday(), limit: PER_YEAR * years },
+    // Widening swaps the query key; without this the list would blank out and
+    // snap back to the top on every load-more.
+    { keepPrevious: true }
+  );
 
   // You can only have attended a game that was actually PLAYED. `state==='post'`
   // is the reliable signal — date alone lets through games seeded on the schedule
@@ -51,8 +82,35 @@ export function GamePicker({
     () => (games.data ?? []).filter(g => g.state === 'post').sort((a, b) => b.date.localeCompare(a.date)),
     [games.data]
   );
-  const shown = useMemo(() => filterGames(past, q), [past, q]);
-  const capped = shown.slice(0, SHOW_CAP);
+  const filtered = useMemo(() => filterGames(past, q), [past, q]);
+  const capped = filtered.slice(0, shown);
+
+  const moreToReveal = filtered.length > shown;
+  const canWiden = !exhausted && years < MAX_YEARS;
+  const canLoadMore = moreToReveal || canWiden;
+
+  // Row count at the last widen. A widen that comes back the same size means
+  // we've run past the start of this team's history — noticed on the next
+  // attempt, which keeps the check in the handler instead of an effect.
+  const countAtWiden = useRef<number | null>(null);
+
+  const loadMore = () => {
+    if (moreToReveal) {
+      setShown(n => n + PAGE);
+      return;
+    }
+    if (games.isFetching || !canWiden) return;
+    if (countAtWiden.current !== null && countAtWiden.current === past.length) {
+      setExhausted(true);
+      return;
+    }
+    countAtWiden.current = past.length;
+    setYears(y => y + 1);
+    setShown(n => n + PAGE);
+  };
+  useImperativeHandle(ref, () => ({ loadMore }));
+
+  const widening = games.isFetching && years > WINDOW_YEARS;
 
   return (
     <View className="gap-3.5">
@@ -76,11 +134,21 @@ export function GamePicker({
               {capped.map(g => (
                 <GameCard key={g.id} game={g} done={existing.has(g.id)} onPress={() => onPick(g)} />
               ))}
-              {shown.length > SHOW_CAP ? (
+              {widening ? (
+                <Text className={cn(EMPTY_TEXT, 'py-1.5 text-center')}>Loading earlier games…</Text>
+              ) : canLoadMore ? (
+                // Scrolling to the bottom loads the next chunk on its own; this
+                // is the manual fallback (and what a search with few hits needs).
+                <Pressable onPress={loadMore} className="py-2">
+                  <Text className="text-center font-body-x text-xs uppercase tracking-[0.5px] text-gold">
+                    Load earlier games
+                  </Text>
+                </Pressable>
+              ) : (
                 <Text className={cn(EMPTY_TEXT, 'py-1.5 text-center')}>
-                  Showing {SHOW_CAP} of {shown.length} — search to narrow it down.
+                  That's every {LEAGUE_LABEL[league]} game we have for {team.displayName}.
                 </Text>
-              ) : null}
+              )}
             </View>
           ) : (
             <Text className={EMPTY_TEXT}>

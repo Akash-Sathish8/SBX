@@ -13,7 +13,7 @@ import { Display } from '@/components/ui/Type';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RatePanel } from '@/components/rank/RatePanel';
 import { TeamPicker } from '@/components/rank/TeamPicker';
-import { GamePicker } from '@/components/rank/GamePicker';
+import { GamePicker, type GamePickerHandle } from '@/components/rank/GamePicker';
 import { useGame, useVenues, deleteRanking } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
 import { removeMyRanking, saveMyRanking, useMyRankings } from '@/lib/myRankings';
@@ -43,7 +43,8 @@ const pick4 = (r: UserRanking): Record<PillarKey, number> => ({
 export default function Rank() {
   const params = useLocalSearchParams<{ gameId?: string; league?: League }>();
   const { signedIn, user } = useSession();
-  const [league, setLeague] = useState<League>('mlb');
+  // No sport preselected: opening the tab fires no team/game requests at all.
+  const [league, setLeague] = useState<League | null>(null);
   const [team, setTeam] = useState<TeamInfo | null>(null);
   const [rate, setRate] = useState<RateTarget | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -51,8 +52,16 @@ export default function Rank() {
   const [pending, setPending] = useState<{ id: string; league: League; editing?: UserRanking } | null>(null);
   const [loadErr, setLoadErr] = useState(false);
 
+  // The game list paginates off this ScrollView's position: one loadMore() per
+  // entry into the bottom zone, guarded so a 16ms scroll stream doesn't fire it
+  // every frame.
+  const gamePickerRef = useRef<GamePickerHandle>(null);
+  const wasNearBottom = useRef(false);
+
   const myRankings = useMyRankings();
-  const venues = useVenues();
+  // Only needed for the post-save venue handoff — don't pay for the full venue
+  // list just because someone opened the tab.
+  const venues = useVenues(undefined, { enabled: Boolean(rate) });
   const scrollRef = useRef<ScrollView>(null);
 
   // The tab screen stays mounted, so its scroll offset survives navigation —
@@ -143,7 +152,19 @@ export default function Rank() {
   return (
     <View className="flex-1 bg-paper">
       <AppHeader />
-      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerClassName="pb-7">
+      <ScrollView
+        ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-7"
+        scrollEventThrottle={16}
+        onScroll={e => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          const near = contentOffset.y + layoutMeasurement.height >= contentSize.height - 600;
+          // Edge-triggered: one bump per entry into the zone, not per frame.
+          if (near && !wasNearBottom.current) gamePickerRef.current?.loadMore();
+          wasNearBottom.current = near;
+        }}
+      >
         <SectionHeader
           eyebrow="Your ballot"
           title={rate ? 'Rate your experience' : team ? 'Which game?' : 'Log a game'}
@@ -173,8 +194,11 @@ export default function Rank() {
                 </Pressable>
               )}
             </>
-          ) : team ? (
+          ) : team && league ? (
             <GamePicker
+              // Remount on a new team/league so the window resets to one season.
+              key={`${league}:${team.abbr}`}
+              ref={gamePickerRef}
               league={league}
               team={team}
               existing={existing}
