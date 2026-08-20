@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
-import { colors } from '@/theme/tokens';
 
 // The web rank slider's RN counterpart: brand thumb with an ink border and
 // hard punch shadow riding a bordered track. Built on gesture-handler (already
@@ -12,8 +11,6 @@ import { colors } from '@/theme/tokens';
 // so the slider never hijacks the page scroll.
 
 const THUMB = 26;
-const TRACK_H = 10;
-const HIT_H = 36; // touch target taller than the visuals
 
 export function Slider({
   value,
@@ -76,7 +73,9 @@ export function Slider({
     <GestureDetector gesture={Gesture.Race(pan, tap)}>
       <View
         onLayout={e => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: HIT_H, justifyContent: 'center' }}
+        // h-9 (36px) is a touch target taller than the visuals; the thumb's
+        // top-[5px] centres its 26px in that height.
+        className="h-9 justify-center"
         accessible
         accessibilityRole="adjustable"
         accessibilityValue={{ min, max, now: Math.round(value) }}
@@ -86,29 +85,12 @@ export function Slider({
           onChange(Math.min(max, Math.max(min, Math.round((value + delta) * 10) / 10)));
         }}
       >
-        <View
-          style={{
-            height: TRACK_H,
-            borderRadius: 6,
-            borderWidth: 2,
-            borderColor: '#111',
-            backgroundColor: '#ececec',
-          }}
-        />
+        <View className="h-2.5 rounded-[6px] border-2 border-[#111] bg-[#ececec]" />
         <View
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: thumbLeft,
-            top: (HIT_H - THUMB) / 2,
-            width: THUMB,
-            height: THUMB,
-            borderRadius: THUMB / 2,
-            borderWidth: 3,
-            borderColor: '#111',
-            backgroundColor: colors.brand,
-            boxShadow: '2px 2px 0 0 #111',
-          }}
+          className="absolute top-[5px] h-[26px] w-[26px] rounded-full border-[3px] border-[#111] bg-brand shadow-[2px_2px_0_0_#111]"
+          // Thumb travel is computed from the measured track width.
+          style={{ left: thumbLeft }}
         />
       </View>
     </GestureDetector>

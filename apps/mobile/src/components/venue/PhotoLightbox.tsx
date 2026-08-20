@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { FlatList, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { Image } from 'expo-image';
 import { X } from 'lucide-react-native';
+import { Image } from '@/theme/styled';
 import { absUrl } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import type { FieldPhoto } from '@/lib/fieldPhotos';
 
 // ↔ web src/components/PhotoLightbox.tsx — full-screen photo viewer. Swipe
@@ -39,7 +39,7 @@ export function PhotoLightbox({
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(12,12,9,0.94)' }}>
+      <View className="flex-1 bg-[rgba(12,12,9,0.94)]">
         <FlatList
           ref={listRef}
           data={photos}
@@ -51,10 +51,11 @@ export function PhotoLightbox({
           keyExtractor={p => p.src}
           onMomentumScrollEnd={e => setI(Math.round(e.nativeEvent.contentOffset.x / win.width))}
           renderItem={({ item }) => (
-            <Pressable onPress={onClose} style={{ width: win.width, justifyContent: 'center', padding: 14 }}>
+            // One page is exactly one measured viewport wide.
+            <Pressable onPress={onClose} className="justify-center p-3.5" style={{ width: win.width }}>
               <Image
                 source={{ uri: absUrl(item.src) }}
-                style={{ width: '100%', height: '80%', borderWidth: 2, borderColor: '#fff', borderRadius: 6 }}
+                className="h-4/5 w-full rounded-[6px] border-2 border-white"
                 contentFit="contain"
                 cachePolicy="disk"
               />
@@ -65,67 +66,24 @@ export function PhotoLightbox({
           onPress={onClose}
           hitSlop={10}
           accessibilityLabel="Close"
-          style={{
-            position: 'absolute',
-            top: 58,
-            right: 18,
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            backgroundColor: colors.brand,
-            borderWidth: 2,
-            borderColor: colors.ink,
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: `2px 2px 0 0 ${colors.ink}`,
-          }}
+          className="absolute right-[18px] top-[58px] h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-ink bg-brand shadow-[2px_2px_0_0_#141410]"
         >
           <X size={18} color={colors.ink} strokeWidth={3} />
         </Pressable>
         <View
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 46,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
-          }}
+          className="absolute bottom-[46px] left-0 right-0 flex-row items-center justify-center gap-3"
         >
           {cur ? (
-            <View
-              style={{
-                backgroundColor: colors.brand,
-                borderWidth: 2,
-                borderColor: colors.ink,
-                borderRadius: 6,
-                paddingHorizontal: 8,
-                paddingVertical: 3,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: font.sansX,
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  letterSpacing: 0.5,
-                  color: colors.ink,
-                }}
-              >
-                {cur.area}
-              </Text>
+            <View className="rounded-[6px] border-2 border-ink bg-brand px-2 py-[3px]">
+              <Text className="font-body-x text-[11px] uppercase tracking-[.5px] text-ink">{cur.area}</Text>
             </View>
           ) : null}
-          <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: '#fff' }}>
+          <Text className="font-body-bold text-[13px] text-white">
             {i + 1} / {photos.length}
           </Text>
           {credit ? (
-            <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>
-              📸 @{credit}
-            </Text>
+            <Text className="font-body-semi text-[12px] text-[rgba(255,255,255,0.75)]">📸 @{credit}</Text>
           ) : null}
         </View>
       </View>

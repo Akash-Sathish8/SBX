@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, UserRound } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -30,8 +30,20 @@ import { useSession } from '@/auth/useSession';
 import { authClient } from '@/auth/authClient';
 import { useMyRankings } from '@/lib/myRankings';
 import { queryClient } from '@/lib/queryClient';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
+
+// `leading-*` compiles to a unitless multiple of the font size and
+// textAlignVertical is React Native-only, so neither has a class equivalent.
+const styles = StyleSheet.create({
+  blurb: { lineHeight: 20 },
+  bio: { lineHeight: 19 },
+  feedbackInput: { textAlignVertical: 'top' },
+});
+
+const CARD_LIST = 'mx-4 overflow-hidden rounded-[10px] border border-line bg-cream';
+const STAT_BAND = 'flex-row border-t border-t-line pt-3';
 
 // ↔ web src/routes/profile.tsx + src/components/profile/ProfileView.tsx —
 // the same Letterboxd-style profile: identity (avatar, bio, stats, stadium
@@ -42,20 +54,9 @@ import { score1 } from '@/lib/format';
 
 function Row({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 14,
-        paddingHorizontal: 14,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.line,
-      }}
-    >
+    <Pressable onPress={onPress} className="flex-row items-center gap-3 border-b border-b-line p-3.5">
       {icon}
-      <Text style={{ flex: 1, fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}>{label}</Text>
+      <Text className="flex-1 font-body-bold text-[14px] text-ink">{label}</Text>
       <ChevronRight size={17} color={colors.mutedDark} />
     </Pressable>
   );
@@ -63,8 +64,8 @@ function Row({ icon, label, onPress }: { icon: React.ReactNode; label: string; o
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <Display size={20}>{value}</Display>
+    <View className="flex-1 items-center">
+      <Display className="text-[20px]">{value}</Display>
       <Eyebrow>{label}</Eyebrow>
     </View>
   );
@@ -75,24 +76,9 @@ function StadiumChip({ label, ghost }: { label: string; ghost?: boolean }) {
   return (
     <Pressable
       onPress={() => router.push('/checklist')}
-      style={{
-        borderWidth: 2,
-        borderColor: ghost ? colors.line : colors.ink,
-        backgroundColor: ghost ? 'transparent' : colors.brand,
-        borderRadius: 4,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-      }}
+      className={cn('rounded-[4px] border-2 px-2 py-1', ghost ? 'border-line bg-transparent' : 'border-ink bg-brand')}
     >
-      <Text
-        style={{
-          fontFamily: font.sansBold,
-          fontSize: 10,
-          letterSpacing: 0.5,
-          textTransform: 'uppercase',
-          color: ghost ? colors.muted : colors.ink,
-        }}
-      >
+      <Text className={cn('font-body-bold text-[10px] uppercase tracking-[.5px]', ghost ? 'text-muted' : 'text-ink')}>
         {label}
       </Text>
     </Pressable>
@@ -155,22 +141,14 @@ export default function You() {
     // Web parity: the create-account banner up top, then the diary + stats
     // this phone already knows about (rankings work signed out).
     return (
-      <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View className="flex-1 bg-paper">
         <AppHeader />
-        <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
-          <View style={{ padding: 16 }}>
-            <TicketCard style={{ padding: 18, gap: 12, alignItems: 'center' }}>
+        <ScrollView contentContainerClassName="pb-7">
+          <View className="p-4">
+            <TicketCard className="items-center gap-3 p-[18px]">
               <UserRound size={38} color={colors.mutedDark} strokeWidth={1.8} />
-              <Display size={22}>Your Snapback</Display>
-              <Text
-                style={{
-                  fontFamily: font.sans,
-                  fontSize: 14,
-                  color: colors.muted,
-                  textAlign: 'center',
-                  lineHeight: 20,
-                }}
-              >
+              <Display>Your Snapback</Display>
+              <Text className="text-center font-body text-[14px] text-muted" style={styles.blurb}>
                 Create a free account so your diary, reviews, and favorites follow you to any device.
                 {rankings.length
                   ? `\n\nYou have ${rankings.length} game${rankings.length === 1 ? '' : 's'} logged on this phone ready to sync.`
@@ -179,17 +157,7 @@ export default function You() {
               <Button title="Sign in" variant="punch" size="lg" onPress={() => router.push('/sign-in')} />
             </TicketCard>
           </View>
-          <View
-            style={{
-              marginHorizontal: 16,
-              marginBottom: 16,
-              backgroundColor: colors.cream,
-              borderWidth: 1,
-              borderColor: colors.line,
-              borderRadius: 10,
-              overflow: 'hidden',
-            }}
-          >
+          <View className={cn(CARD_LIST, 'mb-4')}>
             <Row
               icon={<Landmark size={18} color={colors.ink} />}
               label="Stadium checklist"
@@ -213,29 +181,20 @@ export default function You() {
   const chipLeagues = PRO_LEAGUES.filter(l => (p?.stadiums?.[l]?.visited ?? 0) > 0);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View className="flex-1 bg-paper">
       <AppHeader />
-      <ScrollView contentContainerStyle={{ paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
-        <View style={{ padding: 16 }}>
-          <TicketCard style={{ padding: 16, gap: 14 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <ScrollView contentContainerClassName="pb-7" keyboardShouldPersistTaps="handled">
+        <View className="p-4">
+          <TicketCard className="gap-3.5 p-4">
+            <View className="flex-row items-center gap-3.5">
               <Avatar avatar={p?.avatar} name={p?.displayName || username} size={54} />
-              <View style={{ flex: 1 }}>
-                <Display size={19} numberOfLines={1}>
+              <View className="flex-1">
+                <Display className="text-[19px]" numberOfLines={1}>
                   {p?.displayName || username || 'Fan'}
                 </Display>
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>@{username}</Text>
+                <Text className="font-body-semi text-[13px] text-gold">@{username}</Text>
                 {sinceYear ? (
-                  <Text
-                    style={{
-                      fontFamily: font.sansBold,
-                      fontSize: 10,
-                      letterSpacing: 0.6,
-                      textTransform: 'uppercase',
-                      color: colors.mutedDark,
-                      marginTop: 2,
-                    }}
-                  >
+                  <Text className="mt-0.5 font-body-bold text-[10px] uppercase tracking-[.6px] text-muted-dark">
                     Member since {sinceYear}
                   </Text>
                 ) : null}
@@ -244,36 +203,24 @@ export default function You() {
                 onPress={() => router.push('/edit-profile')}
                 hitSlop={8}
                 accessibilityLabel="Edit profile"
-                style={{
-                  backgroundColor: colors.brand,
-                  borderWidth: 2,
-                  borderColor: colors.ink,
-                  borderRadius: 16,
-                  padding: 7,
-                }}
+                className="rounded-2xl border-2 border-ink bg-brand p-[7px]"
               >
                 <Pencil size={14} color={colors.ink} />
               </Pressable>
             </View>
             {p?.bio ? (
-              <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.muted, lineHeight: 19 }}>{p.bio}</Text>
+              <Text className="font-body text-[13px] text-muted" style={styles.bio}>
+                {p.bio}
+              </Text>
             ) : (
               <Pressable onPress={() => router.push('/edit-profile')}>
-                <Text
-                  style={{
-                    fontFamily: font.sans,
-                    fontSize: 13,
-                    fontStyle: 'italic',
-                    color: colors.mutedDark,
-                    lineHeight: 19,
-                  }}
-                >
+                <Text className="font-body text-[13px] italic text-muted-dark" style={styles.bio}>
                   Add a bio so fans know what you're about — tap to edit your profile.
                 </Text>
               </Pressable>
             )}
             {p?.stadiums ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+              <View className="flex-row flex-wrap gap-[7px]">
                 {chipLeagues.map(l => {
                   const s = p.stadiums[l]!;
                   return <StadiumChip key={l} label={`🏟 ${LEAGUE_LABEL[l]} ${s.visited}/${s.total}`} />;
@@ -281,28 +228,19 @@ export default function You() {
                 {!chipLeagues.length ? <StadiumChip ghost label="🏟 Start your stadium checklist →" /> : null}
               </View>
             ) : null}
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+            <View className={STAT_BAND}>
               <Stat label="Games" value={summary.games} />
               <Stat label="Venues" value={summary.venuesN} />
               <Stat label="Avg" value={summary.avg ? score1(summary.avg) : '–'} />
             </View>
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+            <View className={STAT_BAND}>
               <Stat label="Followers" value={p?.followers ?? 0} />
               <Stat label="Following" value={p?.following ?? 0} />
             </View>
           </TicketCard>
         </View>
 
-        <View
-          style={{
-            marginHorizontal: 16,
-            backgroundColor: colors.cream,
-            borderWidth: 1,
-            borderColor: colors.line,
-            borderRadius: 10,
-            overflow: 'hidden',
-          }}
-        >
+        <View className={CARD_LIST}>
           <Row
             icon={<ListOrdered size={18} color={colors.ink} />}
             label="My rankings"
@@ -347,13 +285,11 @@ export default function You() {
             />
           ))
         ) : (
-          <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
-            You haven't written any reviews yet.
-          </Text>
+          <Text className="px-4 font-body text-[13px] text-muted">You haven't written any reviews yet.</Text>
         )}
 
         <SectionHeader eyebrow="Help us build" title="Feedback" />
-        <View style={{ paddingHorizontal: 16, gap: 10 }}>
+        <View className="gap-2.5 px-4">
           <TextInput
             multiline
             placeholder="What should SBX do better?"
@@ -363,24 +299,12 @@ export default function You() {
               setFeedback(t);
               if (feedbackState !== 'idle') setFeedbackState('idle');
             }}
-            style={{
-              backgroundColor: colors.cream,
-              borderWidth: 2,
-              borderColor: colors.line,
-              borderRadius: 10,
-              padding: 12,
-              minHeight: 84,
-              textAlignVertical: 'top',
-              fontFamily: font.sans,
-              fontSize: 14,
-              color: colors.ink,
-            }}
+            className="min-h-[84px] rounded-[10px] border-2 border-line bg-cream p-3 font-body text-[14px] text-ink"
+            style={styles.feedbackInput}
           />
-          {feedbackState === 'sent' && (
-            <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold }}>Sent — thank you!</Text>
-          )}
+          {feedbackState === 'sent' && <Text className="font-body-semi text-[13px] text-gold">Sent — thank you!</Text>}
           {feedbackState === 'error' && (
-            <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.danger }}>
+            <Text className="font-body-semi text-[13px] text-danger">
               Couldn’t send right now — try again in a bit.
             </Text>
           )}

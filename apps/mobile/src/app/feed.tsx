@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Stack, router } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
@@ -7,57 +7,50 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { useFeed } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
-import { colors, font } from '@/theme/tokens';
 import { score1, timeAgo } from '@/lib/format';
 import type { FeedItem } from '@/api/types';
+
+// FlashList is not a NativeWind interop target, and `leading-*` compiles to a
+// unitless multiple of the font size, so neither has a class equivalent.
+const styles = StyleSheet.create({
+  listContent: { paddingBottom: 28 },
+  reviewBody: { lineHeight: 19 },
+});
 
 function FeedCard({ item }: { item: FeedItem }) {
   const author = item.author || 'fan';
   return (
-    <View
-      style={{
-        marginHorizontal: 16,
-        marginBottom: 10,
-        backgroundColor: colors.cream,
-        borderWidth: 1,
-        borderColor: colors.line,
-        borderRadius: 10,
-        padding: 12,
-        gap: 8,
-      }}
-    >
+    <View className="mx-4 mb-2.5 gap-2 rounded-[10px] border border-line bg-cream p-3">
       <Pressable
         onPress={() => router.push({ pathname: '/u/[username]', params: { username: author } })}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+        className="flex-row items-center gap-2.5"
       >
         <Avatar avatar={item.avatar} name={item.authorName || author} size={32} />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>@{author}</Text>
-          <Text style={{ fontFamily: font.sans, fontSize: 11, color: colors.mutedDark }}>
+        <View className="flex-1">
+          <Text className="font-body-bold text-[13px] text-ink">@{author}</Text>
+          <Text className="font-body text-[11px] text-muted-dark">
             {item.kind === 'ranking' ? 'logged a game' : 'left a review'} · {timeAgo(item.createdAt)}
           </Text>
         </View>
         {item.kind === 'ranking' && item.ranking && (
-          <View style={{ backgroundColor: colors.ink, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 3 }}>
-            <Text style={{ fontFamily: font.display, fontSize: 15, color: colors.brand }}>
-              {score1(item.ranking.score)}
-            </Text>
+          <View className="rounded-[7px] bg-ink px-[7px] py-[3px]">
+            <Text className="font-display text-[15px] text-brand">{score1(item.ranking.score)}</Text>
           </View>
         )}
       </Pressable>
 
       {item.kind === 'ranking' && item.ranking ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View className="flex-row items-center gap-2">
           <TeamLogo uri={item.ranking.awayLogo} abbr={item.ranking.away} size={24} />
-          <Text style={{ flex: 1, fontFamily: font.sansBold, fontSize: 13, color: colors.ink }} numberOfLines={1}>
+          <Text className="flex-1 font-body-bold text-[13px] text-ink" numberOfLines={1}>
             {item.ranking.away} @ {item.ranking.home}
           </Text>
-          <Text style={{ fontFamily: font.sans, fontSize: 11, color: colors.muted }} numberOfLines={1}>
+          <Text className="font-body text-[11px] text-muted" numberOfLines={1}>
             {item.ranking.venue}
           </Text>
         </View>
       ) : item.review ? (
-        <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.inkSoft, lineHeight: 19 }} numberOfLines={4}>
+        <Text className="font-body text-[13px] text-ink-soft" style={styles.reviewBody} numberOfLines={4}>
           {item.review.body}
         </Text>
       ) : null}
@@ -86,19 +79,19 @@ export default function Feed() {
   return (
     <>
       <Stack.Screen options={{ title: 'FOLLOWING' }} />
-      <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View className="flex-1 bg-paper">
         <FlashList
           data={feed.data?.items ?? []}
           keyExtractor={(item, i) => `${item.kind}:${item.createdAt}:${i}`}
           renderItem={({ item }) => <FeedCard item={item} />}
-          ListHeaderComponent={<View style={{ height: 14 }} />}
+          ListHeaderComponent={<View className="h-3.5" />}
           ListEmptyComponent={
             <EmptyState
               title={feed.isLoading ? 'Loading…' : 'Quiet in here'}
               caption="Follow fans from their profiles and their gamedays show up here."
             />
           }
-          contentContainerStyle={{ paddingBottom: 28 }}
+          contentContainerStyle={styles.listContent}
           refreshing={feed.isRefetching}
           onRefresh={() => feed.refetch()}
         />

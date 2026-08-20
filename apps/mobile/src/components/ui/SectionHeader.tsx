@@ -1,14 +1,13 @@
 import { View } from 'react-native';
-import { colors } from '@/theme/tokens';
 import { Display, Eyebrow } from './Type';
 
 export function SectionHeader({ eyebrow, title }: { eyebrow?: string; title: string }) {
   return (
-    <View style={{ paddingHorizontal: 16, marginTop: 26, marginBottom: 12, gap: 2 }}>
+    <View className="mt-6.5 mb-3 gap-0.5 px-4">
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Display size={20}>{title}</Display>
-        <View style={{ flex: 1, height: 3, backgroundColor: colors.brand }} />
+      <View className="flex-row items-center gap-2.5">
+        <Display className="text-[20px]">{title}</Display>
+        <View className="h-[3px] flex-1 bg-brand" />
       </View>
     </View>
   );

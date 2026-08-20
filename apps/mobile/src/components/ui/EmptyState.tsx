@@ -1,6 +1,10 @@
-import { View, Text } from 'react-native';
-import { colors, font } from '@/theme/tokens';
+import { StyleSheet, Text, View } from 'react-native';
 import { Display } from './Type';
+
+// lineHeight has no Tailwind equivalent here: NativeWind's `leading-*` compiles
+// to a UNITLESS multiple of the element's font size, so a fixed pixel leading
+// cannot be expressed as a class. It stays in a StyleSheet.
+const styles = StyleSheet.create({ caption: { lineHeight: 20 } });
 
 export function EmptyState({
   title,
@@ -14,21 +18,11 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32, gap: 8 }}>
+    <View className="items-center gap-2 px-8 py-12">
       {icon}
-      <Display size={18} color={colors.inkSoft}>
-        {title}
-      </Display>
+      <Display className="text-[18px] text-ink-soft">{title}</Display>
       {caption ? (
-        <Text
-          style={{
-            fontFamily: font.sans,
-            fontSize: 14,
-            color: colors.muted,
-            textAlign: 'center',
-            lineHeight: 20,
-          }}
-        >
+        <Text className="text-center font-body text-[14px] text-muted" style={styles.caption}>
           {caption}
         </Text>
       ) : null}

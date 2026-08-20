@@ -1,9 +1,10 @@
-import { TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { Search } from 'lucide-react-native';
-import { colors, font } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 // Shared pixel-parity pieces of the web /rank add flow (rank.tsx class
-// constants), one place so the pickers stay in lockstep with the web:
+// constants), one place so the pickers stay in lockstep with the web. These
+// are now the web's own class strings rather than transcriptions of them:
 //   card shadow      shadow-[4px_4px_0_0_#222222]
 //   card hover/press -translate-x-px -translate-y-px + shadow-[6px_6px_0_0_#f7df02]
 //   .rk-step         13px bold uppercase tracking-[.4px] muted
@@ -12,35 +13,12 @@ import { colors, font } from '@/theme/tokens';
 //   search Label     rounded-md border-[3px] border-ink-soft bg-white
 //                    px-[14px] py-[9px] shadow-[4px_4px_0_0_#222222]
 
-export const cardShadow: ViewStyle = { boxShadow: '4px 4px 0 0 #222222' };
-export const cardShadowLift: ViewStyle = {
-  boxShadow: '6px 6px 0 0 #f7df02',
-  transform: [{ translateX: -1 }, { translateY: -1 }],
-};
+export const CARD_SHADOW = 'shadow-[4px_4px_0_0_#222222]';
+export const CARD_SHADOW_LIFT = '-translate-x-px -translate-y-px shadow-[6px_6px_0_0_#f7df02]';
 
-export const stepText: TextStyle = {
-  fontFamily: font.sansBold,
-  fontSize: 13,
-  letterSpacing: 0.4,
-  textTransform: 'uppercase',
-  color: colors.muted,
-};
-
-export const loadingText: TextStyle = {
-  fontFamily: font.sansSemi,
-  fontSize: 16,
-  color: colors.muted,
-  paddingVertical: 34,
-  paddingHorizontal: 2,
-};
-
-export const emptyText: TextStyle = {
-  fontFamily: font.sansSemi,
-  fontSize: 15,
-  color: colors.muted,
-  paddingVertical: 18,
-  paddingHorizontal: 2,
-};
+export const STEP_TEXT = 'font-body-bold text-[13px] uppercase tracking-[.4px] text-muted';
+export const LOADING_TEXT = 'font-body-semi text-[16px] text-muted px-0.5 py-[34px]';
+export const EMPTY_TEXT = 'font-body-semi text-[15px] text-muted px-0.5 py-[18px]';
 
 export function SearchBox({
   value,
@@ -53,33 +31,17 @@ export function SearchBox({
 }) {
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 9,
-        backgroundColor: '#fff',
-        borderWidth: 3,
-        borderColor: colors.inkSoft,
-        borderRadius: 6,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-        ...cardShadow,
-      }}
+      className={`flex-row items-center gap-[9px] rounded-[6px] border-[3px] border-ink-soft bg-white px-3.5 py-[9px] ${CARD_SHADOW}`}
     >
-      <Search size={16} color={colors.inkSoft} strokeWidth={2.5} style={{ opacity: 0.7 }} />
+      {/* lucide icons render an <Svg>, which takes props rather than classes. */}
+      <Search size={16} color={colors.inkSoft} strokeWidth={2.5} opacity={0.7} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor="#9a9a9a"
         autoCorrect={false}
-        style={{
-          flex: 1,
-          paddingVertical: 0,
-          fontFamily: font.sansSemi,
-          fontSize: 16,
-          color: colors.inkSoft,
-        }}
+        className="flex-1 py-0 font-body-semi text-[16px] text-ink-soft"
       />
     </View>
   );

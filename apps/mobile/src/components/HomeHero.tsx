@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Image } from 'expo-image';
+import { Image as ExpoImage } from 'expo-image';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Search } from 'lucide-react-native';
 import { absUrl } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
+import { Image } from '@/theme/styled';
 import { Display } from '@/components/ui/Type';
 
 // The web homepage's rotating fan-shot gamedays (public/img/hero), served
@@ -28,29 +28,24 @@ export function HomeHero({ onSearchPress }: { onSearchPress: () => void }) {
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
-    Image.prefetch(HERO_IMAGES).catch(() => {});
+    ExpoImage.prefetch(HERO_IMAGES).catch(() => {});
     const t = setInterval(() => setIdx(i => (i + 1) % HERO_IMAGES.length), 7000);
     return () => clearInterval(t);
   }, []);
 
+  // Hero height is a fraction of the viewport, so it stays a style.
   const heroH = Math.min(Math.round(height * 0.6), 580);
 
   return (
-    <View
-      style={{
-        height: heroH,
-        backgroundColor: '#0d0d0b',
-        borderBottomWidth: 3,
-        borderBottomColor: colors.ink,
-      }}
-    >
+    <View className="border-b-[3px] border-b-ink bg-[#0d0d0b]" style={{ height: heroH }}>
       <Image
         source={{ uri: HERO_IMAGES[idx] }}
-        style={StyleSheet.absoluteFill}
+        className="absolute inset-0"
         contentFit="cover"
         transition={{ duration: 1100, effect: 'cross-dissolve' }}
         cachePolicy="disk"
       />
+      {/* react-native-svg is not a NativeWind interop target. */}
       <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
@@ -62,40 +57,18 @@ export function HomeHero({ onSearchPress }: { onSearchPress: () => void }) {
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#scrim)" />
       </Svg>
 
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Display size={52} color="#fff" style={{ textAlign: 'center' }}>
-          Find your
-        </Display>
-        <View
-          style={{
-            alignSelf: 'center',
-            backgroundColor: colors.brand,
-            paddingHorizontal: 12,
-            paddingBottom: 4,
-            marginTop: 10,
-          }}
-        >
-          <Display size={52}>Experience</Display>
+      <View className="flex-1 justify-center">
+        <Display className="text-center text-[52px] text-white">Find your</Display>
+        <View className="mt-2.5 self-center bg-brand px-3 pb-1">
+          <Display className="text-[52px]">Experience</Display>
         </View>
 
         <Pressable
           onPress={onSearchPress}
-          style={{
-            marginTop: 26,
-            marginHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            backgroundColor: '#fff',
-            borderRadius: 999,
-            paddingHorizontal: 18,
-            paddingVertical: 15,
-          }}
+          className="mx-5 mt-6.5 flex-row items-center gap-2.5 rounded-full bg-white px-[18px] py-[15px]"
         >
           <Search size={18} color="#9a9a92" strokeWidth={2.5} />
-          <Text style={{ fontFamily: font.sans, fontSize: 15, color: '#9a9a92' }}>
-            Search any team, venue, game or city…
-          </Text>
+          <Text className="font-body text-[15px] text-[#9a9a92]">Search any team, venue, game or city…</Text>
         </Pressable>
       </View>
     </View>

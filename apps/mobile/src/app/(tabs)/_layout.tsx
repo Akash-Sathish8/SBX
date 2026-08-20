@@ -1,24 +1,19 @@
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Compass, ClipboardList, Landmark, UserRound } from 'lucide-react-native';
+import { cn } from '@/lib/cn';
 import { colors, font } from '@/theme/tokens';
 
 function TabIcon({ Icon, focused }: { Icon: typeof Compass; focused: boolean }) {
   return (
-    <View
-      style={{
-        paddingHorizontal: 14,
-        paddingVertical: 3,
-        borderRadius: 50,
-        backgroundColor: focused ? colors.brand : 'transparent',
-        borderWidth: focused ? 2 : 0,
-        borderColor: colors.ink,
-      }}
-    >
+    <View className={cn('rounded-full px-3.5 py-[3px]', focused ? 'border-2 border-ink bg-brand' : 'bg-transparent')}>
       <Icon size={21} color={focused ? colors.ink : colors.muted} strokeWidth={2.4} />
     </View>
   );
 }
+
+// The Tabs screenOptions below are navigation CONFIG — react-navigation takes
+// the tab bar and label styling as option objects, not classes.
 
 export default function TabsLayout() {
   return (

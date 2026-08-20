@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Trash2, Pencil, Share2 } from 'lucide-react-native';
@@ -18,7 +18,7 @@ import { useGame, useVenues, deleteRanking } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
 import { removeMyRanking, saveMyRanking, useMyRankings } from '@/lib/myRankings';
 import { avgPillars, type PillarKey } from '@/lib/pillars';
-import { colors, font } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
 import type { Game, League, TeamInfo, UserRanking } from '@/api/types';
 
@@ -28,6 +28,10 @@ import type { Game, League, TeamInfo, UserRanking } from '@/api/types';
 // existing row skip the funnel and land straight on the rate step.
 
 type RateTarget = { game: Game; initial?: Record<PillarKey, number>; editing?: UserRanking };
+
+// ActivityIndicator is a React Native primitive, but its padding sits on the
+// component's own style prop rather than a wrapper.
+const styles = StyleSheet.create({ spinner: { paddingVertical: 24 } });
 
 const pick4 = (r: UserRanking): Record<PillarKey, number> => ({
   fans: r.fans,
@@ -137,22 +141,20 @@ export default function Rank() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View className="flex-1 bg-paper">
       <AppHeader />
-      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
+      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerClassName="pb-7">
         <SectionHeader
           eyebrow="Your ballot"
           title={rate ? 'Rate your experience' : team ? 'Which game?' : 'Log a game'}
         />
 
-        <View style={{ paddingHorizontal: 16, gap: 14 }}>
+        <View className="gap-3.5 px-4">
           {loadErr ? (
-            <Text style={{ fontFamily: font.sans, fontSize: 13, color: colors.danger }}>
-              Couldn't load that game. Try again.
-            </Text>
+            <Text className="font-body text-[13px] text-danger">Couldn't load that game. Try again.</Text>
           ) : null}
           {pending ? (
-            <ActivityIndicator style={{ paddingVertical: 24 }} color={colors.muted} />
+            <ActivityIndicator style={styles.spinner} color={colors.muted} />
           ) : rate ? (
             <>
               <RatePanel
@@ -165,7 +167,7 @@ export default function Rank() {
               />
               {!signedIn && (
                 <Pressable onPress={() => router.push('/sign-in')}>
-                  <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.gold, textAlign: 'center' }}>
+                  <Text className="text-center font-body-semi text-[13px] text-gold">
                     Saved on this phone — sign in to sync it to your profile
                   </Text>
                 </Pressable>
@@ -199,7 +201,7 @@ export default function Rank() {
 
         <SectionHeader eyebrow={`${myRankings.data?.length ?? 0} logged`} title="My rankings" />
         {myRankings.data?.length ? (
-          <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+          <View className="px-4 pb-2.5">
             <Button
               title="Share my rankings"
               variant="punch"
@@ -213,33 +215,20 @@ export default function Rank() {
           myRankings.data.map((r, i) => (
             <View
               key={r.gameId}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                marginHorizontal: 16,
-                marginBottom: 8,
-                backgroundColor: colors.cream,
-                borderWidth: 1,
-                borderColor: colors.line,
-                borderRadius: 9,
-                padding: 10,
-              }}
+              className="mx-4 mb-2 flex-row items-center gap-2.5 rounded-[9px] border border-line bg-cream p-2.5"
             >
-              <Display size={16} color={colors.mutedDark}>
-                {String(i + 1).padStart(2, '0')}
-              </Display>
+              <Display className="text-[16px] text-muted-dark">{String(i + 1).padStart(2, '0')}</Display>
               <TeamLogo uri={r.awayLogo} abbr={r.away} size={24} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>
+              <View className="flex-1">
+                <Text numberOfLines={1} className="font-body-bold text-[13px] text-ink">
                   {r.away} @ {r.home}
                 </Text>
-                <Text numberOfLines={1} style={{ fontFamily: font.sans, fontSize: 11, color: colors.muted }}>
+                <Text numberOfLines={1} className="font-body text-[11px] text-muted">
                   {r.venue}
                   {r.date ? ` · ${r.date}` : ''}
                 </Text>
               </View>
-              <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.gold }}>{score1(r.score)}</Text>
+              <Text className="font-display text-[16px] text-gold">{score1(r.score)}</Text>
               <Pressable onPress={() => startEdit(r)} hitSlop={6}>
                 <Pencil size={16} color={colors.muted} />
               </Pressable>

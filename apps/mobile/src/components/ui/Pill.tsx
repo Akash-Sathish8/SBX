@@ -1,41 +1,27 @@
-import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, font } from '@/theme/tokens';
+import { Pressable, Text } from 'react-native';
+import { cn } from '@/lib/cn';
 
 export function Pill({
   label,
   active,
   onPress,
-  style,
+  className,
 }: {
   label: string;
   active?: boolean;
   onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        {
-          paddingVertical: 7,
-          paddingHorizontal: 14,
-          borderRadius: 50,
-          borderWidth: 2,
-          borderColor: active ? colors.ink : colors.line,
-          backgroundColor: active ? colors.brand : colors.cream,
-        },
-        style,
-      ]}
+      className={cn(
+        'rounded-full border-2 px-3.5 py-[7px]',
+        active ? 'border-ink bg-brand' : 'border-line bg-cream',
+        className
+      )}
     >
-      <Text
-        style={{
-          fontFamily: font.sansBold,
-          fontSize: 12,
-          letterSpacing: 0.5,
-          textTransform: 'uppercase',
-          color: active ? colors.ink : colors.muted,
-        }}
-      >
+      <Text className={cn('font-body-bold text-[12px] uppercase tracking-[.5px]', active ? 'text-ink' : 'text-muted')}>
         {label}
       </Text>
     </Pressable>

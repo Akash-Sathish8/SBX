@@ -3,37 +3,19 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { LEAGUE_LABEL, PRO_LEAGUES, type StadiumCounts, type UserRanking } from '@/api/types';
-import { colors, font } from '@/theme/tokens';
 
 // ↔ web src/components/profile/ProfileStats.tsx + StadiumProgress.tsx — a
 // 1-10 ratings histogram + per-league breakdown (both client-derived from the
 // logged games) + the stadium checklist card (server-computed visited/total).
 // Hidden entirely when there's nothing logged AND no stadiums visited.
 
-const cardStyle = {
-  backgroundColor: colors.cream,
-  borderWidth: 1,
-  borderColor: colors.line,
-  borderRadius: 10,
-  paddingHorizontal: 16,
-  paddingVertical: 14,
-} as const;
+const CARD = 'rounded-[10px] border border-line bg-cream px-4 py-3.5';
+const CARD_TITLE = 'font-body-bold text-[11px] uppercase tracking-[.6px] text-ink';
+const ROW_LABEL = 'w-11 font-body-bold text-[11px] uppercase text-muted';
+const BAR_TRACK = 'h-3 flex-1 overflow-hidden rounded-[6px] border';
 
 function CardTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <Text
-      style={{
-        fontFamily: font.sansBold,
-        fontSize: 11,
-        letterSpacing: 0.6,
-        textTransform: 'uppercase',
-        color: colors.ink,
-        marginBottom: 12,
-      }}
-    >
-      {children}
-    </Text>
-  );
+  return <Text className={`mb-3 ${CARD_TITLE}`}>{children}</Text>;
 }
 
 export function ProfileStats({
@@ -75,81 +57,35 @@ export function ProfileStats({
   return (
     <View>
       <SectionHeader eyebrow="By the numbers" title="Stats" />
-      <View style={{ paddingHorizontal: 16, gap: 12 }}>
+      <View className="gap-3 px-4">
         {rankings.length ? (
           <>
-            <View style={cardStyle}>
+            <View className={CARD}>
               <CardTitle>Ratings</CardTitle>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 96 }}>
+              <View className="h-24 flex-row items-end gap-1.5">
                 {bins.map((n, i) => (
-                  <View
-                    key={i}
-                    style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center', gap: 5 }}
-                  >
+                  <View key={i} className="h-full flex-1 items-center justify-end gap-[5px]">
+                    {/* Bar height is derived from the data, so it stays a style. */}
                     <View
-                      style={{
-                        width: '100%',
-                        minHeight: 2,
-                        height: `${Math.round((n / maxBin) * 82)}%`,
-                        backgroundColor: colors.brand,
-                        borderWidth: 1,
-                        borderColor: colors.ink,
-                        borderTopLeftRadius: 2,
-                        borderTopRightRadius: 2,
-                      }}
+                      className="min-h-[2px] w-full rounded-t-[2px] border border-ink bg-brand"
+                      style={{ height: `${Math.round((n / maxBin) * 82)}%` }}
                     />
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 9, color: colors.muted }}>{i + 1}</Text>
+                    <Text className="font-body-bold text-[9px] text-muted">{i + 1}</Text>
                   </View>
                 ))}
               </View>
             </View>
 
-            <View style={cardStyle}>
+            <View className={CARD}>
               <CardTitle>By league</CardTitle>
-              <View style={{ gap: 9 }}>
+              <View className="gap-[9px]">
                 {leagues.map(([lg, n]) => (
-                  <View key={lg} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Text
-                      style={{
-                        width: 44,
-                        fontFamily: font.sansBold,
-                        fontSize: 11,
-                        textTransform: 'uppercase',
-                        color: colors.muted,
-                      }}
-                    >
-                      {LEAGUE_LABEL[lg as keyof typeof LEAGUE_LABEL] ?? lg}
-                    </Text>
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 12,
-                        borderRadius: 6,
-                        borderWidth: 1,
-                        borderColor: colors.line,
-                        backgroundColor: '#eee',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <View
-                        style={{
-                          height: '100%',
-                          width: `${Math.round((n / maxLeague) * 100)}%`,
-                          backgroundColor: colors.inkSoft,
-                        }}
-                      />
+                  <View key={lg} className="flex-row items-center gap-2.5">
+                    <Text className={ROW_LABEL}>{LEAGUE_LABEL[lg as keyof typeof LEAGUE_LABEL] ?? lg}</Text>
+                    <View className={`${BAR_TRACK} border-line bg-[#eee]`}>
+                      <View className="h-full bg-ink-soft" style={{ width: `${Math.round((n / maxLeague) * 100)}%` }} />
                     </View>
-                    <Text
-                      style={{
-                        minWidth: 20,
-                        textAlign: 'right',
-                        fontFamily: font.sansBold,
-                        fontSize: 12,
-                        color: colors.ink,
-                      }}
-                    >
-                      {n}
-                    </Text>
+                    <Text className="min-w-5 text-right font-body-bold text-[12px] text-ink">{n}</Text>
                   </View>
                 ))}
               </View>
@@ -158,75 +94,30 @@ export function ProfileStats({
         ) : null}
 
         {showStadiums ? (
-          <View style={cardStyle}>
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}
-            >
-              <Text
-                style={{
-                  fontFamily: font.sansBold,
-                  fontSize: 11,
-                  letterSpacing: 0.6,
-                  textTransform: 'uppercase',
-                  color: colors.ink,
-                }}
-              >
+          <View className={CARD}>
+            <View className="mb-3 flex-row items-center justify-between">
+              <Text className={CARD_TITLE}>
                 Stadiums · {stadiumDone}/{stadiumTotal}
               </Text>
               {mine ? (
                 <Pressable onPress={() => router.push('/checklist')}>
-                  <Text style={{ fontFamily: font.sansBold, fontSize: 12, color: colors.gold }}>View checklist →</Text>
+                  <Text className="font-body-bold text-[12px] text-gold">View checklist →</Text>
                 </Pressable>
               ) : null}
             </View>
-            <View style={{ gap: 9 }}>
+            <View className="gap-[9px]">
               {stadiumRows.map(({ l, visited, total }) => (
-                <Pressable
-                  key={l}
-                  onPress={() => router.push('/checklist')}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
-                >
-                  <Text
-                    style={{
-                      width: 44,
-                      fontFamily: font.sansBold,
-                      fontSize: 11,
-                      textTransform: 'uppercase',
-                      color: colors.muted,
-                    }}
-                  >
-                    {LEAGUE_LABEL[l as keyof typeof LEAGUE_LABEL] ?? l}
-                  </Text>
-                  <View
-                    style={{
-                      flex: 1,
-                      height: 12,
-                      borderRadius: 6,
-                      borderWidth: 1,
-                      borderColor: colors.inkSoft,
-                      backgroundColor: '#efefef',
-                      overflow: 'hidden',
-                    }}
-                  >
+                <Pressable key={l} onPress={() => router.push('/checklist')} className="flex-row items-center gap-2.5">
+                  <Text className={ROW_LABEL}>{LEAGUE_LABEL[l as keyof typeof LEAGUE_LABEL] ?? l}</Text>
+                  <View className={`${BAR_TRACK} border-ink-soft bg-[#efefef]`}>
                     <View
-                      style={{
-                        height: '100%',
-                        width: `${total ? Math.round((visited / total) * 100) : 0}%`,
-                        backgroundColor: colors.brand,
-                      }}
+                      className="h-full bg-brand"
+                      style={{ width: `${total ? Math.round((visited / total) * 100) : 0}%` }}
                     />
                   </View>
-                  <Text
-                    style={{
-                      minWidth: 44,
-                      textAlign: 'right',
-                      fontFamily: font.sansBold,
-                      fontSize: 12,
-                      color: colors.ink,
-                    }}
-                  >
+                  <Text className="min-w-11 text-right font-body-bold text-[12px] text-ink">
                     {visited}
-                    <Text style={{ color: colors.mutedDark }}>/{total}</Text>
+                    <Text className="text-muted-dark">/{total}</Text>
                   </Text>
                 </Pressable>
               ))}

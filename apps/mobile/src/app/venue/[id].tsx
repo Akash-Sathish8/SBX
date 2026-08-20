@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Image } from 'expo-image';
 import { Navigation } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { GameStub } from '@/components/GameStub';
@@ -20,10 +19,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { postReview, useGames, useReviews, useVenue, useVenueStats, useInvalidate } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
 import { cardImg } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
-import { punchLg } from '@/theme/shadows';
+import { Image } from '@/theme/styled';
+import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
 import type { PublicReview } from '@/api/types';
+
+// textAlignVertical is a React Native-only style with no Tailwind utility.
+const styles = StyleSheet.create({ reviewInput: { textAlignVertical: 'top' } });
 
 function localISO(d: Date): string {
   const y = d.getFullYear();
@@ -83,61 +85,40 @@ export default function VenueDetail() {
   return (
     <>
       <Stack.Screen options={{ title: venue.name.toUpperCase() }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-        <View
-          style={{
-            margin: 16,
-            borderWidth: 2,
-            borderColor: colors.ink,
-            borderRadius: 12,
-            overflow: 'hidden',
-            ...punchLg,
-          }}
-        >
+      <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled">
+        <View className="m-4 overflow-hidden rounded-xl border-2 border-ink shadow-punch-lg">
           <Image
             source={{ uri: cardImg(venue.image) }}
-            style={{ width: '100%', height: 190, backgroundColor: '#e9e9e6' }}
+            className="h-[190px] w-full bg-[#e9e9e6]"
             contentFit="cover"
             cachePolicy="disk"
           />
-          <View style={{ backgroundColor: colors.cream, padding: 14, gap: 8 }}>
-            <Display size={21}>{venue.name}</Display>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ flex: 1, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
+          <View className="gap-2 bg-cream p-3.5">
+            <Display className="text-[21px]">{venue.name}</Display>
+            <View className="flex-row items-center gap-2">
+              <Text className="flex-1 font-body text-[13px] text-muted">
                 {cityLine}
                 {venue.indoor != null ? ` · ${venue.indoor ? 'Indoor' : 'Open air'}` : ''}
               </Text>
               {s && s.count > 0 && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    backgroundColor: colors.brand,
-                    borderWidth: 2,
-                    borderColor: colors.ink,
-                    borderRadius: 8,
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                  }}
-                >
-                  <Text style={{ fontFamily: font.display, fontSize: 16, color: colors.ink }}>{score1(s.score)}</Text>
-                  <Text style={{ fontFamily: font.sansSemi, fontSize: 10, color: colors.ink }}>
+                <View className="flex-row items-center gap-1.5 rounded-lg border-2 border-ink bg-brand px-2 py-[3px]">
+                  <Text className="font-display text-[16px] text-ink">{score1(s.score)}</Text>
+                  <Text className="font-body-semi text-[10px] text-ink">
                     {s.count} FAN{s.count === 1 ? '' : 'S'}
                   </Text>
                 </View>
               )}
             </View>
             {venue.teams.length > 0 && (
-              <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+              <View className="flex-row flex-wrap gap-2.5">
                 {venue.teams.map(t => (
                   <Pressable
                     key={`${t.league}:${t.id}`}
                     onPress={() => router.push({ pathname: '/team/[id]', params: { id: t.id, league: t.league } })}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
+                    className="flex-row items-center gap-[5px]"
                   >
                     <TeamLogo uri={t.logo} abbr={t.abbr} size={22} />
-                    <Text style={{ fontFamily: font.sansSemi, fontSize: 12, color: colors.muted }}>{t.abbr}</Text>
+                    <Text className="font-body-semi text-[12px] text-muted">{t.abbr}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -153,7 +134,7 @@ export default function VenueDetail() {
         </View>
 
         {s && s.count > 0 && (
-          <View style={{ flexDirection: 'row', marginHorizontal: 16, gap: 8 }}>
+          <View className="mx-4 flex-row gap-2">
             {(
               [
                 ['Fans', s.fans],
@@ -162,19 +143,8 @@ export default function VenueDetail() {
                 ['Stadium', s.stadium],
               ] as const
             ).map(([label, v]) => (
-              <View
-                key={label}
-                style={{
-                  flex: 1,
-                  backgroundColor: colors.cream,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  borderRadius: 9,
-                  alignItems: 'center',
-                  paddingVertical: 8,
-                }}
-              >
-                <Display size={16}>{score1(v)}</Display>
+              <View key={label} className="flex-1 items-center rounded-[9px] border border-line bg-cream py-2">
+                <Display className="text-[16px]">{score1(v)}</Display>
                 <Eyebrow>{label}</Eyebrow>
               </View>
             ))}
@@ -184,11 +154,7 @@ export default function VenueDetail() {
         {upcomingGames.length > 0 && (
           <>
             <SectionHeader eyebrow="Get in the building" title="Upcoming" />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 4 }}
-            >
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 px-4 pb-1">
               {upcomingGames.map(g => (
                 <GameStub key={`${g.league}:${g.id}`} game={g} />
               ))}
@@ -203,7 +169,7 @@ export default function VenueDetail() {
         <WhatToKnow key={`venue:${venue.id}`} scope="venue" targetId={venue.id} />
 
         <SectionHeader eyebrow="The word" title="Reviews" />
-        <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
+        <View className="gap-2 px-4 pb-3">
           <TextInput
             multiline
             placeholder={signedIn ? 'How was your experience here?' : 'Sign in to leave a review…'}
@@ -213,18 +179,8 @@ export default function VenueDetail() {
             onFocus={() => {
               if (!signedIn) router.push('/sign-in');
             }}
-            style={{
-              backgroundColor: colors.cream,
-              borderWidth: 2,
-              borderColor: colors.line,
-              borderRadius: 10,
-              padding: 12,
-              minHeight: 64,
-              textAlignVertical: 'top',
-              fontFamily: font.sans,
-              fontSize: 14,
-              color: colors.ink,
-            }}
+            className="min-h-16 rounded-[10px] border-2 border-line bg-cream p-3 font-body text-[14px] text-ink"
+            style={styles.reviewInput}
           />
           {reviewDraft.trim() ? (
             <Button title="Post review" variant="brand" size="sm" loading={posting} onPress={submitReview} />
@@ -240,7 +196,7 @@ export default function VenueDetail() {
             />
           ))
         ) : (
-          <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
+          <Text className="px-4 font-body text-[13px] text-muted">
             {reviews.isLoading ? 'Loading reviews…' : 'Be the first to review this venue.'}
           </Text>
         )}

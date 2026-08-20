@@ -1,20 +1,22 @@
 import { Text, View } from 'react-native';
-import { font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
 import {
   SC,
+  ANTON,
+  UPPER,
   StoryFrame,
   Ticket,
   TicketHeader,
   Perforation,
   StubFoot,
   PunchPill,
-  anton,
-  upper,
   monthStamp,
 } from './scaffold';
 
 // Stadium-checklist share card — RN port of the web's ChecklistShareCard:
 // "5/30 MLB ballparks visited" as one tall ADMIT ONE ticket (web ÷ 3).
+
+const STAMP = 'text-[8px] text-sc-muted';
 
 export function ChecklistShareCard({
   leagueLabel,
@@ -39,88 +41,47 @@ export function ChecklistShareCard({
       <Ticket>
         <TicketHeader title="Stadium checklist" right={<PunchPill text={leagueLabel} bg={SC.cream} size={11} />} />
         <Perforation />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 15, paddingTop: 6 }}>
-          <Text allowFontScaling={false} style={upper(8, SC.muted)}>
+        <View className="flex-row justify-between px-[15px] pt-1.5">
+          <Text allowFontScaling={false} className={cn(UPPER, STAMP)}>
             {handle ? `@${handle}` : 'My checklist'}
           </Text>
-          <Text allowFontScaling={false} style={upper(8, SC.muted)}>
+          <Text allowFontScaling={false} className={cn(UPPER, STAMP)}>
             {monthStamp()}
           </Text>
         </View>
 
-        <View style={{ paddingHorizontal: 15, paddingTop: 4, alignItems: 'center' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={{ backgroundColor: SC.yellow, paddingHorizontal: 7, boxShadow: `3.5px 3.5px 0 0 ${SC.ink}` }}>
-              <Text allowFontScaling={false} style={anton(70, SC.ink)}>
+        <View className="items-center px-[15px] pt-1">
+          <View className="flex-row items-center">
+            <View className="bg-sc-yellow px-[7px] shadow-[3.5px_3.5px_0_0_#141410]">
+              <Text allowFontScaling={false} className={cn(ANTON, 'text-[70px] text-sc-ink')}>
                 {done}
               </Text>
             </View>
-            <Text allowFontScaling={false} style={anton(70, '#b9b9ac')}>
+            <Text allowFontScaling={false} className={cn(ANTON, 'text-[70px] text-[#b9b9ac]')}>
               /{total}
             </Text>
           </View>
-          <Text allowFontScaling={false} style={[upper(10, SC.ink, 1.3), { marginTop: 8 }]}>
+          <Text allowFontScaling={false} className={cn(UPPER, 'mt-2 text-[10px] tracking-[1.3px] text-sc-ink')}>
             {leagueLabel} {noun} visited
           </Text>
-          <View
-            style={{
-              width: '86%',
-              height: 10,
-              marginTop: 9,
-              borderWidth: 2,
-              borderColor: SC.ink,
-              borderRadius: 3,
-              backgroundColor: '#eceadf',
-              overflow: 'hidden',
-              boxShadow: '2px 2px 0 0 rgba(20,20,16,0.25)',
-            }}
-          >
+          <View className="mt-[9px] h-2.5 w-[86%] overflow-hidden rounded-[3px] border-2 border-sc-ink bg-[#eceadf] shadow-[2px_2px_0_0_rgba(20,20,16,0.25)]">
+            {/* Fill width is the completion percentage. */}
             <View
-              style={{
-                width: `${pct}%`,
-                height: '100%',
-                backgroundColor: SC.yellow,
-                borderRightWidth: pct > 0 && pct < 100 ? 2 : 0,
-                borderRightColor: SC.ink,
-              }}
+              className={cn('h-full bg-sc-yellow', pct > 0 && pct < 100 && 'border-r-2 border-r-sc-ink')}
+              style={{ width: `${pct}%` }}
             />
           </View>
-          <Text allowFontScaling={false} style={[upper(7.5, SC.muted), { marginTop: 4 }]}>
+          <Text allowFontScaling={false} className={cn(UPPER, 'mt-1 text-[7.5px] text-sc-muted')}>
             {pct}% of the full set
           </Text>
         </View>
 
         {shown.length ? (
-          <View
-            style={{
-              paddingHorizontal: 15,
-              paddingTop: 8,
-              paddingBottom: 10,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              columnGap: 6,
-              rowGap: 4,
-              justifyContent: 'center',
-            }}
-          >
+          <View className="flex-row flex-wrap justify-center gap-x-1.5 gap-y-1 px-[15px] pt-2 pb-2.5">
             {shown.map(n => (
-              <View
-                key={n}
-                style={{
-                  backgroundColor: '#f2f0e4',
-                  borderWidth: 1,
-                  borderColor: SC.ink,
-                  borderRadius: 999,
-                  paddingVertical: 3,
-                  paddingHorizontal: 7,
-                }}
-              >
-                <Text
-                  allowFontScaling={false}
-                  numberOfLines={1}
-                  style={{ fontFamily: font.sansX, fontSize: 8, color: SC.ink }}
-                >
-                  <Text allowFontScaling={false} style={{ color: SC.gold }}>
+              <View key={n} className="rounded-full border border-sc-ink bg-[#f2f0e4] px-[7px] py-[3px]">
+                <Text allowFontScaling={false} numberOfLines={1} className="font-body-x text-[8px] text-sc-ink">
+                  <Text allowFontScaling={false} className="text-sc-gold">
                     ✓{' '}
                   </Text>
                   {n}
@@ -128,20 +89,17 @@ export function ChecklistShareCard({
               </View>
             ))}
             {more > 0 ? (
-              <Text
-                allowFontScaling={false}
-                style={{ fontFamily: font.sansX, fontSize: 8, color: SC.muted, paddingVertical: 3 }}
-              >
+              <Text allowFontScaling={false} className="py-[3px] font-body-x text-[8px] text-sc-muted">
                 +{more} more
               </Text>
             ) : null}
           </View>
         ) : (
-          <View style={{ height: 10 }} />
+          <View className="h-2.5" />
         )}
 
         <StubFoot>
-          <Text allowFontScaling={false} style={upper(8, SC.muted)}>
+          <Text allowFontScaling={false} className={cn(UPPER, STAMP)}>
             {total - done > 0 ? `${total - done} to go` : 'The full set'}
           </Text>
           <PunchPill text="PUNCH THE TICKET" />

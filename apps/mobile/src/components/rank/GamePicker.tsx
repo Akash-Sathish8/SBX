@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { useGames } from '@/api/queries';
 import { filterGames } from '@/lib/gameFilter';
 import { LEAGUE_LABEL, type Game, type League, type TeamInfo } from '@/api/types';
-import { SearchBox, cardShadow, cardShadowLift, emptyText, loadingText, stepText } from './webParity';
+import { SearchBox, CARD_SHADOW, CARD_SHADOW_LIFT, EMPTY_TEXT, LOADING_TEXT, STEP_TEXT } from './webParity';
 
 // Step 2 of the log funnel — a pixel port of the web GamePicker (rank.tsx):
 // the team's played games, most-recent first, narrowed by a text search
 // (opponent, venue, city, or a date word — the mobile stand-in for the
 // web's calendar).
 
-const DONE_GREEN = '#1f9d4d';
-const DATE_GOLD = '#9a7e00';
+// Tailwind only sees literal class strings, so the "already rated" green
+// (#1f9d4d) is written out at both call sites rather than interpolated.
 const SHOW_CAP = 60; // keep the tab's ScrollView light — search narrows the rest
 
 const teamShort = (g: Game, side: 'home' | 'away') => g[side].location || g[side].displayName;
@@ -55,25 +55,15 @@ export function GamePicker({
   const capped = shown.slice(0, SHOW_CAP);
 
   return (
-    <View style={{ gap: 14 }}>
+    <View className="gap-3.5">
       {/* .rk-backlink: 13px bold uppercase tracking-[.4px] muted */}
-      <Pressable onPress={onBack} hitSlop={6} style={{ alignSelf: 'flex-start' }}>
-        <Text
-          style={{
-            fontFamily: font.sansBold,
-            fontSize: 13,
-            letterSpacing: 0.4,
-            textTransform: 'uppercase',
-            color: colors.muted,
-          }}
-        >
-          ← All teams
-        </Text>
+      <Pressable onPress={onBack} hitSlop={6} className="self-start">
+        <Text className={STEP_TEXT}>← All teams</Text>
       </Pressable>
-      <Text style={stepText}>Step 2 · {team.displayName}: pick the date you went</Text>
+      <Text className={STEP_TEXT}>Step 2 · {team.displayName}: pick the date you went</Text>
 
-      {games.isLoading ? <Text style={loadingText}>Loading games…</Text> : null}
-      {games.isError ? <Text style={emptyText}>Couldn't load games. Try again.</Text> : null}
+      {games.isLoading ? <Text className={LOADING_TEXT}>Loading games…</Text> : null}
+      {games.isError ? <Text className={EMPTY_TEXT}>Couldn't load games. Try again.</Text> : null}
 
       {games.data && past.length ? (
         <SearchBox value={q} onChangeText={setQ} placeholder="Search opponent, venue, or city…" />
@@ -82,29 +72,26 @@ export function GamePicker({
       {games.data ? (
         past.length ? (
           capped.length ? (
-            <View style={{ gap: 11 }}>
+            <View className="gap-[11px]">
               {capped.map(g => (
                 <GameCard key={g.id} game={g} done={existing.has(g.id)} onPress={() => onPick(g)} />
               ))}
               {shown.length > SHOW_CAP ? (
-                <Text style={[emptyText, { textAlign: 'center', paddingVertical: 6 }]}>
+                <Text className={cn(EMPTY_TEXT, 'py-1.5 text-center')}>
                   Showing {SHOW_CAP} of {shown.length} — search to narrow it down.
                 </Text>
               ) : null}
             </View>
           ) : (
-            <Text style={emptyText}>
+            <Text className={EMPTY_TEXT}>
               No games match.{' '}
-              <Text
-                onPress={() => setQ('')}
-                style={{ fontFamily: font.sansX, color: colors.gold, textDecorationLine: 'underline' }}
-              >
+              <Text onPress={() => setQ('')} className="font-body-x text-gold underline">
                 Clear the search
               </Text>
             </Text>
           )
         ) : (
-          <Text style={emptyText}>
+          <Text className={EMPTY_TEXT}>
             No past {LEAGUE_LABEL[league]} games found for {team.displayName}.
           </Text>
         )
@@ -126,82 +113,38 @@ function GameCard({ game: g, done, onPress }: { game: Game; done: boolean; onPre
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 14,
-          backgroundColor: '#fff',
-          borderWidth: 2.5,
-          borderColor: done ? DONE_GREEN : colors.inkSoft,
-          borderRadius: 8,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        },
-        pressed ? cardShadowLift : cardShadow,
-      ]}
+      className={cn(
+        'flex-row items-center gap-3.5 rounded-lg border-[2.5px] bg-white px-4 py-3',
+        done ? 'border-[#1f9d4d]' : 'border-ink-soft',
+        pressed ? CARD_SHADOW_LIFT : CARD_SHADOW
+      )}
     >
-      <View style={{ flex: 1 }}>
-        <Text
-          style={{
-            fontFamily: font.sansX,
-            fontSize: 11,
-            letterSpacing: 0.5,
-            textTransform: 'uppercase',
-            color: DATE_GOLD,
-          }}
-        >
-          {fmtDate(g.date)}
-        </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 2 }}>
+      <View className="flex-1">
+        {/* DATE_GOLD (#9a7e00) is this card's own accent, not a palette token. */}
+        <Text className="font-body-x text-[11px] uppercase tracking-[.5px] text-[#9a7e00]">{fmtDate(g.date)}</Text>
+        <View className="mt-0.5 flex-row flex-wrap items-center gap-[7px]">
           <TeamLogo uri={g.away.logo} abbr={g.away.abbr} size={26} />
-          <Text style={{ fontFamily: font.sansX, fontSize: 16, color: colors.inkSoft }}>{teamShort(g, 'away')}</Text>
-          <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.muted }}>@</Text>
+          <Text className="font-body-x text-[16px] text-ink-soft">{teamShort(g, 'away')}</Text>
+          <Text className="font-body-bold text-[13px] text-muted">@</Text>
           <TeamLogo uri={g.home.logo} abbr={g.home.abbr} size={26} />
-          <Text style={{ fontFamily: font.sansX, fontSize: 16, color: colors.inkSoft }}>{teamShort(g, 'home')}</Text>
+          <Text className="font-body-x text-[16px] text-ink-soft">{teamShort(g, 'home')}</Text>
           {hasScore ? (
-            <View
-              style={{
-                marginLeft: 4,
-                borderRadius: 5,
-                borderWidth: 1.5,
-                borderColor: '#ddd',
-                backgroundColor: '#f4f4f4',
-                paddingHorizontal: 7,
-                paddingVertical: 1,
-              }}
-            >
-              <Text style={{ fontFamily: font.sansX, fontSize: 14, color: colors.inkSoft }}>
+            <View className="ml-1 rounded-[5px] border-[1.5px] border-[#ddd] bg-[#f4f4f4] px-[7px] py-px">
+              <Text className="font-body-x text-[14px] text-ink-soft">
                 {g.away.score}–{g.home.score}
               </Text>
             </View>
           ) : null}
         </View>
         {g.venue.name ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: font.sansSemi,
-              fontSize: 12,
-              letterSpacing: 0.3,
-              textTransform: 'uppercase',
-              color: colors.muted,
-              marginTop: 3,
-            }}
-          >
+          <Text numberOfLines={1} className="mt-[3px] font-body-semi text-[12px] uppercase tracking-[.3px] text-muted">
             {g.venue.name}
             {g.venue.city ? ` · ${g.venue.city}` : ''}
           </Text>
         ) : null}
       </View>
       <Text
-        style={{
-          fontFamily: font.sansX,
-          fontSize: 12,
-          letterSpacing: 0.5,
-          textTransform: 'uppercase',
-          color: done ? DONE_GREEN : '#111',
-        }}
+        className={cn('font-body-x text-[12px] uppercase tracking-[.5px]', done ? 'text-[#1f9d4d]' : 'text-[#111]')}
       >
         {done ? 'Re-rate →' : 'Rate →'}
       </Text>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { colors, font } from '@/theme/tokens';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { cn } from '@/lib/cn';
 import { Slider } from '@/components/ui/Slider';
 
 // One pillar: a slider plus a tap-to-edit number badge, ported from the web
@@ -12,38 +12,29 @@ import { Slider } from '@/components/ui/Slider';
 // Snapback's experts gave it — so you rate with context. The "?" toggles the
 // rubric copy inline (no popover primitive on mobile).
 
+// NativeWind's `leading-*` is a unitless multiple of the font size, so this
+// fixed pixel leading has no class equivalent.
+const styles = StyleSheet.create({ desc: { lineHeight: 18 } });
+
+const CHIP_LABEL = 'font-body-x text-[9px] uppercase tracking-[.6px]';
+
 const clamp = (n: number) => Math.min(10, Math.max(1, Math.round(n * 10) / 10));
 
 function BenchChip({ label, value, dark }: { label: string; value: number; dark?: boolean }) {
   return (
-    <View style={{ alignItems: 'center', gap: 3 }}>
-      <Text
-        style={{
-          fontFamily: font.sansX,
-          fontSize: 9,
-          letterSpacing: 0.6,
-          textTransform: 'uppercase',
-          color: dark ? '#111' : colors.muted,
-        }}
-      >
-        {label}
-      </Text>
+    <View className="items-center gap-[3px]">
+      <Text className={cn(CHIP_LABEL, dark ? 'text-[#111]' : 'text-muted')}>{label}</Text>
       <View
-        style={{
-          minWidth: 52,
-          borderRadius: 6,
-          borderWidth: 2,
-          borderColor: dark ? '#111' : '#d7d7d7',
-          backgroundColor: dark ? colors.inkSoft : '#fff',
-          paddingHorizontal: 8,
-          paddingVertical: 4,
-        }}
+        className={cn(
+          'min-w-[52px] rounded-[6px] border-2 px-2 py-1',
+          dark ? 'border-[#111] bg-ink-soft' : 'border-[#d7d7d7] bg-white'
+        )}
       >
         {/* No lineHeight pin: Anton's glyphs overshoot the em box and iOS
             clips them when the line box is forced to fontSize. */}
         <Text
           allowFontScaling={false}
-          style={{ fontFamily: font.display, fontSize: 17, textAlign: 'center', color: dark ? colors.brand : '#333' }}
+          className={cn('text-center font-display text-[17px]', dark ? 'text-brand' : 'text-[#333]')}
         >
           {value.toFixed(1)}
         </Text>
@@ -86,52 +77,28 @@ export function PillarRow({
   };
 
   return (
-    <View style={{ gap: 9 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: 10,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-          <Text style={{ fontFamily: font.sansBold, fontSize: 15, color: colors.inkSoft }}>{label}</Text>
+    <View className="gap-[9px]">
+      <View className="flex-row flex-wrap items-end justify-between gap-2.5">
+        <View className="flex-row items-center gap-[7px]">
+          <Text className="font-body-bold text-[15px] text-ink-soft">{label}</Text>
           <Pressable
             onPress={() => setShowDesc(v => !v)}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={`What "${label}" means`}
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: 11,
-              borderWidth: 2,
-              borderColor: '#111',
-              backgroundColor: showDesc ? colors.brand : '#fff',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className={cn(
+              'h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-[#111]',
+              showDesc ? 'bg-brand' : 'bg-white'
+            )}
           >
-            <Text style={{ fontFamily: font.sansX, fontSize: 11.5, color: showDesc ? '#111' : '#444' }}>?</Text>
+            <Text className={cn('font-body-x text-[11.5px]', showDesc ? 'text-[#111]' : 'text-[#444]')}>?</Text>
           </Pressable>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+        <View className="flex-row items-end gap-3">
           {fanAvg != null ? <BenchChip label="Fan avg" value={fanAvg} /> : null}
           {sbx != null ? <BenchChip label="Snapback" value={sbx} dark /> : null}
-          <View style={{ alignItems: 'center', gap: 3 }}>
-            <Text
-              style={{
-                fontFamily: font.sansX,
-                fontSize: 9,
-                letterSpacing: 0.6,
-                textTransform: 'uppercase',
-                color: '#111',
-              }}
-            >
-              You
-            </Text>
+          <View className="items-center gap-[3px]">
+            <Text className={cn(CHIP_LABEL, 'text-[#111]')}>You</Text>
             <TextInput
               value={draft ?? value.toFixed(1)}
               onChangeText={onText}
@@ -145,35 +112,19 @@ export function PillarRow({
               returnKeyType="done"
               selectTextOnFocus
               accessibilityLabel={`${label} score, 1 to 10`}
-              style={{
-                width: 64,
-                borderRadius: 6,
-                borderWidth: 2,
-                borderColor: '#111',
-                backgroundColor: focused ? '#fff' : colors.brand,
-                boxShadow: focused ? '3px 3px 0 0 #111' : '0 0 0 0 rgba(0,0,0,0)',
-                paddingHorizontal: 8,
-                paddingVertical: 7,
-                fontFamily: font.display,
-                fontSize: 20,
-                textAlign: 'center',
-                color: '#111',
-              }}
+              className={cn(
+                'w-16 rounded-[6px] border-2 border-[#111] px-2 py-[7px] text-center font-display text-[20px] text-[#111]',
+                focused ? 'bg-white shadow-[3px_3px_0_0_#111]' : 'bg-brand shadow-none'
+              )}
             />
           </View>
         </View>
       </View>
       {showDesc ? (
-        <View
-          style={{
-            borderRadius: 7,
-            backgroundColor: colors.inkSoft,
-            paddingHorizontal: 12,
-            paddingVertical: 9,
-            boxShadow: '3px 3px 0 0 rgba(0,0,0,.85)',
-          }}
-        >
-          <Text style={{ fontFamily: font.sansSemi, fontSize: 12.5, lineHeight: 18, color: '#f2f2f2' }}>{desc}</Text>
+        <View className="rounded-[7px] bg-ink-soft px-3 py-[9px] shadow-[3px_3px_0_0_rgba(0,0,0,.85)]">
+          <Text className="font-body-semi text-[12.5px] text-[#f2f2f2]" style={styles.desc}>
+            {desc}
+          </Text>
         </View>
       ) : null}
       <Slider value={value} onChange={onChange} />

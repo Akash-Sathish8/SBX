@@ -1,7 +1,8 @@
 /* Tailwind v4 entry (CSS-first config), NativeWind v5.
    Mirrors the web app's src/styles.css @theme so the two stay in one design
-   language; src/theme/tokens.ts is the TS mirror consumed by the style objects
-   the components actually use today — keep all three in sync. */
+   language; src/theme/tokens.ts is the TS mirror, used only where a value has
+   to reach JS (icon `color` props, computed styles) — everything a component
+   can express as a class now goes through Tailwind. Keep all three in sync. */
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
@@ -24,11 +25,36 @@
 
   /* Type: RN needs the exact loaded face name per weight — fontWeight does not
      select faces the way it does on web, so there is one family token per
-     Barlow weight rather than the web's single 'Barlow' stack. */
+     Barlow weight rather than the web's single 'Barlow' stack.
+     The Barlow weights are `--font-body*`, NOT `--font-sans*`: `nativewind/theme`
+     ships an unlayered `:root { @media ios { --font-sans: System } }` that is
+     emitted AFTER our @theme layer, and react-native-css flattens layers and
+     resolves in source order — so anything named `--font-sans` silently
+     compiles to the iOS system face. Verified in the compiled stylesheet. */
   --font-display: 'Anton_400Regular';
-  --font-sans: 'Barlow_400Regular';
-  --font-sans-md: 'Barlow_500Medium';
-  --font-sans-semi: 'Barlow_600SemiBold';
-  --font-sans-bold: 'Barlow_700Bold';
-  --font-sans-x: 'Barlow_800ExtraBold';
+  --font-body: 'Barlow_400Regular';
+  --font-body-md: 'Barlow_500Medium';
+  --font-body-semi: 'Barlow_600SemiBold';
+  --font-body-bold: 'Barlow_700Bold';
+  --font-body-x: 'Barlow_800ExtraBold';
+
+  /* Share cards must export at the web card's exact hexes, which are
+     deliberately NOT the app chrome tokens (warmer paper, its own metas).
+     src/components/share/scaffold.tsx keeps the TS mirror for SVG fills. */
+  --color-sc-ink: #141410;
+  --color-sc-yellow: #f7df02;
+  --color-sc-cream: #fffdf4;
+  --color-sc-meta: #5d5308;
+  --color-sc-muted: #8a8a7c;
+  --color-sc-faint: #cfcfc2;
+  --color-sc-gold: #b6a900;
+  --color-sc-row: #ecece0;
+
+  /* The web's signature "punch" shadows: hard offset, zero blur — never soften
+     to a blur. RN's New Architecture parses the CSS-style boxShadow these
+     compile to; react-native-css drops Tailwind's transparent placeholder
+     layers, so only the hard shadow survives. */
+  --shadow-punch: 3px 3px 0 0 #141410;
+  --shadow-punch-lg: 6px 6px 0 0 #141410;
+  --shadow-punch-brand: 5px 5px 0 0 #f7df02;
 }

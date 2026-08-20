@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Stack } from 'expo-router';
 import { AdmitOneCard } from '@/components/AdmitOneCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useFanScores, useVenues } from '@/api/queries';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
 
 type Sort = 'score' | 'count';
+
+// FlashList is not a NativeWind interop target, so its content padding is a
+// StyleSheet rather than a contentContainerClassName.
+const styles = StyleSheet.create({ listContent: { paddingBottom: 28 } });
 
 export default function CommunityRankings() {
   const venues = useVenues();
@@ -25,8 +29,8 @@ export default function CommunityRankings() {
   return (
     <>
       <Stack.Screen options={{ title: 'TOP EXPERIENCES' }} />
-      <View style={{ flex: 1, backgroundColor: colors.paper }}>
-        <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 }}>
+      <View className="flex-1 bg-paper">
+        <View className="flex-row gap-2 p-4 pb-2">
           {(
             [
               ['score', 'By score'],
@@ -36,23 +40,12 @@ export default function CommunityRankings() {
             <Pressable
               key={key}
               onPress={() => setSort(key)}
-              style={{
-                paddingVertical: 6,
-                paddingHorizontal: 14,
-                borderRadius: 50,
-                borderWidth: 2,
-                borderColor: sort === key ? colors.ink : colors.line,
-                backgroundColor: sort === key ? colors.brand : colors.cream,
-              }}
+              className={cn(
+                'rounded-full border-2 px-3.5 py-1.5',
+                sort === key ? 'border-ink bg-brand' : 'border-line bg-cream'
+              )}
             >
-              <Text
-                style={{
-                  fontFamily: font.sansBold,
-                  fontSize: 12,
-                  textTransform: 'uppercase',
-                  color: sort === key ? colors.ink : colors.muted,
-                }}
-              >
+              <Text className={cn('font-body-bold text-[12px] uppercase', sort === key ? 'text-ink' : 'text-muted')}>
                 {label}
               </Text>
             </Pressable>
@@ -77,7 +70,7 @@ export default function CommunityRankings() {
               caption="Once fans log games, the community board fills in."
             />
           }
-          contentContainerStyle={{ paddingBottom: 28 }}
+          contentContainerStyle={styles.listContent}
           refreshing={fanScores.isRefetching}
           onRefresh={() => fanScores.refetch()}
         />

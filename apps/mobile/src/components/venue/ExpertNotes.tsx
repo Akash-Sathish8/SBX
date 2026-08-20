@@ -1,12 +1,16 @@
-import { Linking, Text, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import { cn } from '@/lib/cn';
+import { Image } from '@/theme/styled';
 import { useExpertNotes } from '@/api/queries';
 import { absUrl } from '@/api/config';
-import { colors, font } from '@/theme/tokens';
 
 // ↔ web src/components/ExpertNotes.tsx — Snapback's editorial notes for a
 // venue/game, grouped by section with the brand left-accent cards and diamond
 // bullets. Read-only and honest: renders nothing until real notes exist.
+
+// NativeWind's `leading-*` is a unitless multiple of the font size, so this
+// fixed pixel leading has no class equivalent.
+const styles = StyleSheet.create({ body: { lineHeight: 19.5 } });
 
 const LABELS: Record<string, string> = {
   'getting-there': 'Getting there',
@@ -29,71 +33,31 @@ export function ExpertNotes({ scope, targetId }: { scope: 'venue' | 'event'; tar
   })).filter(g => g.items.length);
 
   return (
-    <View style={{ paddingHorizontal: 16, marginBottom: 6 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 }}>
+    <View className="mb-1.5 px-4">
+      <View className="mb-2.5 flex-row items-center gap-[7px]">
         <Image
           source={{ uri: absUrl('/img/logo.png') }}
-          style={{ width: 18, height: 18, borderRadius: 4 }}
+          className="h-[18px] w-[18px] rounded-[4px]"
           cachePolicy="disk"
         />
-        <Text
-          style={{
-            fontFamily: font.display,
-            fontSize: 13,
-            letterSpacing: 0.6,
-            textTransform: 'uppercase',
-            color: '#111',
-          }}
-        >
-          Snapback expert notes
-        </Text>
+        <Text className="font-display text-[13px] uppercase tracking-[.6px] text-[#111]">Snapback expert notes</Text>
       </View>
-      <View style={{ gap: 10 }}>
+      <View className="gap-2.5">
         {groups.map(g => (
           <View
             key={g.key}
-            style={{
-              backgroundColor: '#fff',
-              borderWidth: 2,
-              borderColor: colors.inkSoft,
-              borderLeftWidth: 6,
-              borderLeftColor: colors.brand,
-              borderRadius: 4,
-              paddingHorizontal: 12,
-              paddingVertical: 10,
-            }}
+            className="rounded-[4px] border-2 border-l-[6px] border-ink-soft border-l-brand bg-white px-3 py-2.5"
           >
-            <Text
-              style={{
-                fontFamily: font.sansX,
-                fontSize: 11,
-                letterSpacing: 0.4,
-                textTransform: 'uppercase',
-                color: '#555',
-                marginBottom: 4,
-              }}
-            >
-              {g.label}
-            </Text>
+            <Text className="mb-1 font-body-x text-[11px] uppercase tracking-[.4px] text-[#555]">{g.label}</Text>
             {g.items.map((n, i) => (
-              <View key={n.id} style={{ flexDirection: 'row', gap: 8, marginTop: i ? 7 : 0 }}>
+              <View key={n.id} className={cn('flex-row gap-2', i && 'mt-[7px]')}>
                 {/* the web's rotated-square diamond bullet */}
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    marginTop: 6,
-                    backgroundColor: colors.brand,
-                    borderWidth: 1.5,
-                    borderColor: '#111',
-                    transform: [{ rotate: '45deg' }],
-                  }}
-                />
-                <Text style={{ flex: 1, fontFamily: font.sans, fontSize: 13, lineHeight: 19.5, color: '#2c2c2c' }}>
+                <View className="mt-1.5 h-1.5 w-1.5 rotate-45 border-[1.5px] border-[#111] bg-brand" />
+                <Text className="flex-1 font-body text-[13px] text-[#2c2c2c]" style={styles.body}>
                   {n.body}
                   {n.sourceUrl ? (
                     <Text
-                      style={{ fontSize: 12, color: '#888' }}
+                      className="text-[12px] text-[#888]"
                       onPress={() => Linking.openURL(n.sourceUrl!).catch(() => {})}
                     >
                       {' '}

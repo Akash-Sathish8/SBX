@@ -8,7 +8,6 @@ import { TeamLogo } from '@/components/ui/TeamLogo';
 import { Display, Eyebrow } from '@/components/ui/Type';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useGames, useTeamRecords, useTeams } from '@/api/queries';
-import { colors, font } from '@/theme/tokens';
 import type { League } from '@/api/types';
 import { LEAGUE_LABEL } from '@/api/types';
 
@@ -41,15 +40,15 @@ export default function TeamDetail() {
   return (
     <>
       <Stack.Screen options={{ title: team.shortDisplayName.toUpperCase() }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <View style={{ padding: 16 }}>
-          <TicketCard style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <ScrollView contentContainerClassName="pb-8">
+        <View className="p-4">
+          <TicketCard className="flex-row items-center gap-3.5 p-4">
             <TeamLogo uri={team.logo} abbr={team.abbr} size={62} />
-            <View style={{ flex: 1 }}>
-              <Eyebrow color={colors.gold}>{league ? LEAGUE_LABEL[league] : ''}</Eyebrow>
-              <Display size={19}>{team.displayName}</Display>
+            <View className="flex-1">
+              <Eyebrow className="text-gold">{league ? LEAGUE_LABEL[league] : ''}</Eyebrow>
+              <Display className="text-[19px]">{team.displayName}</Display>
               {record && (
-                <Text style={{ fontFamily: font.sansSemi, fontSize: 13, color: colors.muted }}>
+                <Text className="font-body-semi text-[13px] text-muted">
                   {record.w}-{record.l}
                   {record.t ? `-${record.t}` : ''} · #{record.rank} of {record.teams}
                 </Text>
@@ -60,17 +59,13 @@ export default function TeamDetail() {
 
         <SectionHeader eyebrow="On the schedule" title="Upcoming" />
         {upcoming.length ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
-          >
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 px-4">
             {upcoming.map(g => (
               <GameStub key={`${g.league}:${g.id}`} game={g} />
             ))}
           </ScrollView>
         ) : (
-          <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
+          <Text className="px-4 font-body text-[13px] text-muted">
             {games.isLoading ? 'Loading schedule…' : 'No upcoming games in the index.'}
           </Text>
         )}

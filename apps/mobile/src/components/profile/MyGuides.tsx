@@ -2,7 +2,6 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import type { ProfilePlan, Venue } from '@/api/types';
-import { colors, font } from '@/theme/tokens';
 import { timeAgo } from '@/lib/format';
 
 // ↔ web src/components/profile/MyGuides.tsx — saved venue guides, PRIVATE:
@@ -23,40 +22,25 @@ export function MyGuides({
     <View>
       <SectionHeader eyebrow="Saved from venue pages" title={`Guides · ${plans.length}`} />
       {plans.length === 0 ? (
-        <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
+        <Text className="px-4 font-body text-[13px] text-muted">
           You haven't saved any guides yet. Build one from any venue page on the web.
         </Text>
       ) : (
-        <View style={{ paddingHorizontal: 16, gap: 9 }}>
+        <View className="gap-[9px] px-4">
           {plans.map(p => {
             const v = venuesById.get(p.venueId);
             return (
-              <View
-                key={p.id}
-                style={{
-                  backgroundColor: colors.cream,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  borderRadius: 9,
-                  paddingHorizontal: 13,
-                  paddingVertical: 11,
-                  gap: 6,
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                  <Text style={{ fontFamily: font.sansBold, fontSize: 14, color: colors.ink }}>{p.name}</Text>
-                  {v ? (
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.gold }}>{v.name}</Text>
-                  ) : null}
+              <View key={p.id} className="gap-1.5 rounded-[9px] border border-line bg-cream px-[13px] py-[11px]">
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Text className="font-body-bold text-[14px] text-ink">{p.name}</Text>
+                  {v ? <Text className="font-body-bold text-[13px] text-gold">{v.name}</Text> : null}
                 </View>
-                <Text
-                  style={{ fontFamily: font.sansSemi, fontSize: 11, textTransform: 'uppercase', color: colors.muted }}
-                >
+                <Text className="font-body-semi text-[11px] uppercase text-muted">
                   {p.items.length} {p.items.length === 1 ? 'item' : 'items'} · Updated {timeAgo(p.updatedAt)}
                 </Text>
-                <View style={{ flexDirection: 'row', gap: 18, marginTop: 2 }}>
+                <View className="mt-0.5 flex-row gap-[18px]">
                   <Pressable onPress={() => router.push({ pathname: '/venue/[id]', params: { id: p.venueId } })}>
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 12, color: colors.gold }}>Open venue →</Text>
+                    <Text className="font-body-bold text-[12px] text-gold">Open venue →</Text>
                   </Pressable>
                   <Pressable
                     onPress={() =>
@@ -66,7 +50,7 @@ export function MyGuides({
                       ])
                     }
                   >
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 12, color: colors.danger }}>Delete</Text>
+                    <Text className="font-body-bold text-[12px] text-danger">Delete</Text>
                   </Pressable>
                 </View>
               </View>

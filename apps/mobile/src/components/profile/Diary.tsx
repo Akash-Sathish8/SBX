@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { BallotShareCard, rankingToCardRow } from '@/components/share/BallotShareCard';
 import { RANKABLE_LEAGUES, LEAGUE_LABEL, type League, type UserRanking } from '@/api/types';
-import { colors, font } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
 
 // ↔ web src/components/profile/Diary.tsx — reverse-chronological diary of
@@ -29,22 +30,13 @@ function SportChip({ label, count, on, onPress }: { label: string; count: number
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        borderWidth: 2,
-        borderColor: colors.ink,
-        borderRadius: 999,
-        backgroundColor: on ? colors.brand : colors.cream,
-        paddingHorizontal: 13,
-        paddingVertical: 5,
-      }}
+      className={cn(
+        'flex-row items-center gap-[5px] rounded-full border-2 border-ink px-[13px] py-[5px]',
+        on ? 'bg-brand' : 'bg-cream'
+      )}
     >
-      <Text style={{ fontFamily: font.sansBold, fontSize: 12, textTransform: 'uppercase', color: colors.ink }}>
-        {label}
-      </Text>
-      <Text style={{ fontFamily: font.display, fontSize: 13, color: colors.ink }}>{count}</Text>
+      <Text className="font-body-bold text-[12px] uppercase text-ink">{label}</Text>
+      <Text className="font-display text-[13px] text-ink">{count}</Text>
     </Pressable>
   );
 }
@@ -77,7 +69,7 @@ export function Diary({
       <SectionHeader eyebrow="Every game you've logged" title={`Diary · ${rows.length}`} />
 
       {mine && rows.length > 0 ? (
-        <View style={{ paddingHorizontal: 16, marginBottom: 12 }}>
+        <View className="mb-3 px-4">
           <Button
             title="Share my rankings"
             variant="punch"
@@ -89,7 +81,7 @@ export function Diary({
       ) : null}
 
       {sportsPresent.length > 1 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 }}>
+        <View className="mb-3 flex-row flex-wrap gap-2 px-4">
           <SportChip label="All" count={rankings.length} on={sport === 'all'} onPress={() => setSportPick('all')} />
           {sportsPresent.map(l => (
             <SportChip
@@ -104,11 +96,11 @@ export function Diary({
       ) : null}
 
       {rows.length === 0 ? (
-        <Text style={{ paddingHorizontal: 16, fontFamily: font.sans, fontSize: 13, color: colors.muted }}>
+        <Text className="px-4 font-body text-[13px] text-muted">
           {mine ? 'No games logged yet. Log your first from the Log tab.' : 'No games logged yet.'}
         </Text>
       ) : (
-        <View style={{ paddingHorizontal: 16, gap: 9 }}>
+        <View className="gap-[9px] px-4">
           {shownRows.map(r => {
             const { day, year } = diaryDate(r.date);
             const open = mine
@@ -119,50 +111,28 @@ export function Diary({
                 key={r.gameId}
                 onPress={open}
                 disabled={!open}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 11,
-                  backgroundColor: colors.cream,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  borderRadius: 9,
-                  paddingHorizontal: 13,
-                  paddingVertical: 11,
-                }}
+                className="flex-row items-center gap-[11px] rounded-[9px] border border-line bg-cream px-[13px] py-[11px]"
               >
-                <View style={{ width: 46, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: font.display, fontSize: 13, color: colors.ink }}>{day}</Text>
-                  <Text style={{ fontFamily: font.sansBold, fontSize: 10, color: colors.muted }}>{year}</Text>
+                <View className="w-[46px] items-center">
+                  <Text className="font-display text-[13px] text-ink">{day}</Text>
+                  <Text className="font-body-bold text-[10px] text-muted">{year}</Text>
                 </View>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 }}>
+                <View className="flex-1 gap-1">
+                  <View className="flex-row flex-wrap items-center gap-[5px]">
                     <TeamLogo uri={r.awayLogo} abbr={r.away} size={19} />
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>{r.away}</Text>
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 10, color: colors.muted }}>@</Text>
+                    <Text className="font-body-bold text-[13px] text-ink">{r.away}</Text>
+                    <Text className="font-body-bold text-[10px] text-muted">@</Text>
                     <TeamLogo uri={r.homeLogo} abbr={r.home} size={19} />
-                    <Text style={{ fontFamily: font.sansBold, fontSize: 13, color: colors.ink }}>{r.home}</Text>
+                    <Text className="font-body-bold text-[13px] text-ink">{r.home}</Text>
                   </View>
-                  <Text
-                    numberOfLines={1}
-                    style={{ fontFamily: font.sansSemi, fontSize: 11, textTransform: 'uppercase', color: colors.muted }}
-                  >
+                  <Text numberOfLines={1} className="font-body-semi text-[11px] uppercase text-muted">
                     {LEAGUE_LABEL[r.league] ?? r.league} · {r.venue}
                     {r.city ? ` · ${r.city}` : ''}
-                    {mine ? <Text style={{ color: colors.gold }}> · edit</Text> : null}
+                    {mine ? <Text className="text-gold"> · edit</Text> : null}
                   </Text>
                 </View>
-                <View
-                  style={{
-                    minWidth: 48,
-                    alignItems: 'center',
-                    backgroundColor: colors.inkSoft,
-                    borderRadius: 7,
-                    paddingHorizontal: 10,
-                    paddingVertical: 6,
-                  }}
-                >
-                  <Text style={{ fontFamily: font.display, fontSize: 17, color: colors.brand }}>{score1(r.score)}</Text>
+                <View className="min-w-12 items-center rounded-[7px] bg-ink-soft px-2.5 py-1.5">
+                  <Text className="font-display text-[17px] text-brand">{score1(r.score)}</Text>
                 </View>
               </Pressable>
             );
