@@ -51,6 +51,7 @@ function ResultRow({
   title,
   subtitle,
   disabled,
+  muted,
   onPress,
 }: {
   image?: string;
@@ -59,13 +60,15 @@ function ResultRow({
   subtitle?: string;
   // Experiences at places Snapback doesn't track have no venue page to open.
   disabled?: boolean;
+  // Dimmed only once we KNOW there's no destination — not while it's resolving.
+  muted?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      className={cn('flex-row items-center gap-3 border-b border-b-line px-4 py-2.5', disabled && 'opacity-55')}
+      className={cn('flex-row items-center gap-3 border-b border-b-line px-4 py-2.5', muted && 'opacity-55')}
     >
       <TeamLogo uri={image} abbr={abbr} size={34} />
       <View className="flex-1">
@@ -154,6 +157,9 @@ export default function Explore() {
             // an experience match was invisible — and because the empty state
             // ignored them too, a search matching only an experience rendered
             // "No matches". Rank is the identity here, so it leads the row.
+            // Until the venue list lands we don't yet know whether this row has
+            // a destination — render it normally rather than flashing it dimmed.
+            const resolving = !venues.data;
             const venue = venues.data ? matchVenueForExperience(e.name, venues.data) : null;
             return (
               <ResultRow
@@ -163,6 +169,7 @@ export default function Explore() {
                 title={e.name}
                 subtitle={`Ranked #${e.rank} in America · ${e.final.toFixed(2)}${e.location ? ` · ${e.location}` : ''}`}
                 disabled={!venue}
+                muted={!resolving && !venue}
                 onPress={() => {
                   if (venue) router.push({ pathname: '/venue/[id]', params: { id: venue.id } });
                 }}

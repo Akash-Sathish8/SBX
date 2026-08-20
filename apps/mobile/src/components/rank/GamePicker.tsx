@@ -16,7 +16,8 @@ import { SearchBox, CARD_SHADOW, CARD_SHADOW_LIFT, EMPTY_TEXT, LOADING_TEXT, STE
 // (#1f9d4d) is written out at both call sites rather than interpolated.
 const PAGE = 60; // rows revealed at a time — this list lives in a plain ScrollView
 const WINDOW_YEARS = 1; // history one fetch covers
-const MAX_YEARS = 12; // stop widening; past this a team's history is exhausted anyway
+const MAX_YEARS = 12; // backstop on widening — not a claim that history ends here
+const SERVER_ROW_CAP = 2000; // listGames' hard ceiling (packages/db queries.ts)
 const PER_YEAR = 260; // row budget per season (an MLB team plays ~200 incl. spring)
 
 const isoToday = () => new Date().toISOString().slice(0, 10);
@@ -69,7 +70,16 @@ export function GamePicker({
   const [q, setQ] = useState('');
 
   const games = useGames(
-    { league, team: team.abbr, from: isoYearsAgo(years), to: isoToday(), limit: PER_YEAR * years },
+    {
+      league,
+      team: team.abbr,
+      from: isoYearsAgo(years),
+      to: isoToday(),
+      limit: PER_YEAR * years,
+      // listGames sorts ascending and caps at 2000 rows, so without this a wide
+      // window drops its NEWEST games — the ones someone logging a game wants.
+      order: 'desc',
+    },
     // Widening swaps the query key; without this the list would blank out and
     // snap back to the top on every load-more.
     { keepPrevious: true }
@@ -86,7 +96,11 @@ export function GamePicker({
   const capped = filtered.slice(0, shown);
 
   const moreToReveal = filtered.length > shown;
-  const canWiden = !exhausted && years < MAX_YEARS;
+  // At the server's row ceiling a wider window returns the same rows, which
+  // would otherwise read as "no older games exist" — so it caps, never exhausts.
+  const atRowCap = (games.data?.length ?? 0) >= SERVER_ROW_CAP;
+  const cappedOut = !exhausted && (years >= MAX_YEARS || atRowCap);
+  const canWiden = !exhausted && !cappedOut;
   const canLoadMore = moreToReveal || canWiden;
 
   // Row count at the last widen. A widen that comes back the same size means
@@ -100,7 +114,7 @@ export function GamePicker({
       return;
     }
     if (games.isFetching || !canWiden) return;
-    if (countAtWiden.current !== null && countAtWiden.current === past.length) {
+    if (countAtWiden.current !== null && countAtWiden.current === past.length && !atRowCap) {
       setExhausted(true);
       return;
     }
@@ -144,9 +158,15 @@ export function GamePicker({
                     Load earlier games
                   </Text>
                 </Pressable>
-              ) : (
+              ) : exhausted ? (
                 <Text className={cn(EMPTY_TEXT, 'py-1.5 text-center')}>
                   That's every {LEAGUE_LABEL[league]} game we have for {team.displayName}.
+                </Text>
+              ) : (
+                // Stopped at a cap, not at the end of the history — say what's
+                // loaded rather than claiming there's nothing older.
+                <Text className={cn(EMPTY_TEXT, 'py-1.5 text-center')}>
+                  Showing the most recent {past.length} games.
                 </Text>
               )}
             </View>

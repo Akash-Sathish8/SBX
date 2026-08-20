@@ -14,7 +14,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { RatePanel } from '@/components/rank/RatePanel';
 import { TeamPicker } from '@/components/rank/TeamPicker';
 import { GamePicker, type GamePickerHandle } from '@/components/rank/GamePicker';
-import { useGame, useVenues, deleteRanking } from '@/api/queries';
+import { useQueryClient } from '@tanstack/react-query';
+import { useGame, venuesQuery, deleteRanking } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
 import { removeMyRanking, saveMyRanking, useMyRankings } from '@/lib/myRankings';
 import { avgPillars, type PillarKey } from '@/lib/pillars';
@@ -61,7 +62,11 @@ export default function Rank() {
   const myRankings = useMyRankings();
   // Only needed for the post-save venue handoff — don't pay for the full venue
   // list just because someone opened the tab.
-  const venues = useVenues(undefined, { enabled: Boolean(rate) });
+  // The venue list is read once, in the post-save handoff below. Fetching it
+  // there (rather than subscribing here) keeps it off the tab's open path
+  // without racing the save: a subscription started when the rate step opens
+  // can still be in flight when someone rates quickly and taps save.
+  const qc = useQueryClient();
   const scrollRef = useRef<ScrollView>(null);
 
   // The tab screen stays mounted, so its scroll offset survives navigation —
@@ -130,7 +135,13 @@ export default function Rank() {
     setTeam(null);
     // The web's post-rate handoff: land on the venue you just rated. The games
     // API doesn't always carry a venue id, so fall back to a name match.
-    const vid = rank.venueId ?? venues.data?.find(v => v.name.toLowerCase() === rank.venue.trim().toLowerCase())?.id;
+    let vid = rank.venueId;
+    if (!vid) {
+      // Cached after the first lookup (24h staleTime), so this is a real
+      // request only the first time a game arrives without a venue id.
+      const all = await qc.fetchQuery(venuesQuery()).catch(() => []);
+      vid = all.find(v => v.name.toLowerCase() === rank.venue.trim().toLowerCase())?.id;
+    }
     if (vid) router.push({ pathname: '/venue/[id]', params: { id: vid } });
   }
 

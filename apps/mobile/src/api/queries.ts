@@ -14,6 +14,7 @@ export function useGames(
     venueId?: string;
     team?: string;
     limit?: number;
+    order?: 'asc' | 'desc';
   },
   // keepPrevious: hold the last window's rows while a WIDER one loads, so a
   // paginating list (the log funnel's GamePicker) doesn't blank out mid-scroll.
@@ -41,12 +42,18 @@ export function useGame(id: string | undefined, league: League | undefined) {
   });
 }
 
+// Shared so a one-off queryClient.fetchQuery hits the same cache entry as the
+// hook (the rank flow needs this list once, at save time, without subscribing).
+export const venuesQuery = (league?: League) => ({
+  queryKey: ['venues', league ?? 'all'],
+  queryFn: () => trpcClient.venues.list.query({ league }),
+  staleTime: 24 * HOUR,
+});
+
 export function useVenues(league?: League, opts?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: ['venues', league ?? 'all'],
-    queryFn: () => trpcClient.venues.list.query({ league }),
+    ...venuesQuery(league),
     enabled: opts?.enabled ?? true,
-    staleTime: 24 * HOUR,
   });
 }
 
