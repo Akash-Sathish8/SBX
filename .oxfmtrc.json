@@ -16,6 +16,7 @@
     "apps/mobile/.rnstorybook",
     "packages/db/migrations",
     "packages/db/drizzle",
+    "**/routeTree.gen.ts",
     "**/.turbo",
     "**/*.md",
     "**/*.html"

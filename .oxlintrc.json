@@ -353,6 +353,7 @@
     "packages/db/drizzle",
     "**/node_modules",
     "**/dist",
+    "**/routeTree.gen.ts",
     "apps/backend/lib",
     "**/.expo",
     "**/.turbo",
