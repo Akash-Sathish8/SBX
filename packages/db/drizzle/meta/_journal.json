@@ -64,6 +64,13 @@
       "when": 1785879156837,
       "tag": "0008_special_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1787262072474,
+      "tag": "0009_talented_microchip",
+      "breakpoints": true
     }
   ]
 }

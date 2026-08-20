@@ -68,6 +68,24 @@ export interface VenueTeam {
   conferenceShort?: string;
 }
 
+/** One expert-rated Snapback experience (the `experiences` table). */
+export interface Experience {
+  id: string;
+  rank: number;
+  name: string;
+  location: string;
+  sport: string;
+  fans: number;
+  food: number;
+  unique: number;
+  stadium: number;
+  final: number;
+  image?: string | null;
+  /** The venue it happened at. Null for places Snapback doesn't track. */
+  venueId?: string | null;
+  visibility: 'public' | 'hidden';
+}
+
 export interface Venue {
   id: string;
   name: string;
