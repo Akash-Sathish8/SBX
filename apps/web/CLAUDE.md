@@ -84,6 +84,24 @@ raw `INSERT OR REPLACE` SQL; that's expected, they don't query the live DB.
 (Note: `seed.snapback-tips`/`jack`/`crew` generators are stale — they still emit
 a dropped `password_hash` column.)
 
+**Seed SQL must never contain `BEGIN TRANSACTION`/`COMMIT` or `PRAGMA
+foreign_keys`.** `wrangler d1 execute --remote` REJECTS both — it wraps the file
+in its own transaction (and rolls back on failure), so an explicit one is an
+error. Local SQLite accepts them, so a bad seed passes `db:seed:local` and only
+blows up against prod. Emit `PRAGMA defer_foreign_keys = true;` and bare rows,
+as `build-expert-notes.mjs` does. `build-section-synopses` and
+`build-venue-amenities` had the bad form and were fixed 2026-08-20.
+
+**`bun run db:seed:remote` IS DESTRUCTIVE — do not point it at prod.** It runs
+all eleven seeds, and `seed.snapback-tips` opens with an unscoped
+`DELETE FROM tips;` while `seed.generated` does `DELETE FROM venues/games/teams/
+venue_teams/conferences`. Remote carries real user-generated content (2026-08-20:
+444 tips vs 355 in the local seed, i.e. ~89 fan-submitted; plus 90 users, 60
+reviews, 24 rankings). Seeding prod wipes it. To add NEW content remotely,
+cherry-pick the specific file:
+`wrangler d1 execute DB --remote --file ../../packages/db/seeds/<one>.sql`,
+after checking what it DELETEs.
+
 ## Auth
 Better Auth (email/password via username plugin + Google OAuth), following the
 TanStack Start docs layout: instance in `src/lib/auth.ts` (exported as `auth`, a

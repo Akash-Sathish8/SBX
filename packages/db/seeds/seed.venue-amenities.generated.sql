@@ -1,5 +1,4 @@
-PRAGMA foreign_keys=OFF;
-BEGIN TRANSACTION;
+PRAGMA defer_foreign_keys = true;
 DELETE FROM venue_amenities WHERE venue_id='208';
 DELETE FROM venue_facts WHERE venue_id='208';
 INSERT OR REPLACE INTO venue_amenities (id,venue_id,type,name,level,level_rank,section,note,source_url,created_at) VALUES ('1d4f2da521c69e3e113ae790','208','food','Lobel''s','Field Level (100s)',1,'134','USDA Prime steak sandwich, steak-topped fries','https://www.mlb.com/yankees/ballpark/food','2026-07-21T00:00:00.000Z');
@@ -63,4 +62,3 @@ INSERT OR REPLACE INTO venue_amenities (id,venue_id,type,name,level,level_rank,s
 INSERT OR REPLACE INTO venue_amenities (id,venue_id,type,name,level,level_rank,section,note,source_url,created_at) VALUES ('8746e47d4d5a1d4f5ea664dc','7065','gate','Entries 8–10',NULL,NULL,NULL,'South side of the stadium','https://www.sofistadium.com/plan-your-visit/a-z-guide','2026-07-21T00:00:00.000Z');
 INSERT OR REPLACE INTO venue_amenities (id,venue_id,type,name,level,level_rank,section,note,source_url,created_at) VALUES ('1256aa3635624f1d4b6022b4','7065','gate','Entries 6–7 & 11–12',NULL,NULL,NULL,'West and east sides — VIP entries','https://www.sofistadium.com/plan-your-visit/a-z-guide','2026-07-21T00:00:00.000Z');
 INSERT OR REPLACE INTO venue_facts (venue_id,official_map_url,created_at) VALUES ('7065','https://www.sofistadium.com/plan-your-visit/a-z-guide','2026-07-21T00:00:00.000Z');
-COMMIT;

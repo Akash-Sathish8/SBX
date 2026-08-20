@@ -21,8 +21,9 @@ better-auth is still pinned exact at 1.6.23: 1.6.27 breaks plugin type inference
 · expo-router (file routes in `src/app/`:
 tabs Explore/Log/Stadiums/You + stack game/venue/team/rankings/feed/u/checklist,
 sign-in modal) · NativeWind 5 (preview) + Tailwind v4 · TanStack Query 5 · FlashList 2 · lucide-react-native ·
-Anton/Barlow via expo-google-fonts. Bundle id `com.snapbacksports.sbx`, scheme
-`sbx`. Venues-focus split (2026-08): the Stadiums tab is the EVERY VENUE
+Anton/Barlow via expo-google-fonts. Bundle id `com.snapback.experiences`,
+scheme `sbx` (the scheme is deliberately still `sbx` — better-auth's expo
+redirects are keyed to it, so renaming it would break sign-in). Venues-focus split (2026-08): the Stadiums tab is the EVERY VENUE
 explore page (↔ web src/routes/venues.tsx — dark hero + search, league tally
 chips incl. CFB/CBB, conference sub-filter, sorts Top rated / Near you / A–Z;
 expert scores via experienceMatch, geo via src/lib/geo.ts + expo-location);
@@ -119,8 +120,11 @@ expo-constants, the image/location/sharing set). Pre-existing drift, not a
 broken project; `npx expo install --check` fixes it when someone wants to.
 
 - Simulator: `npx expo run:ios` (Metro must stay running for dev builds)
-- Akash's iPhone: `npx expo run:ios --device`, Xcode Signing → Personal Team
-  (free Apple ID, 7-day expiry, re-run weekly)
+- Physical device: `npx expo run:ios --device`, Xcode Signing → **`Snapback
+  Sports, LLC (V5X5XKZZ3B)`**, never a Personal Team. The paid team means no
+  7-day expiry (no weekly re-run) AND it stops Xcode squatting the App ID under
+  a personal Apple ID — which is exactly how `com.snapbacksports.sbx` was lost
+  (see EAS below). The device must be registered: `eas device:create`.
 - Typecheck: `npx tsc --noEmit`
 - Dev against local backend: `EXPO_PUBLIC_API_URL=http://<lan-ip>:3000` in
   `.env.local`
@@ -149,10 +153,23 @@ workspace root it finds via the root `bun.lock`, which is what lets
 `bunfig.toml` linker pin along. The first cloud build is the thing to watch —
 nothing here has been built on EAS yet.
 
-Deliberately NOT changed by the EAS setup: `name` is still "SBX" and the bundle
-id / Android package are still `com.snapbacksports.sbx`, so this remains the
-same store app under a new EAS project name. Changing the bundle id would make
-it a different app on the App Store.
+**The bundle id is `com.snapback.experiences` as of 2026-08-20. The company
+prefix is `com.snapback.`, NOT `com.snapbacksports.`** — see the team's other
+identifiers, `com.snapback.sportstrivia` and `com.snapback.sportstrivia.dev`.
+This app originally shipped an off-convention `com.snapbacksports.sbx`, and both
+it and `com.snapbacksports.experiences` are registered to some OTHER Apple team,
+so V5X5XKZZ3B is refused them ("An App ID with Identifier ... is not
+available"). Apple App IDs are globally unique and cannot be transferred between
+teams — the holder has to delete it, and if that holder is a free Personal Team
+only Apple Developer Support can. Do not burn more time trying to reclaim
+`com.snapbacksports.*`; it was never the right namespace. Nothing had shipped to
+either store, so the rename cost nothing.
+
+**Therefore: never run `expo run:ios --device` under a Personal Team again.**
+Doing so before/instead of an EAS build re-squats whatever id is in app.json
+under a personal Apple ID and lands you right back here. In Xcode Signing pick
+`Snapback Sports, LLC (V5X5XKZZ3B)`, not a personal team. `name` is still "SBX"
+— only the identifiers changed.
 
 `submit.production` is an empty stub — the first `eas submit -p ios` prompts for
 the Apple ID and App Store Connect app, and needs a paid Apple Developer
@@ -161,7 +178,10 @@ account on the Snapback team.
 ## Gates
 - In-app sign-in needs the web repo's auth.ts expo() plugin DEPLOYED (403
   INVALID_ORIGIN otherwise). Deploys require the Snapback prod Cloudflare
-  account — this machine's wrangler login is Akash's personal account.
+  account — this machine's wrangler IS logged into it as
+  alexlane@snapbacksports.com (Snapback Sports - Cloudflare Account,
+  a386c378bec007dbda61de5b7a793948), verified 2026-08-20. The older note
+  claiming it was Akash's personal account is wrong.
 - v1 deferrals: MapLibre (Apple Maps deep link instead), assistant chat,
   Google OAuth, agenda/venue-plan builders, amenities SVG bowl diagram
   (flat list shipped), review-card photos. Shipped since: all three consumer

@@ -276,7 +276,12 @@ async function synthesize(client, venueId, venueName, tips, reviews) {
   // Always write the seed file (even empty) — the db:seed loops `|| exit 1` on a
   // missing file.
   const sql = rows.length
-    ? ['PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;', ...rows, 'COMMIT;', ''].join('\n')
+    // No BEGIN/COMMIT and no `PRAGMA foreign_keys`: D1's REMOTE executor rejects
+    // both (`wrangler d1 execute --remote` wraps the file in its own transaction,
+    // and rolls back on failure). Local SQLite accepts them, which is how this
+    // silently worked for db:seed:local and broke only on prod. Match the other
+    // generators — see build-expert-notes.mjs.
+    ? ['PRAGMA defer_foreign_keys = true;', ...rows, ''].join('\n')
     : '-- section synopses seed (generated): no eligible venues yet\n'
   writeFileSync(SEED_OUT, sql)
   writeFileSync(REVIEW_OUT, JSON.stringify(review, null, 2) + '\n')
