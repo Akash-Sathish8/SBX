@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { Image } from '@/theme/styled';
 import { score1 } from '@/lib/format';
 import { LEAGUE_LABEL, PRO_LEAGUES, type League, type Venue } from '@/api/types';
+import { useDismissKeyboardOnBlur } from '@/lib/useDismissKeyboardOnBlur';
 
 // FlashList is not a NativeWind interop target, so its content padding is a
 // StyleSheet rather than a contentContainerClassName.
@@ -146,6 +147,10 @@ function VenueCard({ venue, expert, fan }: { venue: Venue; expert?: number; fan?
 }
 
 export default function Venues() {
+  // Returning to this tab used to bring the keyboard back up over the tab bar.
+  const searchRef = useRef<TextInput>(null);
+  useDismissKeyboardOnBlur(searchRef);
+
   const [filter, setFilter] = useState<'all' | League>('all');
   const [conf, setConf] = useState<string | null>(null);
   const [sort, setSort] = useState<'top' | 'near' | 'az'>('top');
@@ -260,6 +265,7 @@ export default function Venues() {
               <View className="flex-row items-center gap-2 rounded-[10px] bg-white px-3 shadow-[4px_4px_0_0_#000]">
                 <Search size={16} color="#9a9a92" strokeWidth={2.5} />
                 <TextInput
+                  ref={searchRef}
                   placeholder="Search a venue, team, or city…"
                   placeholderTextColor="#9a9a92"
                   value={q}
