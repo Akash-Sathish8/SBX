@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch } from './client';
 import { trpcClient } from './trpc';
-import type { AssistantTurn, Game, League, SearchData, UserRanking } from './types';
+import type { AssistantTurn, Game, League, UserRanking } from './types';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -138,12 +137,9 @@ export function useSearch(q: string) {
   const query = q.trim();
   return useQuery({
     queryKey: ['search', query.toLowerCase()],
-    queryFn: async () => {
-      const json = await apiFetch<{ ok: true; q: string; data: SearchData }>(
-        `/api/search?q=${encodeURIComponent(query)}&limit=6`
-      );
-      return json.data;
-    },
+    // /api/search was deleted when the backend moved to tRPC; this called it
+    // until now, so every search 404'd.
+    queryFn: () => trpcClient.search.query.query({ q: query, limit: 6 }),
     enabled: query.length >= 2,
     staleTime: 2 * MIN,
     placeholderData: prev => prev,
