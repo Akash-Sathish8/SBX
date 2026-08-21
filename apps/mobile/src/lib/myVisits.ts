@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
 import { queryClient } from './queryClient';
+import { createLocalStore } from './localStore';
 import { deleteVisit, putVisits } from '@/api/queries';
 import type { VenueVisit } from '@/api/types';
 
@@ -9,32 +10,33 @@ import type { VenueVisit } from '@/api/types';
 const VISITS_KEY = 'sbx:my-visits:v1';
 const QK = ['my-visits'] as const;
 
-export async function loadMyVisits(): Promise<VenueVisit[]> {
-  try {
-    const arr = JSON.parse((await AsyncStorage.getItem(VISITS_KEY)) || '[]');
-    return Array.isArray(arr) ? arr : [];
-  } catch {
-    return [];
-  }
-}
+const isVisit = (e: unknown): e is VenueVisit =>
+  Boolean(e) && typeof (e as VenueVisit).venueId === 'string' && typeof (e as VenueVisit).ts === 'number';
 
-async function persist(list: VenueVisit[]): Promise<void> {
-  try {
-    await AsyncStorage.setItem(VISITS_KEY, JSON.stringify(list));
-  } catch {}
-  queryClient.setQueryData(QK, [...list]);
-}
+const store = createLocalStore<VenueVisit>({
+  key: VISITS_KEY,
+  queryKey: QK,
+  validate: isVisit,
+  storage: AsyncStorage,
+});
+
+export const loadMyVisits = store.load;
 
 export async function toggleMyVisit(venueId: string, opts?: { sync?: boolean }): Promise<boolean> {
-  const list = await loadMyVisits();
+  // Serialised: two quick punches used to read the same list and the second
+  // write dropped the first tick.
+  const { ok, list } = await store.update(current =>
+    current.some(v => v.venueId === venueId)
+      ? current.filter(v => v.venueId !== venueId)
+      : [...current, { venueId, ts: Date.now() }]
+  );
   const has = list.some(v => v.venueId === venueId);
-  const next = has ? list.filter(v => v.venueId !== venueId) : [...list, { venueId, ts: Date.now() }];
-  await persist(next);
-  if (opts?.sync) {
-    const call = has ? deleteVisit(venueId) : putVisits([{ venueId, ts: Date.now() }]);
+  // Don't push a change the device couldn't even save.
+  if (ok && opts?.sync) {
+    const call = has ? putVisits([{ venueId, ts: Date.now() }]) : deleteVisit(venueId);
     call.then(() => queryClient.invalidateQueries({ queryKey: ['visits'] })).catch(() => {});
   }
-  return !has;
+  return has;
 }
 
 export async function syncMyVisitsAfterSignIn(): Promise<void> {
@@ -46,5 +48,5 @@ export async function syncMyVisitsAfterSignIn(): Promise<void> {
 }
 
 export function useMyLocalVisits() {
-  return useQuery({ queryKey: QK, queryFn: loadMyVisits, staleTime: Infinity });
+  return useQuery({ queryKey: QK, queryFn: store.load, staleTime: Infinity });
 }

@@ -67,6 +67,36 @@ export const venues = sqliteTable('venues', {
 // venue_id is nullable on purpose: experiences at places Snapback doesn't track
 // (Churchill Downs, road courses, golf) have no venue page to open. The honest
 // gap is now a NULL rather than a lookup that silently misses.
+// The curated bucket list — the once-in-a-lifetime events a fan ticks off.
+// Was a hardcoded array in the mobile app; here so the catalog can be edited
+// without shipping a build, the same reasoning that moved `experiences`.
+//
+// Only the CATALOG lives here. Which events a given fan has ticked is per-user
+// state and belongs with the rest of their lists, not in this table.
+export const bucketListEvents = sqliteTable(
+  'bucket_list_events',
+  {
+    // Slug of the label — stable, so rewording an event never orphans a tick
+    // that was stored against it.
+    id: text('id').primaryKey(),
+    label: text('label').notNull(),
+    sport: text('sport').notNull(),
+    // Display order. Deliberately interleaved rather than grouped by sport, so
+    // the list doesn't read as "America, then everyone else".
+    sortOrder: integer('sort_order').notNull(),
+    // Snapback's own rank for this event where it has rated one — provenance
+    // for whoever curates the list, not rendered.
+    snapbackRank: integer('snapback_rank'),
+    // Same contract as experiences.visibility: 'public' | 'hidden', enforced in
+    // the query so hiding an event is a column flip rather than a delete.
+    visibility: text('visibility').notNull().default('public'),
+  },
+  t => ({
+    byOrder: index('idx_bucket_list_events_order').on(t.sortOrder),
+    byVisibility: index('idx_bucket_list_events_visibility').on(t.visibility),
+  })
+);
+
 export const experiences = sqliteTable(
   'experiences',
   {
@@ -508,6 +538,34 @@ export const assistantUsage = sqliteTable(
   },
   t => ({
     pk: primaryKey({ columns: [t.userId, t.bucket] }),
+  })
+);
+
+// Both personal lists in one table: the curated bucket list of events and the
+// fan's own custom entries. One table because they behave identically — a row
+// is "this item is on my list", `done` is whether it's ticked — and because a
+// single sync path is less to keep correct than two.
+//
+// `id` is the bucket_list_events slug for kind='bucket' (so the catalog's
+// labels stay the source of truth and a reworded label never orphans a tick),
+// and a client-generated id for kind='custom', which carries its own label.
+export const checklistItems = sqliteTable(
+  'checklist_items',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id),
+    id: text('id').notNull(),
+    kind: text('kind').notNull(), // 'bucket' | 'custom'
+    label: text('label'), // custom only — bucket labels live in bucket_list_events
+    sport: text('sport'), // custom only
+    done: integer('done').notNull().default(0), // 0/1
+    ts: integer('ts').notNull(), // ms — merge tie-break, mirrors venue_visits.ts
+    createdAt: text('created_at').notNull(),
+  },
+  t => ({
+    pk: primaryKey({ columns: [t.userId, t.id] }),
+    byUser: index('idx_checklist_items_user').on(t.userId),
   })
 );
 

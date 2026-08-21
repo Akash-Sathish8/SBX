@@ -44,6 +44,8 @@ export type SearchExperience = SearchData['experiences'][number];
 
 /** The ranked-experience dataset, served by the `experiences.list` procedure. */
 export type Experience = RouterOutputs['experiences']['list']['experiences'][number];
+/** One curated bucket-list event, from the D1 catalog. */
+export type BucketListEvent = RouterOutputs['bucketList']['list'][number];
 export type ExperiencesPayload = RouterOutputs['experiences']['list'];
 
 // --- venue detail ---

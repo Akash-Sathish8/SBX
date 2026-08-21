@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, UserRound } from 'lucide-react-native';
+import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, Trophy, UserRound } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { AppHeader } from '@/components/AppHeader';
 import { Avatar } from '@/components/Avatar';
@@ -163,6 +163,11 @@ export default function You() {
               label="Stadium checklist"
               onPress={() => router.push('/checklist')}
             />
+            <Row
+              icon={<Trophy size={18} color={colors.ink} />}
+              label="Bucket list"
+              onPress={() => router.push('/bucket-list')}
+            />
           </View>
           {rankings.length ? (
             <>
@@ -250,6 +255,11 @@ export default function You() {
             icon={<Landmark size={18} color={colors.ink} />}
             label="Stadium checklist"
             onPress={() => router.push('/checklist')}
+          />
+          <Row
+            icon={<Trophy size={18} color={colors.ink} />}
+            label="Bucket list"
+            onPress={() => router.push('/bucket-list')}
           />
           <Row
             icon={<Rss size={18} color={colors.ink} />}

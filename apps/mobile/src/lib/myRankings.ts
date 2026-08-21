@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
-import { queryClient } from './queryClient';
+import { createLocalStore } from './localStore';
 import { putRankings } from '@/api/queries';
 import type { UserRanking } from '@/api/types';
 
@@ -11,36 +11,30 @@ import type { UserRanking } from '@/api/types';
 const RANKINGS_KEY = 'sbx:my-rankings:v1';
 const QK = ['my-rankings'] as const;
 
-export async function loadMyRankings(): Promise<UserRanking[]> {
-  try {
-    const raw = await AsyncStorage.getItem(RANKINGS_KEY);
-    const arr = JSON.parse(raw || '[]');
-    return Array.isArray(arr) ? arr : [];
-  } catch {
-    return [];
-  }
-}
+const isRanking = (e: unknown): e is UserRanking =>
+  Boolean(e) && typeof (e as UserRanking).gameId === 'string' && typeof (e as UserRanking).score === 'number';
 
-async function persist(list: UserRanking[]): Promise<void> {
-  list.sort((a, b) => b.score - a.score);
-  try {
-    await AsyncStorage.setItem(RANKINGS_KEY, JSON.stringify(list));
-  } catch {
-    // storage full — keep going, server copy (if signed in) still lands
-  }
-  queryClient.setQueryData(QK, [...list]);
-}
+// Best-first, the order every screen renders.
+const byScore = (list: UserRanking[]) => [...list].sort((a, b) => b.score - a.score);
+
+const store = createLocalStore<UserRanking>({
+  key: RANKINGS_KEY,
+  queryKey: QK,
+  validate: isRanking,
+  storage: AsyncStorage,
+});
+
+export const loadMyRankings = store.load;
 
 export async function saveMyRanking(rank: UserRanking, opts?: { sync?: boolean }): Promise<void> {
-  const list = (await loadMyRankings()).filter(r => r.gameId !== rank.gameId);
-  list.push(rank);
-  await persist(list);
+  await store.update(current => byScore([...current.filter(r => r.gameId !== rank.gameId), rank]));
+  // Pushed regardless of the local write: a signed-in ballot shouldn't be lost
+  // to a full disk, and the server is the durable copy.
   if (opts?.sync) putRankings([rank]).catch(() => {});
 }
 
 export async function removeMyRanking(gameId: string): Promise<void> {
-  const list = (await loadMyRankings()).filter(r => r.gameId !== gameId);
-  await persist(list);
+  await store.update(current => current.filter(r => r.gameId !== gameId));
 }
 
 // On sign-in: push the local ballot up (server upserts + recomputes scores),
@@ -51,12 +45,12 @@ export async function syncMyRankingsAfterSignIn(fetchServer: () => Promise<UserR
     const local = await loadMyRankings();
     if (local.length) await putRankings(local);
     const merged = await fetchServer();
-    await persist(merged);
+    await store.update(() => byScore(merged));
   } catch {
     // offline or auth hiccup — local ballot stays, next sync catches up
   }
 }
 
 export function useMyRankings() {
-  return useQuery({ queryKey: QK, queryFn: loadMyRankings, staleTime: Infinity });
+  return useQuery({ queryKey: QK, queryFn: store.load, staleTime: Infinity });
 }

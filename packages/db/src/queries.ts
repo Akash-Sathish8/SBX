@@ -11,11 +11,13 @@ import {
   venues,
   venueTeams,
   experiences,
+  bucketListEvents,
   conferences,
   conferenceTeams,
   user,
   userRankings,
   venueVisits,
+  checklistItems,
   venuePlans,
   tips,
   tipVotes,
@@ -31,7 +33,7 @@ import {
   siteFeedback,
   giveawayEntries,
 } from '@sbx/db';
-import type { Game, GameTeam, Venue, TeamInfo, League, Experience } from './types';
+import type { Game, GameTeam, Venue, TeamInfo, League, Experience, BucketListEvent, ChecklistItem } from './types';
 import { escapeLike } from './sql';
 
 type GameRow = typeof games.$inferSelect;
@@ -116,6 +118,22 @@ export interface GamesQuery {
  * delete. Nothing in the app passes includeHidden today — it exists so a staff
  * surface can, without a second query path.
  */
+/**
+ * The curated bucket-list catalog, in display order.
+ *
+ * Same visibility contract as listExperiences: public rows only unless a
+ * caller explicitly asks for hidden ones, so pulling an event is a column flip
+ * rather than a delete.
+ */
+export async function listBucketListEvents(opts: { includeHidden?: boolean } = {}): Promise<BucketListEvent[]> {
+  const rows = await db()
+    .select()
+    .from(bucketListEvents)
+    .where(opts.includeHidden ? undefined : eq(bucketListEvents.visibility, 'public'))
+    .orderBy(asc(bucketListEvents.sortOrder));
+  return rows.map(r => ({ ...r, visibility: r.visibility as 'public' | 'hidden' }));
+}
+
 export async function listExperiences(opts: { includeHidden?: boolean } = {}): Promise<Experience[]> {
   const rows = await db()
     .select()
@@ -532,6 +550,51 @@ export async function deleteUserRanking(userId: string, gameId: string): Promise
 export interface VenueVisit {
   venueId: string;
   ts: number;
+}
+
+export async function listChecklistItems(userId: string): Promise<ChecklistItem[]> {
+  const rows = await db().select().from(checklistItems).where(eq(checklistItems.userId, userId));
+  return rows.map(r => ({
+    id: r.id,
+    kind: r.kind as 'bucket' | 'custom',
+    label: r.label,
+    sport: r.sport,
+    done: Boolean(r.done),
+    ts: Number(r.ts),
+  }));
+}
+
+// Upsert-all: serves both the post-sign-in merge (whole local list) and single
+// toggles. Newer ts wins on conflict, so the same item edited on two devices
+// settles on the later edit rather than whichever synced last.
+export async function upsertChecklistItems(userId: string, items: ChecklistItem[]): Promise<void> {
+  if (!items.length) return;
+  const now = new Date().toISOString();
+  const stmts = items.map(i =>
+    db()
+      .insert(checklistItems)
+      .values({
+        userId,
+        id: i.id,
+        kind: i.kind,
+        label: i.label ?? null,
+        sport: i.sport ?? null,
+        done: i.done ? 1 : 0,
+        ts: i.ts,
+        createdAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [checklistItems.userId, checklistItems.id],
+        set: { done: i.done ? 1 : 0, label: i.label ?? null, sport: i.sport ?? null, ts: i.ts },
+      })
+  );
+  await db().batch(stmts as [(typeof stmts)[number], ...(typeof stmts)[number][]]);
+}
+
+export async function deleteChecklistItem(userId: string, id: string): Promise<void> {
+  await db()
+    .delete(checklistItems)
+    .where(and(eq(checklistItems.userId, userId), eq(checklistItems.id, id)));
 }
 
 export async function listVisits(userId: string): Promise<VenueVisit[]> {
