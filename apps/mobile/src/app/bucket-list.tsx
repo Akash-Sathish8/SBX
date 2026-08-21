@@ -14,7 +14,13 @@ import { colors } from '@/theme/tokens';
 
 function EventRow({ item, done, onToggle }: { item: BucketListItem; done: boolean; onToggle: () => void }) {
   return (
-    <Pressable onPress={onToggle} className="mb-2.5">
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done }}
+      accessibilityLabel={`${item.label}, ${item.sport}`}
+      className="mb-2.5"
+    >
       <View
         className={cn(
           'flex-row items-center gap-3 rounded-[10px] border-2 bg-cream px-4 py-3.5',

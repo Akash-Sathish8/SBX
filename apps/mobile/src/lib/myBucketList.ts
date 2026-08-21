@@ -81,7 +81,10 @@ export interface BucketTick {
 export async function loadMyBucketList(): Promise<BucketTick[]> {
   try {
     const arr = JSON.parse((await AsyncStorage.getItem(KEY)) || '[]');
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    // Array.isArray alone would pass [null] through, and the screen reads .id
+    // off every entry — a corrupt store would take the screen down on open.
+    return arr.filter((t: unknown): t is BucketTick => Boolean(t) && typeof (t as BucketTick).id === 'string');
   } catch {
     return [];
   }
