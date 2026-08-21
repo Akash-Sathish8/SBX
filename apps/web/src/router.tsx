@@ -55,6 +55,7 @@ export function getRouter() {
       },
     },
   });
+
   // On the server the fetch needs an absolute origin; in the browser a relative
   // path is correct and keeps the session cookie same-origin.
   const trpcClient = createClient(
