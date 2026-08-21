@@ -18,19 +18,28 @@ import type { Experience } from '@/api/types';
 // Every row goes straight to its venue page: experiences carry venue_id since
 // they moved into D1, so there's no name-matching hop in between.
 
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
 const POOL = 40; // how deep into the ranking a shuffle reaches
 const SHOWN = 6;
 
 /** Deterministic per-render pick: shuffling is an event, never a render. */
 function pick(all: Experience[], seed: number): Experience[] {
-  const pool = all.filter(e => e.venueId).slice(0, POOL);
+  // Rank first, THEN drop the venue-less: filtering first would let an
+  // experience ranked below POOL slip in whenever a higher one has no venue.
+  const pool = all.slice(0, POOL).filter(e => e.venueId);
   if (pool.length <= SHOWN) return pool;
   // Rotate by the seed and stride through, so consecutive shuffles don't
-  // repeat the same faces — cheap, and avoids a random call during render.
-  const stride = 7;
+  // repeat the same faces — cheap, and no random call during render.
+  //
+  // The stride must be coprime to the pool length or the walk revisits a
+  // fraction of it: a fixed 7 over 14 candidates reaches only two indices,
+  // and the de-dupe below would then return two cards instead of six.
+  let stride = 7;
+  while (gcd(stride, pool.length) !== 1) stride++;
   const out: Experience[] = [];
   for (let i = 0; out.length < SHOWN && i < pool.length; i++) {
-    out.push(pool[(seed + i * stride) % pool.length]);
+    out.push(pool[(seed * stride + i * stride) % pool.length]);
   }
   return [...new Map(out.map(e => [e.id, e])).values()].slice(0, SHOWN);
 }
