@@ -5,14 +5,13 @@ import * as Haptics from 'expo-haptics';
 import { authClient } from '@/auth/authClient';
 import { syncMyRankingsAfterSignIn } from '@/lib/myRankings';
 import { syncMyVisitsAfterSignIn } from '@/lib/myVisits';
+import { trpcClient } from '@/api/trpc';
 import { queryClient } from '@/lib/queryClient';
-import { apiData } from '@/api/client';
 import { absUrl } from '@/api/config';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Type';
 import { Image } from '@/theme/styled';
 import { colors } from '@/theme/tokens';
-import type { UserRanking } from '@/api/types';
 
 const INPUT = 'rounded-[9px] border-2 border-line bg-cream px-3.5 py-3 font-body text-[15px] text-ink';
 
@@ -32,7 +31,7 @@ export default function SignIn() {
   async function afterAuth() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     // Push the local ballot/checklist up, then let every auth-scoped query refetch.
-    await syncMyRankingsAfterSignIn(() => apiData<UserRanking[]>('/api/rankings'));
+    await syncMyRankingsAfterSignIn(() => trpcClient.rankings.list.query());
     await syncMyVisitsAfterSignIn();
     queryClient.invalidateQueries();
     router.back();
