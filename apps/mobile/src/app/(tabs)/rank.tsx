@@ -42,11 +42,17 @@ const pick4 = (r: UserRanking): Record<PillarKey, number> => ({
 });
 
 export default function Rank() {
-  const params = useLocalSearchParams<{ gameId?: string; league?: League }>();
+  const params = useLocalSearchParams<{
+    gameId?: string;
+    league?: League;
+    // From a venue page: jump the funnel to that venue's team.
+    teamAbbr?: string;
+    teamName?: string;
+  }>();
   const { signedIn, user } = useSession();
   // No sport preselected: opening the tab fires no team/game requests at all.
   const [league, setLeague] = useState<League | null>(null);
-  const [team, setTeam] = useState<TeamInfo | null>(null);
+  const [team, setTeam] = useState<Pick<TeamInfo, 'abbr' | 'displayName'> | null>(null);
   const [rate, setRate] = useState<RateTarget | null>(null);
   const [sharing, setSharing] = useState(false);
   // Deep-link / re-rate loader: the game to fetch before entering the rate step.
@@ -91,6 +97,19 @@ export default function Rank() {
       router.setParams({ gameId: undefined, league: undefined });
     }
   }, [params.gameId, params.league, myRankings.data]);
+
+  // Deep link from a venue page's "Log a game" CTA. The venue knows its team,
+  // so the funnel opens on step 2 (pick the date) rather than the sport list.
+  // With no team — a shared venue like MetLife — only the sport is preselected.
+  useEffect(() => {
+    if (!params.league || params.gameId) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- one-shot router signal, same as the game deep link above
+    setLeague(params.league);
+    if (params.teamAbbr && params.teamName) {
+      setTeam({ abbr: params.teamAbbr, displayName: params.teamName });
+    }
+    router.setParams({ league: undefined, teamAbbr: undefined, teamName: undefined });
+  }, [params.league, params.gameId, params.teamAbbr, params.teamName]);
 
   const pendingGame = useGame(pending?.id, pending?.league);
   useEffect(() => {
