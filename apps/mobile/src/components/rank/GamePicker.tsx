@@ -50,7 +50,9 @@ export function GamePicker({
   onPick,
 }: {
   league: League;
-  team: TeamInfo;
+  // Only abbr and displayName are read, so a venue's team (which carries no
+  // location/shortDisplayName) can be handed straight in from a deep link.
+  team: Pick<TeamInfo, 'abbr' | 'displayName'>;
   existing: Set<string>;
   // The parent ScrollView owns scroll position, so it calls loadMore() from its
   // scroll handler. Keeping the trigger an event (rather than an effect watching
