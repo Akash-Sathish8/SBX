@@ -7,7 +7,13 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useSession } from '@/auth/useSession';
-import { addCustomItem, removeCustomItem, toggleBucketItem, toggleCustomItem, useMyChecklist } from '@/lib/myBucketList';
+import {
+  addCustomItem,
+  removeCustomItem,
+  toggleBucketItem,
+  toggleCustomItem,
+  useMyChecklist,
+} from '@/lib/myBucketList';
 import { useBucketListEvents } from '@/api/queries';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';

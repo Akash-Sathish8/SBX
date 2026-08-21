@@ -56,7 +56,9 @@ async function adoptLegacyTicks(): Promise<ChecklistEntry[]> {
     const legacy = JSON.parse((await AsyncStorage.getItem(LEGACY_KEY)) || '[]');
     if (!Array.isArray(legacy)) return [];
     return legacy
-      .filter((t: unknown): t is { id: string; ts?: number } => Boolean(t) && typeof (t as { id: unknown }).id === 'string')
+      .filter(
+        (t: unknown): t is { id: string; ts?: number } => Boolean(t) && typeof (t as { id: unknown }).id === 'string'
+      )
       .map(t => ({
         id: t.id,
         kind: 'bucket' as const,
