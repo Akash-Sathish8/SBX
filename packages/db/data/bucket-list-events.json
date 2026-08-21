@@ -1,0 +1,198 @@
+[
+  {
+    "id": "super-bowl",
+    "label": "Super Bowl",
+    "sport": "NFL",
+    "sortOrder": 1,
+    "snapbackRank": 12
+  },
+  {
+    "id": "world-cup-match",
+    "label": "World Cup Match",
+    "sport": "Soccer",
+    "sortOrder": 2
+  },
+  {
+    "id": "the-masters",
+    "label": "The Masters",
+    "sport": "Golf",
+    "sortOrder": 3
+  },
+  {
+    "id": "olympics",
+    "label": "Olympics",
+    "sport": "Olympics",
+    "sortOrder": 4
+  },
+  {
+    "id": "wimbledon",
+    "label": "Wimbledon",
+    "sport": "Tennis",
+    "sortOrder": 5
+  },
+  {
+    "id": "kentucky-derby",
+    "label": "Kentucky Derby",
+    "sport": "Horse Racing",
+    "sortOrder": 6,
+    "snapbackRank": 2
+  },
+  {
+    "id": "monaco-grand-prix",
+    "label": "Monaco Grand Prix",
+    "sport": "Motor Racing",
+    "sortOrder": 7
+  },
+  {
+    "id": "world-series",
+    "label": "World Series",
+    "sport": "MLB",
+    "sortOrder": 8,
+    "snapbackRank": 37
+  },
+  {
+    "id": "champions-league-final",
+    "label": "Champions League Final",
+    "sport": "Soccer",
+    "sortOrder": 9
+  },
+  {
+    "id": "indy-500",
+    "label": "Indy 500",
+    "sport": "Motor Racing",
+    "sortOrder": 10,
+    "snapbackRank": 3
+  },
+  {
+    "id": "nba-finals",
+    "label": "NBA Finals",
+    "sport": "NBA",
+    "sortOrder": 11
+  },
+  {
+    "id": "tour-de-france",
+    "label": "Tour de France",
+    "sport": "Cycling",
+    "sortOrder": 12
+  },
+  {
+    "id": "stanley-cup-final",
+    "label": "Stanley Cup Final",
+    "sport": "NHL",
+    "sortOrder": 13
+  },
+  {
+    "id": "the-open-championship",
+    "label": "The Open Championship",
+    "sport": "Golf",
+    "sortOrder": 14
+  },
+  {
+    "id": "ncaaf-national-championship",
+    "label": "NCAAF National Championship",
+    "sport": "NCAAF",
+    "sortOrder": 15
+  },
+  {
+    "id": "el-clasico",
+    "label": "El Clásico",
+    "sport": "Soccer",
+    "sortOrder": 16
+  },
+  {
+    "id": "daytona-500",
+    "label": "Daytona 500",
+    "sport": "NASCAR",
+    "sortOrder": 17,
+    "snapbackRank": 44
+  },
+  {
+    "id": "the-ashes",
+    "label": "The Ashes",
+    "sport": "Cricket",
+    "sortOrder": 18
+  },
+  {
+    "id": "final-four",
+    "label": "Final Four",
+    "sport": "NCAAM",
+    "sortOrder": 19
+  },
+  {
+    "id": "le-mans-24-hours",
+    "label": "24 Hours of Le Mans",
+    "sport": "Motor Racing",
+    "sortOrder": 20
+  },
+  {
+    "id": "ryder-cup",
+    "label": "Ryder Cup",
+    "sport": "Golf",
+    "sortOrder": 21,
+    "snapbackRank": 13
+  },
+  {
+    "id": "rugby-world-cup-final",
+    "label": "Rugby World Cup Final",
+    "sport": "Rugby",
+    "sortOrder": 22
+  },
+  {
+    "id": "us-open-tennis",
+    "label": "US Open Tennis",
+    "sport": "Tennis",
+    "sortOrder": 23,
+    "snapbackRank": 124
+  },
+  {
+    "id": "the-game",
+    "label": "The Game (Ohio State–Michigan)",
+    "sport": "NCAAF",
+    "sortOrder": 24
+  },
+  {
+    "id": "iron-bowl",
+    "label": "Iron Bowl",
+    "sport": "NCAAF",
+    "sortOrder": 25,
+    "snapbackRank": 41
+  },
+  {
+    "id": "boston-marathon",
+    "label": "Boston Marathon",
+    "sport": "Running",
+    "sortOrder": 26
+  },
+  {
+    "id": "red-river-rivalry",
+    "label": "Red River Rivalry",
+    "sport": "NCAAF",
+    "sortOrder": 27,
+    "snapbackRank": 7
+  },
+  {
+    "id": "army-navy-game",
+    "label": "Army–Navy Game",
+    "sport": "NCAAF",
+    "sortOrder": 28
+  },
+  {
+    "id": "rose-bowl",
+    "label": "Rose Bowl",
+    "sport": "NCAAF",
+    "sortOrder": 29
+  },
+  {
+    "id": "belmont-stakes",
+    "label": "Belmont Stakes",
+    "sport": "Horse Racing",
+    "sortOrder": 30
+  },
+  {
+    "id": "wrestlemania",
+    "label": "WrestleMania",
+    "sport": "WWE",
+    "sortOrder": 31,
+    "snapbackRank": 9
+  }
+]

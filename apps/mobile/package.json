@@ -13,7 +13,8 @@
     "dev": "expo start",
     "typecheck": "tsc --noEmit",
     "build:ios": "expo run:ios",
-    "build:android": "expo run:android"
+    "build:android": "expo run:android",
+    "test": "bun test"
   },
   "dependencies": {
     "@better-auth/expo": "1.6.23",
@@ -64,6 +65,7 @@
   "devDependencies": {
     "@sbx/api": "workspace:*",
     "@tailwindcss/postcss": "^4.1.18",
+    "@types/bun": "latest",
     "@types/react": "~19.2.4",
     "babel-preset-expo": "~57.0.0",
     "prettier-plugin-tailwindcss": "^0.8.1",

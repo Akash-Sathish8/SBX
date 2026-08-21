@@ -68,6 +68,16 @@ export interface VenueTeam {
   conferenceShort?: string;
 }
 
+/** One curated bucket-list event (the catalog, not a fan's ticks). */
+export interface BucketListEvent {
+  id: string;
+  label: string;
+  sport: string;
+  sortOrder: number;
+  snapbackRank?: number | null;
+  visibility: 'public' | 'hidden';
+}
+
 /** One expert-rated Snapback experience (the `experiences` table). */
 export interface Experience {
   id: string;

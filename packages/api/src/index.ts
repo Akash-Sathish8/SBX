@@ -13,6 +13,7 @@ import { feedRouter } from './routers/feed';
 import { venuePlansRouter } from './routers/venuePlans';
 import { miscRouter } from './routers/misc';
 import { experiencesRouter } from './routers/experiences';
+import { bucketListRouter } from './routers/bucketList';
 
 export const appRouter = router({
   venues: venuesRouter,
@@ -28,6 +29,7 @@ export const appRouter = router({
   venuePlans: venuePlansRouter,
   misc: miscRouter,
   experiences: experiencesRouter,
+  bucketList: bucketListRouter,
 });
 
 /**

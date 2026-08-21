@@ -71,6 +71,13 @@
       "when": 1787262072474,
       "tag": "0009_talented_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1787353575821,
+      "tag": "0010_daffy_reavers",
+      "breakpoints": true
     }
   ]
 }

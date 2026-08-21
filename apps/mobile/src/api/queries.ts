@@ -122,6 +122,16 @@ export function useExpertNotes(scope: 'venue' | 'event', targetId: string | unde
 
 // Expert experience ratings — a small static file (~38 KB) whose envelope is
 // { count, sports, experiences }, not { ok, data }.
+// The curated bucket-list catalog. Lives in D1 so the list can be edited
+// without shipping a build; the fan's ticks are separate, local state.
+export function useBucketListEvents() {
+  return useQuery({
+    queryKey: ['bucket-list-events'],
+    queryFn: () => trpcClient.bucketList.list.query(),
+    staleTime: HOUR,
+  });
+}
+
 export function useExperiences() {
   return useQuery({
     queryKey: ['experiences'],

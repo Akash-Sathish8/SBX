@@ -11,6 +11,7 @@ import {
   venues,
   venueTeams,
   experiences,
+  bucketListEvents,
   conferences,
   conferenceTeams,
   user,
@@ -31,7 +32,7 @@ import {
   siteFeedback,
   giveawayEntries,
 } from '@sbx/db';
-import type { Game, GameTeam, Venue, TeamInfo, League, Experience } from './types';
+import type { Game, GameTeam, Venue, TeamInfo, League, Experience, BucketListEvent } from './types';
 import { escapeLike } from './sql';
 
 type GameRow = typeof games.$inferSelect;
@@ -116,6 +117,22 @@ export interface GamesQuery {
  * delete. Nothing in the app passes includeHidden today — it exists so a staff
  * surface can, without a second query path.
  */
+/**
+ * The curated bucket-list catalog, in display order.
+ *
+ * Same visibility contract as listExperiences: public rows only unless a
+ * caller explicitly asks for hidden ones, so pulling an event is a column flip
+ * rather than a delete.
+ */
+export async function listBucketListEvents(opts: { includeHidden?: boolean } = {}): Promise<BucketListEvent[]> {
+  const rows = await db()
+    .select()
+    .from(bucketListEvents)
+    .where(opts.includeHidden ? undefined : eq(bucketListEvents.visibility, 'public'))
+    .orderBy(asc(bucketListEvents.sortOrder));
+  return rows.map(r => ({ ...r, visibility: r.visibility as 'public' | 'hidden' }));
+}
+
 export async function listExperiences(opts: { includeHidden?: boolean } = {}): Promise<Experience[]> {
   const rows = await db()
     .select()
