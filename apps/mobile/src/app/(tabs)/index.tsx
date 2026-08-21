@@ -10,6 +10,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { cn } from '@/lib/cn';
+import { FindYourExperience } from '@/components/FindYourExperience';
 import { useSearch } from '@/api/queries';
 import { colors } from '@/theme/tokens';
 import { gameDay } from '@/lib/format';
@@ -181,6 +182,9 @@ export default function Explore() {
       <AppHeader />
       <ScrollView contentContainerClassName="pb-7">
         <HomeHero onSearchPress={() => setSearchOpen(true)} />
+        {/* Straight after the hero: a way in for anyone who doesn't already
+            know what they're looking for. */}
+        <FindYourExperience />
         <SectionHeader eyebrow="What's inside" title="Your gameday HQ" />
         <View className="gap-2.5">
           {FEATURES.map(f => (
