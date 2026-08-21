@@ -12,8 +12,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = path.join(ROOT, 'db', 'seed.event-venues.generated.sql')
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// Scripts live at <repo>/scripts but still read this app's data/, public/,
+// .wrangler/ and .cache/ — ROOT stays pointed at apps/web on purpose.
+const ROOT = path.join(REPO, 'apps', 'web')
+const OUT = path.join(ROOT, '..', '..', 'packages', 'db', 'seeds', 'seed.event-venues.generated.sql')
 
 // [id, name, city, state, experience whose photo the venue reuses]
 const VENUES = [

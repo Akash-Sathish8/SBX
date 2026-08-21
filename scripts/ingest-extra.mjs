@@ -9,6 +9,11 @@
 // Output: db/seed.extra.generated.sql  (applied after seed.generated.sql in db:seed:local)
 // It also applies straight to the local D1 so the result is live immediately.
 
+import nodePath from 'node:path'
+import { fileURLToPath } from 'node:url'
+// Resolved from THIS file, not the caller's cwd, so the script works from anywhere.
+const SEEDS = nodePath.join(nodePath.dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'db', 'seeds')
+
 import { writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
@@ -189,7 +194,7 @@ async function main() {
     for (const g of games) out.push(gameInsert(g))
   }
 
-  writeFileSync('db/seed.extra.generated.sql', out.join('\n') + '\n')
+  writeFileSync(nodePath.join(SEEDS, 'seed.extra.generated.sql'), out.join('\n') + '\n')
   process.stderr.write(`\nGames: CFB ${counts['college-football']}, CBB ${counts['college-basketball']}, NHL ${counts['nhl']}\n`)
   process.stderr.write('Wrote db/seed.extra.generated.sql — applying to local D1…\n')
   execSync('npx wrangler d1 execute DB --local --file db/seed.extra.generated.sql 2>/dev/null', { stdio: 'inherit' })

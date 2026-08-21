@@ -1,0 +1,220 @@
+/* Tailwind v4 entry (CSS-first config). The Snapback design language as theme
+   tokens so converted pages write `bg-brand text-ink font-display` instead of
+   hex soup. Loaded globally from __root alongside the legacy styles.css;
+   legacy per-route CSS files are deleted page-by-page as each converts. */
+@import 'tailwindcss';
+/* enter/exit keyframes for shadcn components (dialog fade/zoom etc.) */
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* BackBuddy assistant (AssistantChat.tsx) — panel pop-in + typing-dot blink,
+   referenced via animate-[asstpop_...] / animate-[asstblink_...]. */
+@keyframes asstpop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes asstblink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Giveaway congrats confetti (IntelPrompt.tsx) — pieces fall once and fade
+   (forwards, no loop). The wrapper is motion-reduce:hidden. */
+@keyframes gw-fall {
+  from {
+    transform: translateY(-14px) rotate(0deg) scaleY(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(300px) rotate(var(--gw-rot, 540deg)) scaleY(0.6);
+    opacity: 0;
+  }
+}
+.gw-confetti {
+  position: absolute;
+  top: -12px;
+  border-radius: 1px;
+  animation: gw-fall 2.8s linear forwards;
+  will-change: transform, opacity;
+}
+
+@theme {
+  /* brand */
+  --color-brand: #f7df02; /* the yellow */
+  --color-ink: #141410; /* near-black */
+  --color-ink-soft: #222222;
+  --color-cream: #fffdf6; /* card stock */
+  --color-paper: #f4f4f1; /* page background */
+  --color-tip: #faf7e8; /* tip-card wash */
+  --color-muted: #6b6b6b;
+  --color-muted-dark: #8a8a7c;
+  --color-gold: #b6a900; /* pressed/rank accents */
+  --color-danger: #e2483d;
+  --color-live: #e8362c;
+
+  /* type */
+  --font-display: 'Anton', 'Barlow', sans-serif;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+
+  /* breakpoints: the app's canonical responsive vocabulary is
+     default = mobile, `max-md:` (≤767px) = phone tweaks, `desk:` (≥900px) =
+     the established rail→grid desktop switch. Legacy arbitrary values
+     (max-[560px], max-[640px], …) migrate to these opportunistically as lines
+     are touched — never wholesale (tablet rendering must stay pixel-stable). */
+  --breakpoint-desk: 900px;
+
+  /* the hard offset shadows the ticket language uses */
+  --shadow-punch: 3px 3px 0 0 var(--color-ink);
+  --shadow-punch-lg: 6px 6px 0 0 var(--color-ink);
+  --shadow-punch-brand: 5px 5px 0 0 var(--color-brand);
+
+  /* shadcn/ui tokens (src/components/ui/*), mapped onto the Snapback palette.
+     Light surfaces by default — dark shells (e.g. the auth sheet) override
+     per-component with explicit classes. */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-cream);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-cream);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-brand);
+  --color-primary-foreground: var(--color-ink);
+  --color-secondary: var(--color-paper);
+  --color-secondary-foreground: var(--color-ink);
+  /* NB: --color-muted stays the brand's #6b6b6b text gray (defined above) —
+     shadcn's muted-foreground plays the same role, so they share the value. */
+  --color-muted-foreground: #6b6b6b;
+  --color-accent: var(--color-tip);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-danger);
+  --color-border: #e4e2d9;
+  --color-input: #e4e2d9;
+  --color-ring: var(--color-gold);
+}
+
+/* Legacy-variable bridge: shared stylesheets that outlive a page's conversion
+   (gamerow.css, searchbox.css, the wtk/rvw blocks in styles.css) consume the
+   :root vars every per-page CSS used to declare. Converted pages no longer
+   ship that :root, so the canonical values live here until the last shared
+   sheet is ported. Delete this block when gamerow/searchbox/styles convert. */
+:root {
+  --y: #f7df02;
+  --k: #222222;
+  --white: #fff;
+  --light: #f4f4f1;
+  --card: #fffdf6;
+  --ink: #141410;
+  --body: #33352f;
+  --gray: #6b6b6b;
+  --green: #1f9d4d;
+  --sidebar: hsl(0 0% 98%);
+  --sidebar-foreground: hsl(240 5.3% 26.1%);
+  --sidebar-primary: hsl(240 5.9% 10%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(240 4.8% 95.9%);
+  --sidebar-accent-foreground: hsl(240 5.9% 10%);
+  --sidebar-border: hsl(220 13% 91%);
+  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+}
+
+.dark {
+  --sidebar: hsl(240 5.9% 10%);
+  --sidebar-foreground: hsl(240 4.8% 95.9%);
+  --sidebar-primary: hsl(224.3 76.3% 48%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(240 3.7% 15.9%);
+  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
+  --sidebar-border: hsl(240 3.7% 15.9%);
+  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+}
+
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ---- Global fallbacks: rules that must apply on every page and survive the
+   per-route Tailwind recompile (mobile safe-area insets, tap-highlight, nav). ---- */
+/* Native-app mobile feel, applied everywhere:
+   - text-size-adjust: stop iOS inflating body text when rotating to landscape.
+   - tap-highlight: kill the grey flash box iOS draws over tapped links/buttons. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+a,
+button,
+[role='button'],
+input,
+select,
+textarea,
+label,
+.chip,
+.pill {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* (The old `header.nav` / `.nav-in` / `.hamburger` fallback + light-nav +
+   height-parity blocks lived here. SiteNav is self-contained Tailwind and no
+   markup renders those selectors anymore — deleted in the mobile port. SiteNav
+   itself now carries the safe-area padding they used to provide.) */
+body {
+  margin: 0;
+}
+
+/* ---- Global content fallback ----
+   NOTE: the old unlayered `img { max-width:100%; height:auto }` and
+   `a { color:inherit; text-decoration:none }` lived here. Tailwind's Preflight
+   (loaded globally, in the `base` layer) already provides both — but LAYERED, so
+   utilities like `h-[140px]`/`text-brand` win. The unlayered copies here beat
+   those utilities (a card photo rendered at natural height over its caption; link
+   colors ignored), so they're removed. Preflight keeps the fallback behavior. */
+/* Never let any element force a horizontal scroll / zoom-out on phones. Use
+   `clip` (not `hidden`): hidden would force overflow-y to `auto` and break the
+   sticky nav + Casey's fixed shell; clip contains the overflow without creating a
+   scroll container. Safari <16 ignores it (harmless no-op). */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Section-header row: h2 left, the single "+ add a tip" pill right. */
+.shead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.shead-row .shead {
+  margin: 0;
+}
+.shead-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

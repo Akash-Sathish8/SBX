@@ -10,7 +10,10 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// Scripts live at <repo>/scripts but still read this app's data/, public/,
+// .wrangler/ and .cache/ — ROOT stays pointed at apps/web on purpose.
+const ROOT = path.join(REPO, 'apps', 'web')
 const PMTILES = path.join(ROOT, '.cache', 'pmtiles')
 const ARCHIVE = path.join(ROOT, '.cache', 'na.pmtiles')
 const ACCOUNT_ID = 'a386c378bec007dbda61de5b7a793948'

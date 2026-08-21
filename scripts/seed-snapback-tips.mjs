@@ -15,8 +15,11 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = path.join(ROOT, 'db', 'seed.snapback-tips.generated.sql')
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// Scripts live at <repo>/scripts but still read this app's data/, public/,
+// .wrangler/ and .cache/ — ROOT stays pointed at apps/web on purpose.
+const ROOT = path.join(REPO, 'apps', 'web')
+const OUT = path.join(ROOT, '..', '..', 'packages', 'db', 'seeds', 'seed.snapback-tips.generated.sql')
 const OFFICIAL = { id: 'snapback-official', email: 'official@snapbacksports.com', username: 'Snapback', author: 'Snapback' }
 
 // One block per venue Snapback has visited. id = ESPN venue id. tips = [section, body].
@@ -398,7 +401,7 @@ const lines = [
   `INSERT OR IGNORE INTO users (id,email,username,display_username,display_name,email_verified,created_at,updated_at) VALUES (${q(OFFICIAL.id)},${q(OFFICIAL.email)},${q(OFFICIAL.username.toLowerCase())},${q(OFFICIAL.username)},${q(OFFICIAL.author)},1,${q(ts)},${q(ts)});`,
 ]
 // Venues extracted from the full transcript archive (parallel agents -> consolidate).
-const GEN = JSON.parse(readFileSync(path.join(ROOT, 'data', 'snapback-venues.generated.json'), 'utf8'))
+const GEN = JSON.parse(readFileSync(path.join(REPO, 'packages', 'db', 'data', 'snapback-venues.generated.json'), 'utf8'))
 let tipCount = 0
 let reviewCount = 0
 for (const v of [...VENUES, ...GEN]) {

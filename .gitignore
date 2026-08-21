@@ -1,24 +1,39 @@
+# dependencies (bun install)
 node_modules
-.DS_Store
+
+# output
+out
 dist
-dist-ssr
-*.local
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
 .env
-.dev.vars
-.dev.vars.*
-.nitro
-.tanstack
-.wrangler
-.output
-# Regenerable D1 seed (rebuild with `npm run db:ingest`)
-db/seed.generated.sql
-# Regenerable 5-year game history, ~57MB across per-season files
-# (rebuild + apply with `npm run db:ingest:history`)
-db/seed.history-*.generated.sql
-.vinxi
-__unconfig*
-todos.json
-.gstack/
-worker-configuration.d.ts
-# Local map tooling: pmtiles CLI binary + basemap extracts (big; R2-hosted in prod)
-.cache/
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+# turborepo
+.turbo
+packages/api/dist
+packages/db/dist
