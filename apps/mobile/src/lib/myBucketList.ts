@@ -19,28 +19,58 @@ export interface BucketListItem {
   label: string;
   /** The sport shown under the label. */
   sport: string;
+  /** Snapback's own rank for this event, where it has rated one. Provenance
+   *  for whoever curates this list; not rendered. */
+  snapbackRank?: number;
 }
 
-// Curated and deliberately short: these are the events people name when asked
-// what they'd go to once before they die. Order is the display order.
+// Curated: the events people name when asked what they'd go to once before
+// they die. Order is the display order — deliberately interleaved so the list
+// doesn't read as "America, then everyone else".
 //
-// Not linked to the `experiences` table on purpose. Only 7 of these match
-// anything there, and those matches are single instances ("Super Bowl LVIII"
-// at Allegiant) rather than the recurring event — linking "Super Bowl" to one
-// past game would be wrong. The remaining 4 (Masters, Wimbledon, Olympics,
-// Monaco) have no row at all.
+// Events only. Iconic *venues* are already tickable on the stadium checklist
+// (/checklist), so putting Wrigley or Fenway here too would mean the same tick
+// living in two places.
+//
+// `snapbackRank` is set where Snapback has rated that event, purely as
+// provenance for whoever edits this list — the screen doesn't read it.
+//
+// Deliberately NOT joined to the `experiences` table. Where a row exists it is
+// usually a single staging ("Super Bowl LVIII" at Allegiant, "2025 Rose Bowl")
+// rather than the recurring event, so linking would point people at a venue
+// that hosted it once. Revisit if recurring-event rows ever land.
 export const BUCKET_LIST: BucketListItem[] = [
-  { id: 'the-masters', label: 'The Masters', sport: 'Golf' },
-  { id: 'super-bowl', label: 'Super Bowl', sport: 'NFL' },
+  { id: 'super-bowl', label: 'Super Bowl', sport: 'NFL', snapbackRank: 12 },
   { id: 'world-cup-match', label: 'World Cup Match', sport: 'Soccer' },
-  { id: 'world-series', label: 'World Series', sport: 'MLB' },
-  { id: 'wimbledon', label: 'Wimbledon', sport: 'Tennis' },
-  { id: 'kentucky-derby', label: 'Kentucky Derby', sport: 'Horse Racing' },
-  { id: 'indy-500', label: 'Indy 500', sport: 'Motor Racing' },
+  { id: 'the-masters', label: 'The Masters', sport: 'Golf' },
   { id: 'olympics', label: 'Olympics', sport: 'Olympics' },
-  { id: 'ncaaf-national-championship', label: 'NCAAF National Championship', sport: 'NCAAF' },
-  { id: 'nba-finals', label: 'NBA Finals', sport: 'NBA' },
+  { id: 'wimbledon', label: 'Wimbledon', sport: 'Tennis' },
+  { id: 'kentucky-derby', label: 'Kentucky Derby', sport: 'Horse Racing', snapbackRank: 2 },
   { id: 'monaco-grand-prix', label: 'Monaco Grand Prix', sport: 'Motor Racing' },
+  { id: 'world-series', label: 'World Series', sport: 'MLB', snapbackRank: 37 },
+  { id: 'champions-league-final', label: 'Champions League Final', sport: 'Soccer' },
+  { id: 'indy-500', label: 'Indy 500', sport: 'Motor Racing', snapbackRank: 3 },
+  { id: 'nba-finals', label: 'NBA Finals', sport: 'NBA' },
+  { id: 'tour-de-france', label: 'Tour de France', sport: 'Cycling' },
+  { id: 'stanley-cup-final', label: 'Stanley Cup Final', sport: 'NHL' },
+  { id: 'the-open-championship', label: 'The Open Championship', sport: 'Golf' },
+  { id: 'ncaaf-national-championship', label: 'NCAAF National Championship', sport: 'NCAAF' },
+  { id: 'el-clasico', label: 'El Clásico', sport: 'Soccer' },
+  { id: 'daytona-500', label: 'Daytona 500', sport: 'NASCAR', snapbackRank: 44 },
+  { id: 'the-ashes', label: 'The Ashes', sport: 'Cricket' },
+  { id: 'final-four', label: 'Final Four', sport: 'NCAAM' },
+  { id: 'le-mans-24-hours', label: '24 Hours of Le Mans', sport: 'Motor Racing' },
+  { id: 'ryder-cup', label: 'Ryder Cup', sport: 'Golf', snapbackRank: 13 },
+  { id: 'rugby-world-cup-final', label: 'Rugby World Cup Final', sport: 'Rugby' },
+  { id: 'us-open-tennis', label: 'US Open Tennis', sport: 'Tennis', snapbackRank: 124 },
+  { id: 'the-game', label: 'The Game (Ohio State–Michigan)', sport: 'NCAAF' },
+  { id: 'iron-bowl', label: 'Iron Bowl', sport: 'NCAAF', snapbackRank: 41 },
+  { id: 'boston-marathon', label: 'Boston Marathon', sport: 'Running' },
+  { id: 'red-river-rivalry', label: 'Red River Rivalry', sport: 'NCAAF', snapbackRank: 7 },
+  { id: 'army-navy-game', label: 'Army–Navy Game', sport: 'NCAAF' },
+  { id: 'rose-bowl', label: 'Rose Bowl', sport: 'NCAAF' },
+  { id: 'belmont-stakes', label: 'Belmont Stakes', sport: 'Horse Racing' },
+  { id: 'wrestlemania', label: 'WrestleMania', sport: 'WWE', snapbackRank: 9 },
 ];
 
 export interface BucketTick {
