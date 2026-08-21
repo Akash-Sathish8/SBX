@@ -134,10 +134,14 @@ export default function VenueDetail() {
               {/* A venue with exactly one tenant can skip the sport and team
                   steps entirely. Shared grounds (MetLife, SoFi) preselect only
                   the sport — guessing which tenant you saw would be wrong. */}
+              {/* 31 venues have no tenant teams at all (Arthur Ashe, Bethpage,
+                  the event grounds) — there is no league to open the funnel on,
+                  so the action is hidden rather than left inert. */}
               <Button
                 title="Log a game"
                 variant="brand"
                 size="sm"
+                disabled={!venue.teams[0]?.league}
                 icon={<Pencil size={14} color={colors.ink} />}
                 onPress={() => {
                   const only = venue.teams.length === 1 ? venue.teams[0] : null;

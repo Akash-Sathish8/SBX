@@ -103,11 +103,15 @@ export default function Rank() {
   // With no team — a shared venue like MetLife — only the sport is preselected.
   useEffect(() => {
     if (!params.league || params.gameId) return;
+    // The tab stays mounted, so a previous rate panel, pending load or team
+    // would otherwise survive the link and win over it — a shared-venue link
+    // carries no team and would land on whoever was picked last.
     // oxlint-disable-next-line react/set-state-in-effect -- one-shot router signal, same as the game deep link above
+    setRate(null);
+    setPending(null);
+    setLoadErr(false);
     setLeague(params.league);
-    if (params.teamAbbr && params.teamName) {
-      setTeam({ abbr: params.teamAbbr, displayName: params.teamName });
-    }
+    setTeam(params.teamAbbr && params.teamName ? { abbr: params.teamAbbr, displayName: params.teamName } : null);
     router.setParams({ league: undefined, teamAbbr: undefined, teamName: undefined });
   }, [params.league, params.gameId, params.teamAbbr, params.teamName]);
 
