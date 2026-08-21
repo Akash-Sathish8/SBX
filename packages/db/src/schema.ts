@@ -541,6 +541,34 @@ export const assistantUsage = sqliteTable(
   })
 );
 
+// Both personal lists in one table: the curated bucket list of events and the
+// fan's own custom entries. One table because they behave identically — a row
+// is "this item is on my list", `done` is whether it's ticked — and because a
+// single sync path is less to keep correct than two.
+//
+// `id` is the bucket_list_events slug for kind='bucket' (so the catalog's
+// labels stay the source of truth and a reworded label never orphans a tick),
+// and a client-generated id for kind='custom', which carries its own label.
+export const checklistItems = sqliteTable(
+  'checklist_items',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id),
+    id: text('id').notNull(),
+    kind: text('kind').notNull(), // 'bucket' | 'custom'
+    label: text('label'), // custom only — bucket labels live in bucket_list_events
+    sport: text('sport'), // custom only
+    done: integer('done').notNull().default(0), // 0/1
+    ts: integer('ts').notNull(), // ms — merge tie-break, mirrors venue_visits.ts
+    createdAt: text('created_at').notNull(),
+  },
+  t => ({
+    pk: primaryKey({ columns: [t.userId, t.id] }),
+    byUser: index('idx_checklist_items_user').on(t.userId),
+  })
+);
+
 // Stadium checklist — MANUAL "I've been here" marks only. Diary-derived visits
 // (stadiums the user logged games at) are computed at read time from
 // user_rankings and never duplicated here, so un-logging a game un-checks its

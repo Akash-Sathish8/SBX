@@ -1,27 +1,41 @@
-import { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check, Plus, X } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { toggleBucketItem, useMyBucketList } from '@/lib/myBucketList';
-import { useBucketListEvents } from '@/api/queries';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import type { BucketListEvent } from '@/api/types';
+import { useSession } from '@/auth/useSession';
+import { addCustomItem, removeCustomItem, toggleBucketItem, toggleCustomItem, useMyChecklist } from '@/lib/myBucketList';
+import { useBucketListEvents } from '@/api/queries';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
 
-// The bucket list — the events, next to the stadium checklist's buildings.
-// Same punch language as /checklist (ticked = ink border + punch shadow,
-// untouched = faint line border) so the two read as one family.
+// The bucket list — the events, next to the stadium checklist's buildings —
+// followed by the fan's own entries. Same punch language as /checklist (ticked
+// = ink border + punch shadow, untouched = faint line border) so they read as
+// one family.
 
-function EventRow({ item, done, onToggle }: { item: BucketListEvent; done: boolean; onToggle: () => void }) {
+function Row({
+  label,
+  sport,
+  done,
+  onToggle,
+  onRemove,
+}: {
+  label: string;
+  sport?: string | null;
+  done: boolean;
+  onToggle: () => void;
+  onRemove?: () => void;
+}) {
   return (
     <Pressable
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
-      accessibilityLabel={`${item.label}, ${item.sport}`}
+      accessibilityLabel={sport ? `${label}, ${sport}` : label}
       className="mb-2.5"
     >
       <View
@@ -40,43 +54,67 @@ function EventRow({ item, done, onToggle }: { item: BucketListEvent; done: boole
           {done ? <Check size={16} color={colors.ink} strokeWidth={3.5} /> : null}
         </View>
         <View className="flex-1">
-          <Text className="font-body-x text-[15px] text-ink">{item.label}</Text>
-          <Text className="font-body-semi text-[11px] uppercase tracking-[0.5px] text-muted">{item.sport}</Text>
+          <Text className="font-body-x text-[15px] text-ink">{label}</Text>
+          {sport ? (
+            <Text className="font-body-semi text-[11px] uppercase tracking-[0.5px] text-muted">{sport}</Text>
+          ) : null}
         </View>
+        {/* Only a fan's own entries can be removed; curated events always show. */}
+        {onRemove ? (
+          <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel={`Remove ${label}`}>
+            <X size={17} color={colors.muted} strokeWidth={2.5} />
+          </Pressable>
+        ) : null}
       </View>
     </Pressable>
   );
 }
 
 export default function BucketList() {
-  // Catalog from D1, ticks from this device — curating the list no longer
-  // needs a build.
+  const { signedIn } = useSession();
+  // Catalog from D1 — curating the list no longer needs a build. Ticks and
+  // custom entries are the fan's own state, synced when signed in.
   const events = useBucketListEvents();
-  const ticks = useMyBucketList();
+  const entries = useMyChecklist();
+  const [draft, setDraft] = useState('');
+  const draftRef = useRef<TextInput>(null);
 
   const list = events.data ?? [];
-  const ticked = useMemo(() => new Set((ticks.data ?? []).map(t => t.id)), [ticks.data]);
-  const done = list.filter(i => ticked.has(i.id)).length;
+  const byId = useMemo(() => new Map((entries.data ?? []).map(e => [e.id, e])), [entries.data]);
+  const custom = useMemo(
+    () => (entries.data ?? []).filter(e => e.kind === 'custom').sort((a, b) => a.ts - b.ts),
+    [entries.data]
+  );
+
+  // One number across both lists — the curated events plus anything added.
+  const total = list.length + custom.length;
+  const done = list.filter(i => byId.get(i.id)?.done).length + custom.filter(e => e.done).length;
+
+  async function add() {
+    const label = draft.trim();
+    if (!label) return;
+    setDraft('');
+    Haptics.selectionAsync().catch(() => {});
+    await addCustomItem(label, null, { sync: signedIn });
+  }
 
   return (
     <>
       <Stack.Screen options={{ title: 'BUCKET LIST' }} />
-      <ScrollView className="flex-1 bg-paper" contentContainerClassName="pb-7">
+      <ScrollView className="flex-1 bg-paper" contentContainerClassName="pb-7" keyboardShouldPersistTaps="handled">
         <SectionHeader eyebrow="Once in a lifetime" title="The bucket list" />
 
         <View className="gap-1.5 px-4 pb-3">
           <View className="flex-row justify-between">
             <Text className="font-body-x text-[13px] uppercase text-ink">
-              {done} of {list.length} punched
+              {done} of {total} punched
             </Text>
-            {/* Local-only for now; account sync arrives with the custom checklist. */}
-            <Text className="font-body text-[12px] text-muted">Saved on this phone</Text>
+            <Text className="font-body text-[12px] text-muted">
+              {signedIn ? 'Synced to your profile' : 'Saved on this phone'}
+            </Text>
           </View>
           <View className="h-2.5 overflow-hidden rounded-[6px] bg-ink">
-            <View
-              className="h-full bg-brand"
-              style={{ width: `${list.length ? Math.round((done / list.length) * 100) : 0}%` }}
-            />
+            <View className="h-full bg-brand" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
           </View>
         </View>
 
@@ -88,16 +126,54 @@ export default function BucketList() {
             />
           ) : null}
           {list.map(item => (
-            <EventRow
+            <Row
               key={item.id}
-              item={item}
-              done={ticked.has(item.id)}
+              label={item.label}
+              sport={item.sport}
+              done={Boolean(byId.get(item.id)?.done)}
               onToggle={() => {
                 Haptics.selectionAsync().catch(() => {});
-                toggleBucketItem(item.id);
+                toggleBucketItem(item.id, { sync: signedIn });
               }}
             />
           ))}
+        </View>
+
+        <SectionHeader eyebrow="Your own" title="Build your list" />
+        <View className="px-4">
+          {custom.map(e => (
+            <Row
+              key={e.id}
+              label={e.label ?? ''}
+              sport={e.sport}
+              done={e.done}
+              onToggle={() => {
+                Haptics.selectionAsync().catch(() => {});
+                toggleCustomItem(e.id, { sync: signedIn });
+              }}
+              onRemove={() => {
+                Haptics.selectionAsync().catch(() => {});
+                removeCustomItem(e.id, { sync: signedIn });
+              }}
+            />
+          ))}
+
+          <View className="mt-1 flex-row items-center gap-2 rounded-[10px] border-2 border-line bg-cream px-3">
+            <Plus size={17} color={colors.muted} strokeWidth={2.5} />
+            <TextInput
+              ref={draftRef}
+              placeholder="Add your own — a game, a trip, anything"
+              placeholderTextColor={colors.mutedDark}
+              value={draft}
+              onChangeText={setDraft}
+              onSubmitEditing={add}
+              returnKeyType="done"
+              className="flex-1 py-[11px] font-body text-[14px] text-ink"
+            />
+          </View>
+          {draft.trim().length > 0 && (
+            <Button title="Add to my list" variant="punch" size="sm" onPress={add} className="mt-2.5" />
+          )}
         </View>
       </ScrollView>
     </>

@@ -78,6 +78,17 @@ export interface BucketListEvent {
   visibility: 'public' | 'hidden';
 }
 
+/** One row of a fan's personal lists — the curated bucket list or their own. */
+export interface ChecklistItem {
+  id: string;
+  kind: 'bucket' | 'custom';
+  /** Custom items carry their own label; bucket labels live in the catalog. */
+  label?: string | null;
+  sport?: string | null;
+  done: boolean;
+  ts: number;
+}
+
 /** One expert-rated Snapback experience (the `experiences` table). */
 export interface Experience {
   id: string;

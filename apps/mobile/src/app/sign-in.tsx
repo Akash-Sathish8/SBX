@@ -6,6 +6,7 @@ import { authClient } from '@/auth/authClient';
 import { syncMyRankingsAfterSignIn } from '@/lib/myRankings';
 import { syncMyVisitsAfterSignIn } from '@/lib/myVisits';
 import { trpcClient } from '@/api/trpc';
+import { syncChecklistAfterSignIn } from '@/lib/myBucketList';
 import { queryClient } from '@/lib/queryClient';
 import { absUrl } from '@/api/config';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +34,7 @@ export default function SignIn() {
     // Push the local ballot/checklist up, then let every auth-scoped query refetch.
     await syncMyRankingsAfterSignIn(() => trpcClient.rankings.list.query());
     await syncMyVisitsAfterSignIn();
+    await syncChecklistAfterSignIn();
     queryClient.invalidateQueries();
     router.back();
   }
