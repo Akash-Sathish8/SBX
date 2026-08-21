@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronRight, Landmark, ListOrdered, Pencil, Rss, Trophy, UserRound } from 'lucide-react-native';
@@ -33,6 +33,7 @@ import { queryClient } from '@/lib/queryClient';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
+import { useDismissKeyboardOnBlur } from '@/lib/useDismissKeyboardOnBlur';
 
 // `leading-*` compiles to a unitless multiple of the font size and
 // textAlignVertical is React Native-only, so neither has a class equivalent.
@@ -86,6 +87,10 @@ function StadiumChip({ label, ghost }: { label: string; ghost?: boolean }) {
 }
 
 export default function You() {
+  // Returning to this tab used to bring the keyboard back up over the tab bar.
+  const feedbackRef = useRef<TextInput>(null);
+  useDismissKeyboardOnBlur(feedbackRef);
+
   const { signedIn, user } = useSession();
   const profile = useProfile(signedIn);
   const myRankings = useMyRankings();
@@ -301,6 +306,7 @@ export default function You() {
         <SectionHeader eyebrow="Help us build" title="Feedback" />
         <View className="gap-2.5 px-4">
           <TextInput
+            ref={feedbackRef}
             multiline
             placeholder="What should SBX do better?"
             placeholderTextColor={colors.mutedDark}

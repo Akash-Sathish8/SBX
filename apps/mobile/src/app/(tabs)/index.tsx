@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -15,6 +15,7 @@ import { useSearch } from '@/api/queries';
 import { colors } from '@/theme/tokens';
 import { gameDay } from '@/lib/format';
 import { LEAGUE_LABEL } from '@/api/types';
+import { useDismissKeyboardOnBlur } from '@/lib/useDismissKeyboardOnBlur';
 
 // The home screen is a feature overview (Akash: "top experiences shouldn't be
 // the thing here") — a launcher into the app's main surfaces. The fan-ranked
@@ -86,6 +87,10 @@ function ResultRow({
 }
 
 export default function Explore() {
+  // Returning to this tab used to bring the keyboard back up over the tab bar.
+  const searchRef = useRef<TextInput>(null);
+  useDismissKeyboardOnBlur(searchRef);
+
   const [q, setQ] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const searching = q.trim().length >= 2;
@@ -101,6 +106,7 @@ export default function Explore() {
           <View className="flex-row items-center gap-2 rounded-[10px] border-2 border-ink bg-cream px-3">
             <Search size={17} color={colors.muted} strokeWidth={2.5} />
             <TextInput
+              ref={searchRef}
               autoFocus
               placeholder="Search teams, venues, games…"
               placeholderTextColor={colors.mutedDark}
