@@ -236,6 +236,9 @@ export default function VenueDetail() {
             r={{
               venueName: venue.name,
               venueCity: venue.city,
+              venueImage: venue.image,
+              teamLogo: venue.teams?.[0]?.logo,
+              teamColor: venue.teams?.[0]?.color,
               author: shareRv.author,
               body: shareRv.body,
               rating: shareRv.rating,

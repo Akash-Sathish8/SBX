@@ -181,8 +181,16 @@ export function PunchPill({ text, bg = SC.yellow, size = 10 }: { text: string; b
 
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// Ranking dates are stored date-only ("2025-09-14" — see rank.tsx's
+// `game.date.slice(0, 10)`), and `new Date('2025-09-14')` parses as UTC
+// MIDNIGHT. Reading it back with local getters west of UTC lands on the
+// previous day, so every card showed gamedays one day early. Anchoring a
+// date-only string at local noon puts it safely inside the intended day in
+// every timezone; strings that already carry a time are parsed as given.
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 export const fmtCardDate = (iso: string): string => {
-  const d = new Date(iso);
+  const d = new Date(DATE_ONLY.test(iso) ? `${iso}T12:00:00` : iso);
   return isNaN(d.getTime()) ? '' : `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 };
 

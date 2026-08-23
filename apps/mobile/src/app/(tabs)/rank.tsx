@@ -15,10 +15,11 @@ import { RatePanel } from '@/components/rank/RatePanel';
 import { TeamPicker } from '@/components/rank/TeamPicker';
 import { GamePicker, type GamePickerHandle } from '@/components/rank/GamePicker';
 import { useQueryClient } from '@tanstack/react-query';
-import { useGame, venuesQuery, deleteRanking } from '@/api/queries';
+import { useGame, useVenues, venuesQuery, deleteRanking } from '@/api/queries';
 import { useSession } from '@/auth/useSession';
 import { removeMyRanking, saveMyRanking, useMyRankings } from '@/lib/myRankings';
 import { avgPillars, type PillarKey } from '@/lib/pillars';
+import { useTeamColors } from '@/lib/teamColors';
 import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
 import type { Game, League, TeamInfo, UserRanking } from '@/api/types';
@@ -55,6 +56,12 @@ export default function Rank() {
   const [team, setTeam] = useState<Pick<TeamInfo, 'abbr' | 'displayName'> | null>(null);
   const [rate, setRate] = useState<RateTarget | null>(null);
   const [sharing, setSharing] = useState(false);
+  // A saved ranking keeps the two clubs' logos but not their colours, so the
+  // share card resolves them from the venues list. Only fetched once the sheet
+  // is open — the tab itself has no use for it, and the card falls back to
+  // neutral fills while it loads.
+  const shareVenues = useVenues(undefined, { enabled: sharing });
+  const teamColors = useTeamColors(shareVenues.data);
   // Deep-link / re-rate loader: the game to fetch before entering the rate step.
   const [pending, setPending] = useState<{ id: string; league: League; editing?: UserRanking } | null>(null);
   const [loadErr, setLoadErr] = useState(false);
@@ -306,6 +313,7 @@ export default function Rank() {
             rows={(myRankings.data ?? []).map(rankingToCardRow)}
             total={myRankings.data?.length ?? 0}
             handle={(user as { username?: string } | null)?.username ?? null}
+            colors={teamColors}
           />
         </ShareCardSheet>
       ) : null}

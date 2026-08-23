@@ -348,6 +348,9 @@ export default function You() {
             r={{
               venueName: venuesById.get(shareRv.targetId)?.name ?? '',
               venueCity: venuesById.get(shareRv.targetId)?.city,
+              venueImage: venuesById.get(shareRv.targetId)?.image,
+              teamLogo: venuesById.get(shareRv.targetId)?.teams?.[0]?.logo,
+              teamColor: venuesById.get(shareRv.targetId)?.teams?.[0]?.color,
               author: shareRv.author,
               body: shareRv.body,
               rating: shareRv.rating,
