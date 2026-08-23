@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { BallotShareCard, rankingToCardRow } from '@/components/share/BallotShareCard';
 import { RANKABLE_LEAGUES, LEAGUE_LABEL, type League, type UserRanking } from '@/api/types';
+import { useVenues } from '@/api/queries';
+import { useTeamColors } from '@/lib/teamColors';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
 import { score1 } from '@/lib/format';
@@ -51,6 +53,10 @@ export function Diary({
   shareHandle?: string | null;
 }) {
   const [sharing, setSharing] = useState(false);
+  // Club colours are not stored on a ranking; resolve them from the venues
+  // list, and only once the share sheet is actually open.
+  const shareVenues = useVenues(undefined, { enabled: sharing });
+  const teamColors = useTeamColors(shareVenues.data);
   const rows = useMemo(
     () => [...rankings].sort((a, b) => (b.date < a.date ? -1 : b.date > a.date ? 1 : b.ts - a.ts)),
     [rankings]
@@ -147,6 +153,7 @@ export function Diary({
             total={shownRows.length}
             handle={shareHandle ?? null}
             title={sport === 'all' ? 'My Rankings' : `My ${LEAGUE_LABEL[sport] ?? ''} Rankings`}
+            colors={teamColors}
           />
         </ShareCardSheet>
       ) : null}

@@ -107,6 +107,21 @@ export default function Checklist() {
   const list = venues.data ?? [];
   const done = list.filter(v => visited.has(v.id)).length;
 
+  // The share card leads with the building you punched most recently. Manual
+  // visits and logged rankings both carry a `ts`; take the newest across both,
+  // and fall back to whatever is visited when nothing is timestamped.
+  const heroVenueId = useMemo(() => {
+    const stamped: { id: string; ts: number }[] = [
+      ...(signedIn ? (serverVisits.data?.manual ?? []) : (localVisits.data ?? [])).map(v => ({
+        id: v.venueId,
+        ts: v.ts ?? 0,
+      })),
+      ...(myRankings.data ?? []).filter(r => r.venueId).map(r => ({ id: r.venueId as string, ts: r.ts ?? 0 })),
+    ];
+    const newest = stamped.filter(x => visited.has(x.id)).sort((a, b) => b.ts - a.ts)[0];
+    return newest?.id;
+  }, [signedIn, serverVisits.data, localVisits.data, myRankings.data, visited]);
+
   return (
     <>
       <Stack.Screen options={{ title: 'STADIUM CHECKLIST' }} />
@@ -179,12 +194,9 @@ export default function Checklist() {
           <ChecklistShareCard
             leagueLabel={league.toUpperCase()}
             noun={LEAGUE_NOUN[league] ?? 'stadiums'}
-            done={done}
-            total={list.length}
-            visitedNames={list
-              .filter(v => visited.has(v.id))
-              .map(v => v.name)
-              .sort()}
+            venues={list}
+            visitedIds={visited}
+            heroId={heroVenueId}
             handle={(user as { username?: string } | null)?.username ?? null}
           />
         </ShareCardSheet>
