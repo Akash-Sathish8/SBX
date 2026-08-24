@@ -15,6 +15,7 @@ import { miscRouter } from './routers/misc';
 import { experiencesRouter } from './routers/experiences';
 import { bucketListRouter } from './routers/bucketList';
 import { checklistRouter } from './routers/checklist';
+import { adminRouter } from './routers/admin';
 
 export const appRouter = router({
   venues: venuesRouter,
@@ -32,6 +33,7 @@ export const appRouter = router({
   experiences: experiencesRouter,
   bucketList: bucketListRouter,
   checklist: checklistRouter,
+  admin: adminRouter,
 });
 
 /**

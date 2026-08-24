@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, publicProcedure, protectedProcedure } from '../trpc/init';
-import { listTips, createTip, deleteTip, getMyTipVotes, voteTip } from '@sbx/db';
+import { listTips, createTip, deleteTip, getMyTipVotes, isUserBanned, voteTip } from '@sbx/db';
 import { buildTipHeaders } from '../services/tipHeaders';
 import { publicTip } from './_public';
 
@@ -38,6 +38,9 @@ export const tipsRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      // Suspended accounts keep their session but can't publish (see /admin).
+      if (await isUserBanned(ctx.user.id))
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your account is suspended.' });
       const author = ctx.user.username ?? ctx.user.email;
       await createTip(ctx.user.id, author, input.scope, input.targetId, input.section, input.title, input.body);
       return listForTarget(input.scope, input.targetId, ctx.voter, ctx.user.id);

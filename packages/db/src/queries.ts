@@ -3,7 +3,23 @@
 // All queries go through Drizzle (drizzle-orm/d1); the shared client + unified
 // schema live in ./db/. Public function names/signatures are unchanged so the
 // /api/* routes that import them keep working.
-import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  avg,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { db } from './client';
 import {
   games,
@@ -32,6 +48,7 @@ import {
   follows,
   siteFeedback,
   giveawayEntries,
+  adminActions,
 } from '@sbx/db';
 import type { Game, GameTeam, Venue, TeamInfo, League, Experience, BucketListEvent, ChecklistItem } from './types';
 import { escapeLike } from './sql';
@@ -995,12 +1012,9 @@ export async function listVenueFanStats(): Promise<FanScoreMap> {
 // The official Snapback account. Tips authored by this user id are editorial,
 // first-party content (e.g. seeded from Snapback's own videos) — the API flags
 // them so the UI can show the logo + verified badge instead of a fan handle.
+// The verified checkmark itself is users.verified (granted from /admin); this
+// constant only marks the one editorial identity.
 export const OFFICIAL_USER_ID = 'snapback-official';
-
-// Accounts that render with an avatar + verified checkmark on their tips/reviews
-// (the official Snapback account + seeded first-party voices like Jack Settleman
-// and team accounts like the Texas Rangers).
-export const VERIFIED_USER_IDS = new Set<string>([OFFICIAL_USER_ID, 'jack-settleman', 'texas-rangers']);
 
 // ---- crowdsourced tips (the "what to know" layer; src/components/WhatToKnow.tsx).
 // `userId` is internal — the API strips it and exposes a `mine` flag instead. ----
@@ -1012,6 +1026,7 @@ export interface Tip {
   title?: string | null; // short headline — null on legacy tips that predate the field
   author: string;
   avatar?: string | null; // author's avatar (joined from users) — used for verified voices
+  verified: boolean; // author's users.verified flag (joined)
   body: string;
   createdAt: string;
   userId: string;
@@ -1020,7 +1035,7 @@ export interface Tip {
 }
 
 type TipRow = typeof tips.$inferSelect;
-function toTip(r: TipRow, avatar: string | null, up: number, down: number): Tip {
+function toTip(r: TipRow, avatar: string | null, verified: boolean, up: number, down: number): Tip {
   return {
     id: String(r.id),
     scope: r.scope,
@@ -1029,6 +1044,7 @@ function toTip(r: TipRow, avatar: string | null, up: number, down: number): Tip 
     title: r.title ?? null,
     author: r.author,
     avatar: avatar ?? undefined,
+    verified,
     body: r.body,
     createdAt: r.createdAt,
     userId: String(r.userId),
@@ -1042,13 +1058,16 @@ const downCount = (votes: { vote: number }[]) => votes.reduce((n, v) => n + (v.v
 
 export async function listTips(scope: string, targetId: string): Promise<Tip[]> {
   const rows = await db().query.tips.findMany({
-    where: and(eq(tips.scope, scope), eq(tips.targetId, targetId)),
+    where: and(eq(tips.scope, scope), eq(tips.targetId, targetId), eq(tips.visibility, 'public')),
     orderBy: desc(tips.createdAt),
-    with: { authorUser: { columns: { image: true } }, votes: { columns: { vote: true } } },
+    with: { authorUser: { columns: { image: true, verified: true } }, votes: { columns: { vote: true } } },
   });
-  return rows.map(r => toTip(r, r.authorUser?.image ?? null, upCount(r.votes), downCount(r.votes)));
+  return rows.map(r =>
+    toTip(r, r.authorUser?.image ?? null, !!r.authorUser?.verified, upCount(r.votes), downCount(r.votes))
+  );
 }
 
+/** Returns the new tip's id (the fan flow ignores it; /admin's create uses it). */
 export async function createTip(
   userId: string,
   author: string,
@@ -1057,9 +1076,10 @@ export async function createTip(
   section: string,
   title: string | null,
   body: string
-): Promise<void> {
+): Promise<string> {
+  const id = crypto.randomUUID();
   await db().insert(tips).values({
-    id: crypto.randomUUID(),
+    id,
     scope,
     targetId,
     section,
@@ -1069,22 +1089,26 @@ export async function createTip(
     body,
     createdAt: new Date().toISOString(),
   });
+  return id;
+}
+
+// Children first: tip_votes and tip_headers FK-reference tips and D1 enforces
+// foreign keys, so deleting the parent while a child row exists fails. Shared
+// by the owner path (deleteTip) and the admin path (deleteTipById).
+async function deleteTipCascade(id: string): Promise<void> {
+  await db().delete(tipVotes).where(eq(tipVotes.tipId, id));
+  await db().delete(tipHeaders).where(eq(tipHeaders.tipId, id));
+  await db().delete(tips).where(eq(tips.id, id));
 }
 
 export async function deleteTip(userId: string, id: string): Promise<void> {
-  // Children first: tip_votes and tip_headers FK-reference tips and D1 enforces
-  // foreign keys, so deleting the parent while a child row exists fails. The
-  // ownership check up front keeps a non-owner from sweeping another's rows.
+  // The ownership check up front keeps a non-owner from sweeping another's rows.
   const owned = await db()
     .select({ id: tips.id })
     .from(tips)
     .where(and(eq(tips.id, id), eq(tips.userId, userId)));
   if (!owned.length) return;
-  await db().delete(tipVotes).where(eq(tipVotes.tipId, id));
-  await db().delete(tipHeaders).where(eq(tipHeaders.tipId, id));
-  await db()
-    .delete(tips)
-    .where(and(eq(tips.id, id), eq(tips.userId, userId)));
+  await deleteTipCascade(id);
 }
 
 // ---- tip headers (Claude one-liners for the guide builder) -------------------
@@ -1112,7 +1136,9 @@ export async function getMyTipVotes(voter: string, scope: string, targetId: stri
     .select({ tipId: tipVotes.tipId, vote: tipVotes.vote })
     .from(tipVotes)
     .innerJoin(tips, eq(tips.id, tipVotes.tipId))
-    .where(and(eq(tipVotes.userId, voter), eq(tips.scope, scope), eq(tips.targetId, targetId)));
+    .where(
+      and(eq(tipVotes.userId, voter), eq(tips.scope, scope), eq(tips.targetId, targetId), eq(tips.visibility, 'public'))
+    );
   const out: Record<string, number> = {};
   for (const r of rows) out[String(r.tipId)] = Number(r.vote);
   return out;
@@ -1125,7 +1151,13 @@ export async function voteTip(
   tipId: string,
   vote: 1 | -1 | 0
 ): Promise<{ up: number; down: number } | null> {
-  const exists = await db().select({ id: tips.id }).from(tips).where(eq(tips.id, tipId)).limit(1);
+  // Hidden tips are unvotable — the id leaking (e.g. from a stale tab) must not
+  // let counts move on moderated content.
+  const exists = await db()
+    .select({ id: tips.id })
+    .from(tips)
+    .where(and(eq(tips.id, tipId), eq(tips.visibility, 'public')))
+    .limit(1);
   if (!exists.length) return null;
   if (vote === 0) {
     await db()
@@ -1158,6 +1190,7 @@ export interface Review {
   rating?: number;
   author: string;
   avatar?: string | null; // author's avatar (joined from users) — used for verified voices
+  verified: boolean; // author's users.verified flag (joined)
   body: string;
   createdAt: string;
   userId: string;
@@ -1166,7 +1199,7 @@ export interface Review {
 }
 
 type ReviewRow = typeof reviews.$inferSelect;
-function toReview(r: ReviewRow, avatar: string | null, up: number, down: number): Review {
+function toReview(r: ReviewRow, avatar: string | null, verified: boolean, up: number, down: number): Review {
   return {
     id: String(r.id),
     scope: r.scope,
@@ -1175,6 +1208,7 @@ function toReview(r: ReviewRow, avatar: string | null, up: number, down: number)
     rating: r.rating != null ? Number(r.rating) : undefined,
     author: r.author,
     avatar: avatar ?? undefined,
+    verified,
     body: r.body,
     createdAt: r.createdAt,
     userId: String(r.userId),
@@ -1185,10 +1219,12 @@ function toReview(r: ReviewRow, avatar: string | null, up: number, down: number)
 
 export async function listReviews(scope: string, targetId: string): Promise<Review[]> {
   const rows = await db().query.reviews.findMany({
-    where: and(eq(reviews.scope, scope), eq(reviews.targetId, targetId)),
-    with: { authorUser: { columns: { image: true } }, votes: { columns: { vote: true } } },
+    where: and(eq(reviews.scope, scope), eq(reviews.targetId, targetId), eq(reviews.visibility, 'public')),
+    with: { authorUser: { columns: { image: true, verified: true } }, votes: { columns: { vote: true } } },
   });
-  const mapped = rows.map(r => toReview(r, r.authorUser?.image ?? null, upCount(r.votes), downCount(r.votes)));
+  const mapped = rows.map(r =>
+    toReview(r, r.authorUser?.image ?? null, !!r.authorUser?.verified, upCount(r.votes), downCount(r.votes))
+  );
   // Reddit-style ordering: net score (ups minus downs) first, then recency.
   mapped.sort(
     (a, b) => b.up - b.down - (a.up - a.down) || (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0)
@@ -1200,11 +1236,11 @@ export async function listReviews(scope: string, targetId: string): Promise<Revi
 // public profile). Reviews are normally fetched by target; this is the by-user path.
 export async function listReviewsByUser(userId: string): Promise<Review[]> {
   const rows = await db().query.reviews.findMany({
-    where: eq(reviews.userId, userId),
+    where: and(eq(reviews.userId, userId), eq(reviews.visibility, 'public')),
     orderBy: desc(reviews.createdAt),
-    with: { votes: { columns: { vote: true } } },
+    with: { authorUser: { columns: { verified: true } }, votes: { columns: { vote: true } } },
   });
-  return rows.map(r => toReview(r, null, upCount(r.votes), downCount(r.votes)));
+  return rows.map(r => toReview(r, null, !!r.authorUser?.verified, upCount(r.votes), downCount(r.votes)));
 }
 
 export async function createReview(
@@ -1230,12 +1266,19 @@ export async function createReview(
 }
 
 export async function deleteReview(userId: string, id: string): Promise<void> {
-  const deleted = await db()
+  // Ownership check first, then children first: review_votes FK-references
+  // reviews (0000_init.sql) and D1 enforces foreign keys, so deleting the
+  // parent while votes exist fails. (This used to delete the parent first,
+  // which broke owner-deletes of any voted review.)
+  const owned = await db()
+    .select({ id: reviews.id })
+    .from(reviews)
+    .where(and(eq(reviews.id, id), eq(reviews.userId, userId)));
+  if (!owned.length) return;
+  await db().delete(reviewVotes).where(eq(reviewVotes.reviewId, id));
+  await db()
     .delete(reviews)
-    .where(and(eq(reviews.id, id), eq(reviews.userId, userId)))
-    .returning({ id: reviews.id });
-  // Only sweep votes when the caller really owned (and deleted) the review.
-  if (deleted.length) await db().delete(reviewVotes).where(eq(reviewVotes.reviewId, id));
+    .where(and(eq(reviews.id, id), eq(reviews.userId, userId)));
 }
 
 // The caller's own votes on a target's reviews (review id -> 1 | -1), so the UI can
@@ -1250,7 +1293,14 @@ export async function getMyReviewVotes(
     .select({ reviewId: reviewVotes.reviewId, vote: reviewVotes.vote })
     .from(reviewVotes)
     .innerJoin(reviews, eq(reviews.id, reviewVotes.reviewId))
-    .where(and(eq(reviewVotes.userId, voter), eq(reviews.scope, scope), eq(reviews.targetId, targetId)));
+    .where(
+      and(
+        eq(reviewVotes.userId, voter),
+        eq(reviews.scope, scope),
+        eq(reviews.targetId, targetId),
+        eq(reviews.visibility, 'public')
+      )
+    );
   const out: Record<string, number> = {};
   for (const r of rows) out[String(r.reviewId)] = Number(r.vote);
   return out;
@@ -1263,7 +1313,12 @@ export async function voteReview(
   reviewId: string,
   vote: 1 | -1 | 0
 ): Promise<{ up: number; down: number } | null> {
-  const exists = await db().select({ id: reviews.id }).from(reviews).where(eq(reviews.id, reviewId)).limit(1);
+  // Hidden reviews are unvotable, same reasoning as voteTip.
+  const exists = await db()
+    .select({ id: reviews.id })
+    .from(reviews)
+    .where(and(eq(reviews.id, reviewId), eq(reviews.visibility, 'public')))
+    .limit(1);
   if (!exists.length) return null;
   if (vote === 0) {
     await db()
@@ -1522,7 +1577,8 @@ export async function countRecentTips(userId: string, sinceIso: string): Promise
   const rows = await db()
     .select({ n: count() })
     .from(tips)
-    .where(and(eq(tips.userId, userId), gte(tips.createdAt, sinceIso)));
+    // Hidden = moderated away; it doesn't count as a contribution.
+    .where(and(eq(tips.userId, userId), eq(tips.visibility, 'public'), gte(tips.createdAt, sinceIso)));
   return Number(rows[0]?.n ?? 0);
 }
 
@@ -1601,7 +1657,9 @@ export async function listFollowingFeed(
     authorName: u.name ?? null,
     avatar: u.image ?? null,
   });
-  const userCols = { columns: { username: true, displayUsername: true, name: true, image: true } } as const;
+  const userCols = {
+    columns: { username: true, displayUsername: true, name: true, image: true, verified: true },
+  } as const;
 
   const [rk, rv] = await Promise.all([
     db().query.userRankings.findMany({
@@ -1611,7 +1669,11 @@ export async function listFollowingFeed(
       with: { user: userCols },
     }),
     db().query.reviews.findMany({
-      where: and(inArray(reviews.userId, ids), before ? lt(reviews.createdAt, before) : undefined),
+      where: and(
+        inArray(reviews.userId, ids),
+        eq(reviews.visibility, 'public'),
+        before ? lt(reviews.createdAt, before) : undefined
+      ),
       orderBy: desc(reviews.createdAt),
       limit,
       with: { authorUser: userCols, votes: { columns: { vote: true } } },
@@ -1633,7 +1695,7 @@ export async function listFollowingFeed(
       userId: String(r.userId),
       ...authorOf(r.authorUser),
       createdAt: String(r.createdAt),
-      review: toReview(r, null, upCount(r.votes), downCount(r.votes)),
+      review: toReview(r, null, !!r.authorUser?.verified, upCount(r.votes), downCount(r.votes)),
     });
   items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   return items.slice(0, limit);
@@ -1689,4 +1751,567 @@ export async function findUserByUsername(username: string): Promise<{ id: string
     .where(sql`${user.username} = ${handle} COLLATE NOCASE`)
     .limit(1);
   return rows[0] ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Admin data manager (adminProcedure-only paths; the /admin page on the web
+// app). These list across ALL targets — unlike the public per-target reads —
+// and never filter hidden rows unless asked, since moderating hidden content
+// is the point.
+// ---------------------------------------------------------------------------
+
+export type Visibility = 'public' | 'hidden';
+
+export interface AdminTip {
+  id: string;
+  scope: string;
+  targetId: string;
+  venueName: string | null; // joined venue name when scope='venue'; null for event targets
+  section: string;
+  title: string | null;
+  body: string;
+  author: string;
+  userId: string;
+  visibility: Visibility;
+  createdAt: string;
+  updatedAt: string | null; // null = never admin-edited
+  up: number;
+  down: number;
+}
+
+export interface AdminListOpts {
+  limit: number;
+  offset: number;
+  scope?: 'venue' | 'event';
+  venueId?: string;
+  section?: string;
+  visibility?: Visibility;
+  q?: string; // matches title/body/author (LIKE, case-insensitive)
+}
+
+// Vote aggregates as correlated subselects — the admin list is flat SELECT
+// (needs the venues join for names), so the relational-builder `with` used by
+// the public reads doesn't apply here.
+const tipUpExpr = sql<number>`COALESCE((SELECT SUM(${tipVotes.vote} = 1) FROM ${tipVotes} WHERE ${tipVotes.tipId} = ${tips.id}), 0)`;
+const tipDownExpr = sql<number>`COALESCE((SELECT SUM(${tipVotes.vote} = -1) FROM ${tipVotes} WHERE ${tipVotes.tipId} = ${tips.id}), 0)`;
+
+const adminTipSelection = {
+  id: tips.id,
+  scope: tips.scope,
+  targetId: tips.targetId,
+  venueName: venues.name,
+  section: tips.section,
+  title: tips.title,
+  body: tips.body,
+  author: tips.author,
+  userId: tips.userId,
+  visibility: tips.visibility,
+  createdAt: tips.createdAt,
+  updatedAt: tips.updatedAt,
+  up: tipUpExpr,
+  down: tipDownExpr,
+};
+
+type AdminTipRow = Omit<AdminTip, 'visibility' | 'up' | 'down'> & { visibility: string; up: unknown; down: unknown };
+function toAdminTip(r: AdminTipRow): AdminTip {
+  return {
+    ...r,
+    id: String(r.id),
+    targetId: String(r.targetId),
+    userId: String(r.userId),
+    visibility: r.visibility as Visibility,
+    up: Number(r.up),
+    down: Number(r.down),
+  };
+}
+
+function tipFilters(opts: AdminListOpts): SQL[] {
+  const conds: SQL[] = [];
+  if (opts.scope) conds.push(eq(tips.scope, opts.scope));
+  if (opts.venueId) conds.push(eq(tips.targetId, opts.venueId));
+  if (opts.section) conds.push(eq(tips.section, opts.section));
+  if (opts.visibility) conds.push(eq(tips.visibility, opts.visibility));
+  if (opts.q) {
+    const pat = `%${escapeLike(opts.q)}%`;
+    conds.push(
+      or(
+        sql`${tips.title} LIKE ${pat} ESCAPE '\\'`,
+        sql`${tips.body} LIKE ${pat} ESCAPE '\\'`,
+        sql`${tips.author} LIKE ${pat} ESCAPE '\\'`
+      )!
+    );
+  }
+  return conds;
+}
+
+export async function listAllTips(opts: AdminListOpts): Promise<{ items: AdminTip[]; total: number }> {
+  const conds = tipFilters(opts);
+  const where = conds.length ? and(...conds) : undefined;
+  const [rows, totals] = await Promise.all([
+    db()
+      .select(adminTipSelection)
+      .from(tips)
+      .leftJoin(venues, eq(venues.id, tips.targetId))
+      .where(where)
+      .orderBy(desc(tips.createdAt))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db().select({ n: count() }).from(tips).where(where),
+  ]);
+  return { items: rows.map(toAdminTip), total: Number(totals[0]?.n ?? 0) };
+}
+
+export async function getAdminTip(id: string): Promise<AdminTip | null> {
+  const rows = await db()
+    .select(adminTipSelection)
+    .from(tips)
+    .leftJoin(venues, eq(venues.id, tips.targetId))
+    .where(eq(tips.id, id))
+    .limit(1);
+  return rows[0] ? toAdminTip(rows[0]) : null;
+}
+
+export async function updateTipAsAdmin(
+  id: string,
+  fields: { section?: string; title?: string | null; body?: string }
+): Promise<AdminTip | null> {
+  const set: Partial<typeof tips.$inferInsert> = { updatedAt: new Date().toISOString() };
+  if (fields.section !== undefined) set.section = fields.section;
+  if (fields.title !== undefined) set.title = fields.title;
+  if (fields.body !== undefined) set.body = fields.body;
+  await db().update(tips).set(set).where(eq(tips.id, id));
+  // tip_headers is a write-once cache of the OLD body's AI one-liner — drop it
+  // so buildTipHeaders regenerates from the edited text on the next request.
+  if (fields.body !== undefined) await db().delete(tipHeaders).where(eq(tipHeaders.tipId, id));
+  return getAdminTip(id);
+}
+
+export async function setTipVisibility(id: string, visibility: Visibility): Promise<AdminTip | null> {
+  await db().update(tips).set({ visibility }).where(eq(tips.id, id));
+  return getAdminTip(id);
+}
+
+export async function deleteTipById(id: string): Promise<void> {
+  await deleteTipCascade(id);
+}
+
+export interface AdminReview {
+  id: string;
+  scope: string;
+  targetId: string;
+  venueName: string | null;
+  gameId: string | null;
+  rating: number | null;
+  body: string;
+  author: string;
+  userId: string;
+  visibility: Visibility;
+  createdAt: string;
+  up: number;
+  down: number;
+}
+
+const reviewUpExpr = sql<number>`COALESCE((SELECT SUM(${reviewVotes.vote} = 1) FROM ${reviewVotes} WHERE ${reviewVotes.reviewId} = ${reviews.id}), 0)`;
+const reviewDownExpr = sql<number>`COALESCE((SELECT SUM(${reviewVotes.vote} = -1) FROM ${reviewVotes} WHERE ${reviewVotes.reviewId} = ${reviews.id}), 0)`;
+
+const adminReviewSelection = {
+  id: reviews.id,
+  scope: reviews.scope,
+  targetId: reviews.targetId,
+  venueName: venues.name,
+  gameId: reviews.gameId,
+  rating: reviews.rating,
+  body: reviews.body,
+  author: reviews.author,
+  userId: reviews.userId,
+  visibility: reviews.visibility,
+  createdAt: reviews.createdAt,
+  up: reviewUpExpr,
+  down: reviewDownExpr,
+};
+
+type AdminReviewRow = Omit<AdminReview, 'visibility' | 'up' | 'down'> & {
+  visibility: string;
+  up: unknown;
+  down: unknown;
+};
+function toAdminReview(r: AdminReviewRow): AdminReview {
+  return {
+    id: String(r.id),
+    scope: r.scope,
+    targetId: String(r.targetId),
+    venueName: r.venueName ?? null,
+    gameId: r.gameId != null ? String(r.gameId) : null,
+    rating: r.rating != null ? Number(r.rating) : null,
+    body: r.body,
+    author: r.author,
+    userId: String(r.userId),
+    visibility: r.visibility as Visibility,
+    createdAt: r.createdAt,
+    up: Number(r.up),
+    down: Number(r.down),
+  };
+}
+
+function reviewFilters(opts: AdminListOpts): SQL[] {
+  const conds: SQL[] = [];
+  if (opts.scope) conds.push(eq(reviews.scope, opts.scope));
+  if (opts.venueId) conds.push(eq(reviews.targetId, opts.venueId));
+  if (opts.visibility) conds.push(eq(reviews.visibility, opts.visibility));
+  if (opts.q) {
+    const pat = `%${escapeLike(opts.q)}%`;
+    conds.push(or(sql`${reviews.body} LIKE ${pat} ESCAPE '\\'`, sql`${reviews.author} LIKE ${pat} ESCAPE '\\'`)!);
+  }
+  return conds;
+}
+
+export async function listAllReviews(opts: AdminListOpts): Promise<{ items: AdminReview[]; total: number }> {
+  const conds = reviewFilters(opts);
+  const where = conds.length ? and(...conds) : undefined;
+  const [rows, totals] = await Promise.all([
+    db()
+      .select(adminReviewSelection)
+      .from(reviews)
+      .leftJoin(venues, eq(venues.id, reviews.targetId))
+      .where(where)
+      .orderBy(desc(reviews.createdAt))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db().select({ n: count() }).from(reviews).where(where),
+  ]);
+  return { items: rows.map(toAdminReview), total: Number(totals[0]?.n ?? 0) };
+}
+
+export async function getAdminReview(id: string): Promise<AdminReview | null> {
+  const rows = await db()
+    .select(adminReviewSelection)
+    .from(reviews)
+    .leftJoin(venues, eq(venues.id, reviews.targetId))
+    .where(eq(reviews.id, id))
+    .limit(1);
+  return rows[0] ? toAdminReview(rows[0]) : null;
+}
+
+export async function setReviewVisibility(id: string, visibility: Visibility): Promise<AdminReview | null> {
+  await db().update(reviews).set({ visibility }).where(eq(reviews.id, id));
+  return getAdminReview(id);
+}
+
+export async function deleteReviewById(id: string): Promise<void> {
+  // Children first, same reasoning as deleteTipCascade.
+  await db().delete(reviewVotes).where(eq(reviewVotes.reviewId, id));
+  await db().delete(reviews).where(eq(reviews.id, id));
+}
+
+// ---- admin: users ----------------------------------------------------------
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  username: string | null; // case-preserved handle when set
+  displayName: string | null;
+  avatar: string | null;
+  role: string;
+  verified: boolean;
+  banned: boolean;
+  createdAt: string | null;
+}
+
+const adminUserSelection = {
+  id: user.id,
+  email: user.email,
+  username: user.username,
+  displayUsername: user.displayUsername,
+  displayName: user.name,
+  avatar: user.image,
+  role: user.role,
+  verified: user.verified,
+  banned: user.banned,
+  createdAt: user.createdAt,
+};
+
+type AdminUserRow = {
+  id: string;
+  email: string;
+  username: string | null;
+  displayUsername: string | null;
+  displayName: string | null;
+  avatar: string | null;
+  role: string;
+  verified: boolean;
+  banned: boolean;
+  createdAt: Date | null;
+};
+function toAdminUser(u: AdminUserRow): AdminUser {
+  return {
+    id: String(u.id),
+    email: u.email,
+    username: u.displayUsername ?? u.username ?? null,
+    displayName: u.displayName ?? null,
+    avatar: u.avatar ?? null,
+    role: u.role,
+    verified: !!u.verified,
+    banned: !!u.banned,
+    createdAt: u.createdAt ? u.createdAt.toISOString() : null,
+  };
+}
+
+export async function searchUsers(
+  q: string,
+  limit: number,
+  offset: number
+): Promise<{ items: AdminUser[]; total: number }> {
+  const pat = `%${escapeLike(q)}%`;
+  const where = q
+    ? or(
+        sql`${user.username} LIKE ${pat} ESCAPE '\\'`,
+        sql`${user.displayUsername} LIKE ${pat} ESCAPE '\\'`,
+        sql`${user.email} LIKE ${pat} ESCAPE '\\'`,
+        sql`${user.name} LIKE ${pat} ESCAPE '\\'`
+      )
+    : undefined;
+  const [rows, totals] = await Promise.all([
+    db().select(adminUserSelection).from(user).where(where).orderBy(desc(user.createdAt)).limit(limit).offset(offset),
+    db().select({ n: count() }).from(user).where(where),
+  ]);
+  return { items: rows.map(toAdminUser), total: Number(totals[0]?.n ?? 0) };
+}
+
+export async function getAdminUser(id: string): Promise<AdminUser | null> {
+  const rows = await db().select(adminUserSelection).from(user).where(eq(user.id, id)).limit(1);
+  return rows[0] ? toAdminUser(rows[0]) : null;
+}
+
+export async function getUserRole(userId: string): Promise<string> {
+  const rows = await db().select({ role: user.role }).from(user).where(eq(user.id, userId)).limit(1);
+  return rows[0]?.role ?? 'user';
+}
+
+export async function setUserRole(id: string, role: 'user' | 'admin'): Promise<AdminUser | null> {
+  await db().update(user).set({ role }).where(eq(user.id, id));
+  return getAdminUser(id);
+}
+
+export async function setUserVerified(id: string, verified: boolean): Promise<AdminUser | null> {
+  await db().update(user).set({ verified }).where(eq(user.id, id));
+  return getAdminUser(id);
+}
+
+export async function setUserBanned(id: string, banned: boolean): Promise<AdminUser | null> {
+  await db().update(user).set({ banned }).where(eq(user.id, id));
+  return getAdminUser(id);
+}
+
+export async function isUserBanned(userId: string): Promise<boolean> {
+  const rows = await db().select({ banned: user.banned }).from(user).where(eq(user.id, userId)).limit(1);
+  return !!rows[0]?.banned;
+}
+
+// ---- admin: curated-content visibility -------------------------------------
+
+export async function updateExperienceVisibility(id: string, visibility: Visibility): Promise<Experience | null> {
+  const rows = await db().update(experiences).set({ visibility }).where(eq(experiences.id, id)).returning();
+  const r = rows[0];
+  return r ? { ...r, visibility: r.visibility as Visibility } : null;
+}
+
+export async function updateBucketListEventVisibility(
+  id: string,
+  visibility: Visibility
+): Promise<BucketListEvent | null> {
+  const rows = await db().update(bucketListEvents).set({ visibility }).where(eq(bucketListEvents.id, id)).returning();
+  const r = rows[0];
+  return r ? { ...r, visibility: r.visibility as Visibility } : null;
+}
+
+// ---- admin: overview dashboard ----------------------------------------------
+
+export interface AdminOverview {
+  tips: { total: number; hidden: number; recent: number };
+  reviews: { total: number; hidden: number; recent: number };
+  users: { total: number; recent: number; banned: number };
+  feedbackOpen: number;
+  topVenues: Array<{ venueId: string; venueName: string | null; tipCount: number }>;
+}
+
+/** Counts for the Overview tab. `sinceIso` bounds the "recent" buckets (last 7 days). */
+export async function getAdminOverview(sinceIso: string): Promise<AdminOverview> {
+  const one = async (q: Promise<Array<{ n: number }>>) => Number((await q)[0]?.n ?? 0);
+  const [
+    tipsTotal,
+    tipsHidden,
+    tipsRecent,
+    reviewsTotal,
+    reviewsHidden,
+    reviewsRecent,
+    usersTotal,
+    usersRecent,
+    usersBanned,
+    feedbackOpen,
+    topVenues,
+  ] = await Promise.all([
+    one(db().select({ n: count() }).from(tips)),
+    one(db().select({ n: count() }).from(tips).where(eq(tips.visibility, 'hidden'))),
+    one(db().select({ n: count() }).from(tips).where(gte(tips.createdAt, sinceIso))),
+    one(db().select({ n: count() }).from(reviews)),
+    one(db().select({ n: count() }).from(reviews).where(eq(reviews.visibility, 'hidden'))),
+    one(db().select({ n: count() }).from(reviews).where(gte(reviews.createdAt, sinceIso))),
+    one(db().select({ n: count() }).from(user)),
+    one(
+      db()
+        .select({ n: count() })
+        .from(user)
+        .where(gte(user.createdAt, new Date(sinceIso)))
+    ),
+    one(db().select({ n: count() }).from(user).where(eq(user.banned, true))),
+    one(db().select({ n: count() }).from(siteFeedback).where(isNull(siteFeedback.resolvedAt))),
+    db()
+      .select({ venueId: tips.targetId, venueName: venues.name, tipCount: count() })
+      .from(tips)
+      .leftJoin(venues, eq(venues.id, tips.targetId))
+      .where(eq(tips.scope, 'venue'))
+      .groupBy(tips.targetId)
+      .orderBy(desc(count()))
+      .limit(5),
+  ]);
+  return {
+    tips: { total: tipsTotal, hidden: tipsHidden, recent: tipsRecent },
+    reviews: { total: reviewsTotal, hidden: reviewsHidden, recent: reviewsRecent },
+    users: { total: usersTotal, recent: usersRecent, banned: usersBanned },
+    feedbackOpen,
+    topVenues: topVenues.map(v => ({
+      venueId: String(v.venueId),
+      venueName: v.venueName ?? null,
+      tipCount: Number(v.tipCount),
+    })),
+  };
+}
+
+// ---- admin: site feedback reader --------------------------------------------
+
+export interface AdminFeedback {
+  id: string;
+  userId: string;
+  username: string | null;
+  email: string | null;
+  venueId: string | null;
+  venueName: string | null;
+  path: string | null;
+  body: string;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+const adminFeedbackSelection = {
+  id: siteFeedback.id,
+  userId: siteFeedback.userId,
+  username: user.displayUsername,
+  email: user.email,
+  venueId: siteFeedback.venueId,
+  venueName: venues.name,
+  path: siteFeedback.path,
+  body: siteFeedback.body,
+  createdAt: siteFeedback.createdAt,
+  resolvedAt: siteFeedback.resolvedAt,
+};
+
+type AdminFeedbackRow = Omit<AdminFeedback, 'email'> & { email: string | null };
+const toAdminFeedback = (r: AdminFeedbackRow): AdminFeedback => ({ ...r, id: String(r.id), userId: String(r.userId) });
+
+export async function listSiteFeedback(opts: {
+  limit: number;
+  offset: number;
+  openOnly?: boolean;
+}): Promise<{ items: AdminFeedback[]; total: number }> {
+  const where = opts.openOnly ? isNull(siteFeedback.resolvedAt) : undefined;
+  const [rows, totals] = await Promise.all([
+    db()
+      .select(adminFeedbackSelection)
+      .from(siteFeedback)
+      .leftJoin(user, eq(user.id, siteFeedback.userId))
+      .leftJoin(venues, eq(venues.id, siteFeedback.venueId))
+      .where(where)
+      .orderBy(desc(siteFeedback.createdAt))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db().select({ n: count() }).from(siteFeedback).where(where),
+  ]);
+  return { items: rows.map(toAdminFeedback), total: Number(totals[0]?.n ?? 0) };
+}
+
+export async function resolveSiteFeedback(id: string, resolved: boolean): Promise<AdminFeedback | null> {
+  await db()
+    .update(siteFeedback)
+    .set({ resolvedAt: resolved ? new Date().toISOString() : null })
+    .where(eq(siteFeedback.id, id));
+  const rows = await db()
+    .select(adminFeedbackSelection)
+    .from(siteFeedback)
+    .leftJoin(user, eq(user.id, siteFeedback.userId))
+    .leftJoin(venues, eq(venues.id, siteFeedback.venueId))
+    .where(eq(siteFeedback.id, id))
+    .limit(1);
+  return rows[0] ? toAdminFeedback(rows[0]) : null;
+}
+
+// ---- admin: action audit log -------------------------------------------------
+
+export interface AdminAction {
+  id: string;
+  adminId: string;
+  adminName: string | null;
+  action: string;
+  targetKind: string | null;
+  targetId: string | null;
+  detail: string | null;
+  createdAt: string;
+}
+
+export async function createAdminAction(entry: {
+  adminId: string;
+  action: string;
+  targetKind?: string;
+  targetId?: string;
+  detail?: string;
+}): Promise<void> {
+  await db()
+    .insert(adminActions)
+    .values({
+      id: crypto.randomUUID(),
+      adminId: entry.adminId,
+      action: entry.action,
+      targetKind: entry.targetKind ?? null,
+      targetId: entry.targetId ?? null,
+      detail: entry.detail ?? null,
+      createdAt: new Date().toISOString(),
+    });
+}
+
+export async function listAdminActions(opts: {
+  limit: number;
+  offset: number;
+}): Promise<{ items: AdminAction[]; total: number }> {
+  const [rows, totals] = await Promise.all([
+    db()
+      .select({
+        id: adminActions.id,
+        adminId: adminActions.adminId,
+        adminName: user.displayUsername,
+        action: adminActions.action,
+        targetKind: adminActions.targetKind,
+        targetId: adminActions.targetId,
+        detail: adminActions.detail,
+        createdAt: adminActions.createdAt,
+      })
+      .from(adminActions)
+      .leftJoin(user, eq(user.id, adminActions.adminId))
+      .orderBy(desc(adminActions.createdAt))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db().select({ n: count() }).from(adminActions),
+  ]);
+  return {
+    items: rows.map(r => ({ ...r, id: String(r.id), adminId: String(r.adminId) })),
+    total: Number(totals[0]?.n ?? 0),
+  };
 }
