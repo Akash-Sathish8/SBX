@@ -72,8 +72,8 @@ const lines = ['PRAGMA defer_foreign_keys = true;']
 // display_name is the shown name; username is the normalized URL handle and
 // display_username preserves the casing.
 lines.push(
-  'INSERT OR REPLACE INTO users (id,email,username,display_username,display_name,email_verified,created_at,updated_at,bio,avatar,favorites) VALUES (' +
-    `${q(JACK.id)},${q(JACK.email)},${q(JACK.username.toLowerCase())},${q(JACK.username)},${q(JACK.displayName)},1,${q(ts)},${q(ts)},NULL,${q(avatar)},NULL);`,
+  'INSERT OR REPLACE INTO users (id,email,username,display_username,display_name,email_verified,verified,created_at,updated_at,bio,avatar,favorites) VALUES (' +
+    `${q(JACK.id)},${q(JACK.email)},${q(JACK.username.toLowerCase())},${q(JACK.username)},${q(JACK.displayName)},1,1,${q(ts)},${q(ts)},NULL,${q(avatar)},NULL);`,
 )
 
 for (const [section, body] of TIPS) {

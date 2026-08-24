@@ -1,7 +1,9 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useAuth } from './auth/AuthProvider';
 import { canInstall, promptInstall, subscribeInstall } from '../lib/pwa';
+import { cachedQuery } from '../lib/dataCache';
+import { api } from '../lib/trpcClient';
 
 // Shared nav for every page (the FIELD GUIDE home included). A hamburger menu
 // on all widths, explore-first: Explore (home), Log a game (/rank), You,
@@ -25,6 +27,26 @@ export function SiteNav(_props: { active?: string } = {}) {
   // Android/Chrome only — true once the browser fires beforeinstallprompt
   // (iOS installs via Share → Add to Home Screen; no prompt, no menu item).
   const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false);
+  // Staff only: one cached admin.me per user per session decides whether the
+  // Admin item renders. UX only — /admin re-checks, and every admin procedure
+  // is role-gated server-side.
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (!user) {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncing to the external session: signing out must drop the Admin item, which cannot happen during render
+      setIsAdmin(false);
+      return;
+    }
+    let alive = true;
+    cachedQuery(`admin:me:${user.id}`, () => api().admin.me.query())
+      .then(r => {
+        if (alive) setIsAdmin(!!r.admin);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [user]);
   // .sbxnav-burger span — animate the `transform` property (v4 rotate/translate
   // utils touch a different property the legacy transition didn't animate).
   const bar = 'block h-[3px] w-[26px] rounded-[2px] bg-white [transition:transform_.2s,opacity_.2s]';
@@ -95,6 +117,11 @@ export function SiteNav(_props: { active?: string } = {}) {
         {user ? (
           <Link to="/feed" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>
             Following
+          </Link>
+        ) : null}
+        {isAdmin ? (
+          <Link to="/admin" className={menuLink} activeProps={{ className: '!text-[#F7DF02]' }} onClick={close}>
+            Admin
           </Link>
         ) : null}
         <span className="mx-[8px] my-[6px] h-[2px] border-0 bg-[#353535]" />

@@ -80,9 +80,11 @@ the workspace root — every path resolves from the script's own location, not t
 caller's cwd, so they run from anywhere. The `db:*`/`maps:*` entries in this
 app's package.json invoke them as `node ../../scripts/x.mjs` (they must stay
 here: wrangler needs apps/web as its cwd for the D1 binding). They still emit
-raw `INSERT OR REPLACE` SQL; that's expected, they don't query the live DB.
-(Note: `seed.snapback-tips`/`jack`/`crew` generators are stale — they still emit
-a dropped `password_hash` column.)
+raw `INSERT OR REPLACE` SQL; that's expected, they don't query the live DB
+(exception: `build-section-synopses.mjs` reads local D1 directly and joins
+`users.verified`). The snapback-tips/jack/rangers generators emit
+`verified = 1` for their author accounts — keep that column if you touch a
+users INSERT, or re-seeding silently strips the badge.
 
 **Seed SQL must never contain `BEGIN TRANSACTION`/`COMMIT` or `PRAGMA
 foreign_keys`.** `wrangler d1 execute --remote` REJECTS both — it wraps the file
@@ -102,6 +104,33 @@ cherry-pick the specific file:
 `wrangler d1 execute DB --remote --file ../../packages/db/seeds/<one>.sql`,
 after checking what it DELETEs.
 
+## Admin
+`/admin` is the staff data manager (Overview / Tips / Reviews / Feedback /
+Users / Curated / Activity tabs).
+Access is `users.role = 'admin'` — an app-only column Better Auth ignores —
+checked by `adminProcedure` in `packages/api/src/trpc/init.ts` (DB lookup per
+admin call, FORBIDDEN otherwise). The page's own role check (`admin.me`) is UX
+only; every procedure re-checks server-side. Rules:
+- Admin procedures must NEVER declare `.meta({ cache })` — the no-store default
+  in responseMeta is the cache guarantee for admin data.
+- Verified badges are `users.verified`, granted from /admin (the old hardcoded
+  VERIFIED_USER_IDS set is gone). Tips/reviews carry `visibility`
+  ('public'|'hidden'); every public read filters it, hidden content is
+  unvotable, and hiding is the reversible alternative to delete.
+- Every admin mutation writes an `admin_actions` row (the Activity tab) via the
+  router's audit() helper — keep that when adding admin procedures.
+- `users.banned` suspends publishing: tips.add/reviews.add check
+  `isUserBanned()` and refuse with FORBIDDEN; sessions and existing content are
+  untouched. `admin.tips.create` posts editorial tips as `snapback-official`.
+  `site_feedback.resolved_at` powers the Feedback inbox (misc.feedback is the
+  submit side).
+- Bootstrap/recovery is SQL, not UI: `bunx wrangler d1 execute DB --local|--remote
+  --command "UPDATE users SET role = 'admin' WHERE email = '<email>'"` (from
+  apps/web — d1 commands fail from anywhere else).
+- Remote deploy order for the admin migration: migrate remote → `UPDATE users
+  SET verified = 1 WHERE id IN ('snapback-official','jack-settleman',
+  'texas-rangers')` → deploy the worker. Deploying first blanks the badges.
+
 ## Auth
 Better Auth (email/password via username plugin + Google OAuth), following the
 TanStack Start docs layout: instance in `src/lib/auth.ts` (exported as `auth`, a
@@ -112,3 +141,15 @@ request-based `getUserFromRequest()` that `/api/*` handlers call), client in
 `src/lib/auth-client.ts`. Mounted at `/api/auth/$`. Passwords are PBKDF2 via a
 custom hasher in `src/server/password.ts` (Workers CPU budget — don't switch to
 the scrypt default).
+
+**better-auth is pinned EXACT `1.6.23`** (and `@better-auth/expo`), matching
+apps/mobile. The old `^1.6.23` resolved to 1.7.1, whose account model wants an
+`issuer` column our schema doesn't have — every email/password sign-up 500'd
+with "field issuer does not exist". If that error returns, check `bun.lock` for
+a `web/better-auth` override and stale copies under
+`apps/web/node_modules/better-auth` (bun's hoisted linker leaves them behind;
+rm -rf + reinstall).
+
+**Local dev auth needs `.dev.vars`.** wrangler.jsonc pins `BETTER_AUTH_URL` to
+prod, so localhost sign-in/sign-up fails INVALID_ORIGIN until
+`apps/web/.dev.vars` (gitignored) sets `BETTER_AUTH_URL=http://localhost:3000`.

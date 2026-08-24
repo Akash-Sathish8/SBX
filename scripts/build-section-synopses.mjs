@@ -34,8 +34,8 @@ const REVIEW_OUT = path.join(REPO, 'packages', 'db', 'data', 'section-synopses.r
 
 const MODEL = 'claude-opus-4-8' // synthesis is quality-sensitive + low-volume
 const SECTIONS = ['getting-there', 'tips', 'best-seats', 'food']
-// Mirrors OFFICIAL_USER_ID / VERIFIED_USER_IDS in src/server/queries.ts.
-const VERIFIED_USER_IDS = new Set(['snapback-official', 'jack-settleman'])
+// Verified is the users.verified column (admin-granted via /admin) — joined in
+// the tips query below, never hardcoded here.
 
 const SYNOPSIS = { type: 'string', description: 'One punchy fan-voice line, <=160 chars, distilling the majority view.' }
 const IDS = { type: 'array', items: { type: 'string' }, description: 'Ids of the tips/reviews this synopsis is drawn from.' }
@@ -147,7 +147,7 @@ async function synthesize(client, venueId, venueName, tips, reviews) {
     id: t.id,
     section: t.section,
     author: t.author,
-    verified: VERIFIED_USER_IDS.has(t.user_id),
+    verified: !!t.verified,
     net_votes: t.net,
     title: t.title ?? null,
     body: t.body,
@@ -180,10 +180,14 @@ async function synthesize(client, venueId, venueName, tips, reviews) {
   }
 
   const tips = d1(
-    "SELECT t.id, t.target_id, t.section, t.user_id, t.author, t.title, t.body, COALESCE(SUM(v.vote),0) AS net " +
-      "FROM tips t LEFT JOIN tip_votes v ON v.tip_id = t.id WHERE t.scope='venue' GROUP BY t.id",
+    "SELECT t.id, t.target_id, t.section, t.user_id, t.author, t.title, t.body, " +
+      'COALESCE(u.verified, 0) AS verified, COALESCE(SUM(v.vote),0) AS net ' +
+      'FROM tips t LEFT JOIN tip_votes v ON v.tip_id = t.id LEFT JOIN users u ON u.id = t.user_id ' +
+      "WHERE t.scope='venue' AND t.visibility='public' GROUP BY t.id",
   )
-  const reviews = d1("SELECT id, target_id, author, rating, body FROM reviews WHERE scope='venue'")
+  const reviews = d1(
+    "SELECT id, target_id, author, rating, body FROM reviews WHERE scope='venue' AND visibility='public'",
+  )
   const venueNames = new Map(d1('SELECT id, name FROM venues').map((v) => [String(v.id), v.name]))
   if (!tips.length) {
     process.stderr.write('No venue tips in local D1 — run `npm run db:setup:local` first.\n')

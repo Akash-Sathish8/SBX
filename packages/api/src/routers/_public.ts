@@ -1,7 +1,7 @@
 // Shared "public shape" mappers, ported verbatim from the REST handlers. These
 // strip userId/email off authored content and attach the caller's vote state —
 // the old routes did this, so procedures must too or clients lose mine/myVote.
-import { OFFICIAL_USER_ID, VERIFIED_USER_IDS, type Review, type Tip } from '@sbx/db';
+import { OFFICIAL_USER_ID, type Review, type Tip } from '@sbx/db';
 
 export function publicReview(r: Review, uid?: string, myVotes?: Record<string, number>) {
   return {
@@ -19,7 +19,7 @@ export function publicReview(r: Review, uid?: string, myVotes?: Record<string, n
     myVote: myVotes?.[r.id] ?? 0,
     mine: !!uid && r.userId === uid,
     official: r.userId === OFFICIAL_USER_ID,
-    verified: VERIFIED_USER_IDS.has(r.userId),
+    verified: r.verified, // users.verified, joined by the query (admin-granted)
   };
 }
 
@@ -39,6 +39,6 @@ export function publicTip(t: Tip, uid?: string, myVotes?: Record<string, number>
     myVote: myVotes?.[t.id] ?? 0,
     mine: !!uid && t.userId === uid,
     official: t.userId === OFFICIAL_USER_ID,
-    verified: VERIFIED_USER_IDS.has(t.userId),
+    verified: t.verified, // users.verified, joined by the query (admin-granted)
   };
 }

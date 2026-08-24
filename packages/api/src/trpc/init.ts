@@ -1,4 +1,5 @@
 import { initTRPC, TRPCError } from '@trpc/server';
+import { getUserRole } from '@sbx/db';
 import type { Context } from './context';
 
 /**
@@ -23,4 +24,15 @@ export const publicProcedure = t.procedure;
 export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in to continue' });
   return next({ ctx: { ...ctx, user: ctx.user } });
+});
+
+/**
+ * Staff-only. Role lives in users.role (app-only column, never in the session),
+ * so the lookup happens here rather than in context creation — ordinary
+ * requests pay nothing. Admin procedures must never declare .meta({ cache }):
+ * the no-store default in responseMeta is the cache guarantee.
+ */
+export const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  if ((await getUserRole(ctx.user.id)) !== 'admin') throw new TRPCError({ code: 'FORBIDDEN', message: 'Admin only' });
+  return next();
 });

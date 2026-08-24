@@ -5,9 +5,9 @@
 // club's own stadium guide, split into the WhatToKnow sections, plus one
 // official overview review. No em dashes, no invented ratings.
 //
-// The verified badge comes from VERIFIED_USER_IDS in src/server/queries.ts
-// ('texas-rangers' must be in that set — a code change, so REMOTE needs a
-// deploy for the badge/logo to render; the data itself is deploy-free).
+// The verified badge is the users.verified COLUMN (this seed sets it to 1;
+// admins grant/revoke it from /admin). No code change or deploy needed for the
+// badge — it's data, like everything else here.
 //
 //   npm run db:seed:rangers        # (re)generate the SQL
 //   npm run db:seed:rangers:local  # apply to local D1
@@ -123,8 +123,8 @@ lines.push(`DELETE FROM tips WHERE user_id = ${q(RANGERS.id)} AND target_id = ${
 lines.push(`DELETE FROM reviews WHERE user_id = ${q(RANGERS.id)} AND target_id = ${q(VENUE_ID)};`)
 
 lines.push(
-  'INSERT OR REPLACE INTO users (id,email,username,display_username,display_name,email_verified,created_at,updated_at,bio,avatar,favorites) VALUES (' +
-    `${q(RANGERS.id)},${q(RANGERS.email)},${q(RANGERS.username.toLowerCase())},${q(RANGERS.username)},${q(RANGERS.displayName)},1,${q(ts)},${q(ts)},${q(RANGERS.bio)},${q(avatar)},NULL);`,
+  'INSERT OR REPLACE INTO users (id,email,username,display_username,display_name,email_verified,verified,created_at,updated_at,bio,avatar,favorites) VALUES (' +
+    `${q(RANGERS.id)},${q(RANGERS.email)},${q(RANGERS.username.toLowerCase())},${q(RANGERS.username)},${q(RANGERS.displayName)},1,1,${q(ts)},${q(ts)},${q(RANGERS.bio)},${q(avatar)},NULL);`,
 )
 
 for (const [section, title, body] of TIPS) {

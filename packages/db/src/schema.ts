@@ -256,6 +256,16 @@ export const user = sqliteTable(
     // App-only profile columns (Better Auth never touches these).
     bio: text('bio'),
     favorites: text('favorites'), // JSON array of up to 4 favorite venue ids
+    // 'user' | 'admin' — checked by adminProcedure only, never read into the
+    // session. Text (not boolean) so a future 'moderator' needs no migration.
+    role: text('role').notNull().default('user'),
+    // Verified voice (team/creator accounts). Replaces the old hardcoded
+    // VERIFIED_USER_IDS set; granted from /admin. Distinct from emailVerified.
+    verified: integer('verified', { mode: 'boolean' }).notNull().default(false),
+    // Suspended from /admin: banned accounts keep their session but content
+    // writes (tips.add, reviews.add) are refused. Content stays until an admin
+    // hides/deletes it separately.
+    banned: integer('banned', { mode: 'boolean' }).notNull().default(false),
     // Stadium-checklist alert opt-in: "email me when there's a game at a stadium
     // I'm missing". Consent only — no sender is wired yet (future ping loop).
     alertsOptIn: integer('alerts_opt_in', { mode: 'boolean' }).notNull().default(false),
@@ -385,9 +395,14 @@ export const tips = sqliteTable(
     author: text('author').notNull(),
     body: text('body').notNull(),
     createdAt: text('created_at').notNull(),
+    // 'public' | 'hidden' — same contract as experiences.visibility. Hidden
+    // tips vanish from every public read but keep their votes/header rows.
+    visibility: text('visibility').notNull().default('public'),
+    updatedAt: text('updated_at'), // NULL = never admin-edited
   },
   t => ({
     byTarget: index('idx_tips_target').on(t.scope, t.targetId),
+    byCreated: index('idx_tips_created').on(t.createdAt), // /admin lists all tips newest-first
   })
 );
 
@@ -433,9 +448,12 @@ export const reviews = sqliteTable(
     rating: integer('rating'), // optional overall 1-10
     body: text('body').notNull(),
     createdAt: text('created_at').notNull(),
+    // 'public' | 'hidden' — see tips.visibility.
+    visibility: text('visibility').notNull().default('public'),
   },
   t => ({
     byTarget: index('idx_reviews_target').on(t.scope, t.targetId),
+    byCreated: index('idx_reviews_created').on(t.createdAt), // /admin lists all reviews newest-first
   })
 );
 
@@ -651,9 +669,30 @@ export const siteFeedback = sqliteTable(
     path: text('path'), // pathname+search at submit time
     body: text('body').notNull(), // 1-1000, API-validated
     createdAt: text('created_at').notNull(),
+    // Set from /admin when the team has acted on it; NULL = still open.
+    resolvedAt: text('resolved_at'),
   },
   t => ({
     byUser: index('idx_site_feedback_user').on(t.userId),
+  })
+);
+
+// Append-only trail of /admin actions (who hid/edited/deleted/granted what,
+// when). Written by the admin router's audit() helper; read by the Activity
+// tab. Never joined into public paths.
+export const adminActions = sqliteTable(
+  'admin_actions',
+  {
+    id: text('id').primaryKey(), // crypto.randomUUID()
+    adminId: text('admin_id').notNull(), // users.id of the acting admin (no FK: survives account deletion)
+    action: text('action').notNull(), // e.g. 'tip.hide', 'user.setRole'
+    targetKind: text('target_kind'), // 'tip' | 'review' | 'user' | 'experience' | 'bucket' | 'feedback'
+    targetId: text('target_id'),
+    detail: text('detail'), // human-readable summary (author, new value, excerpt)
+    createdAt: text('created_at').notNull(),
+  },
+  t => ({
+    byCreated: index('idx_admin_actions_created').on(t.createdAt),
   })
 );
 

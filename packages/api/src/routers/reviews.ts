@@ -1,7 +1,15 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, publicProcedure, protectedProcedure } from '../trpc/init';
-import { listReviews, listReviewsByUser, createReview, deleteReview, getMyReviewVotes, voteReview } from '@sbx/db';
+import {
+  listReviews,
+  listReviewsByUser,
+  createReview,
+  deleteReview,
+  getMyReviewVotes,
+  isUserBanned,
+  voteReview,
+} from '@sbx/db';
 import { publicReview } from './_public';
 
 const scoped = z.object({ scope: z.string().min(1), targetId: z.string().min(1) });
@@ -38,6 +46,9 @@ export const reviewsRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      // Suspended accounts keep their session but can't publish (see /admin).
+      if (await isUserBanned(ctx.user.id))
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your account is suspended.' });
       const author = ctx.user.username ?? ctx.user.email;
       await createReview(ctx.user.id, author, input.scope, input.targetId, input.gameId, input.rating, input.body);
       return listForTarget(input.scope, input.targetId, ctx.voter, ctx.user.id);
